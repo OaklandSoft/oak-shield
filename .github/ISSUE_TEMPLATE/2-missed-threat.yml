@@ -1,0 +1,59 @@
+name: Dangerous site or trick not blocked
+description: A popup, redirect, scam page, malicious download or phishing site got through.
+title: "[Not blocked] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make OakShield better!
+        **Do not open the link again** to test it, and do not include passwords or personal data.
+        Write the address with brackets so nobody opens it by accident, for example
+        `hxxps://bad-site[.]com/page`.
+  - type: input
+    id: site
+    attributes:
+      label: Site address (written with brackets)
+      placeholder: hxxps://bad-site[.]com/page
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What got through?
+      options:
+        - A popup or new tab
+        - A redirect to another site
+        - A fake "verify you are human" page (paste a command)
+        - A fake tech-support or virus warning page
+        - A malicious or unwanted download
+        - A phishing site (imitates a known brand)
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: How did it happen?
+      description: Where were you, what did you click, and what opened or appeared?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OakShield version
+      placeholder: "0.2.28"
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Brave, Microsoft Edge, Google Chrome, Other Chromium browser]
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode on that site (toolbar popup)
+      options: [Smart, Strict, Ask, Off, "I don't know"]

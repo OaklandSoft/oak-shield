@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest an idea or an improvement for OakShield.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: Describe the situation, for example "on some sites ... happens and I would like ...".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How would you like OakShield to handle it?
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        OakShield never sends your data anywhere and runs no remote code, so ideas that need
+        accounts, tracking or cloud services cannot be accepted.

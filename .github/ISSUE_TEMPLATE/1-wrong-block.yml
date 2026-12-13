@@ -1,0 +1,58 @@
+name: Site blocked by mistake
+description: OakShield blocked a legitimate site, popup, download or redirect.
+title: "[Wrong block] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Do not include passwords, personal data or private links.
+        If the site was blocked by a **block list** (red or amber warning page), you can also use
+        "Is this a mistake?" on that page to report it to the list's authors.
+  - type: input
+    id: site
+    attributes:
+      label: Site address
+      description: The address of the page that was blocked (or where something was blocked).
+      placeholder: https://example.com/page
+    validations:
+      required: true
+  - type: dropdown
+    id: what
+    attributes:
+      label: What was blocked?
+      options:
+        - The whole site (warning page)
+        - A popup or new tab I wanted
+        - A redirect or link I clicked
+        - A download
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened?
+      description: What did you click, and what did you expect to happen?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OakShield version
+      description: Shown on the extensions page (brave://extensions, edge://extensions, chrome://extensions).
+      placeholder: "0.2.28"
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options: [Brave, Microsoft Edge, Google Chrome, Other Chromium browser]
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode on that site (toolbar popup)
+      options: [Smart, Strict, Ask, Off, "I don't know"]
