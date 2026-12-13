@@ -254,6 +254,32 @@ async function changeWithPermission(def, input) {
   }
 }
 
+// "Check" under the WebRTC switch: shows, in plain words, what a website can see right now.
+function renderWebRtcCheck() {
+  const wrap = el('div', { class: 'list-update', id: 'webrtc-check' });
+  const button = el('button', { type: 'button', id: 'webrtc-check-button' }, t('optWebrtcCheck'));
+  const text = el('span', { id: 'webrtc-check-result', class: 'progress-text', role: 'status', 'aria-live': 'polite' });
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    text.className = 'progress-text';
+    text.textContent = t('optWebrtcChecking');
+    let r = { status: 'error' };
+    try { r = await send({ type: 'oak:checkWebRtc' }); } catch (_) { r = { status: 'error' }; }
+    button.disabled = false;
+    const host = r.host || '';
+    // Protected while OakShield's switch is off: the browser's own setting (Brave has one) or another
+    // extension does it. Said so, or the switch would look useless.
+    const switchOn = !!(document.getElementById('tg-webrtc') || {}).checked;
+    if (r.status === 'protected') { text.className = 'progress-text ok'; text.textContent = t(switchOn ? 'optWebrtcProtected' : 'optWebrtcProtectedByBrowser', [host]); }
+    else if (r.status === 'hidden') { text.className = 'progress-text failed'; text.textContent = r.count === 1 ? t('optWebrtcHiddenOne', [host]) : t('optWebrtcHidden', [String(r.count), host]); }
+    else if (r.status === 'exposed') { text.className = 'progress-text failed'; text.textContent = t('optWebrtcExposed', [r.addresses.join(', '), host]); }
+    else if (r.status === 'no-tab') text.textContent = t('optWebrtcNoTab');
+    else text.textContent = t('optWebrtcCheckFailed');
+  });
+  wrap.append(button, text);
+  return wrap;
+}
+
 function webrtcInfo(state) {
   const c = state.webrtcState && state.webrtcState.control;
   return c === 'controlled_by_other_extensions' || c === 'not_controllable' ? t('optWebrtcOther') : '';
@@ -304,7 +330,7 @@ export const GROUPS = [
     id: 'network', title: 'optNetworkTitle', help: 'optNetworkHelp',
     toggles: [
       { key: 'httpsUpgrade', title: 'optHttps', help: 'optHttpsHelp' },
-      { key: 'webrtc', title: 'optWebrtc', help: 'optWebrtcHelp', permission: 'privacy', info: webrtcInfo },
+      { key: 'webrtc', title: 'optWebrtc', help: 'optWebrtcHelp', permission: 'privacy', info: webrtcInfo, after: renderWebRtcCheck },
     ],
     extra: (box, state) => renderHttpsExceptions(box, state),
   },
@@ -334,7 +360,10 @@ function render(state) {
     const sec = el('div', { class: 'group', id: 'prot-' + g.id });
     sec.append(el('h3', {}, t(g.title)));
     if (g.help) sec.append(el('p', { class: 'help' }, t(g.help)));
-    for (const def of g.toggles) sec.append(toggleRow(def, state));
+    for (const def of g.toggles) {
+      sec.append(toggleRow(def, state));
+      if (def.after) sec.append(def.after(state));
+    }
     if (g.extra) {
       const box = el('div');
       sec.append(box);

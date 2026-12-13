@@ -50,6 +50,9 @@ bloqueo de la página pública del proyecto en GitHub:
   portapapeles y abren en una pestaña nueva el formulario oficial de ese servicio (por ejemplo
   Google Safe Browsing o los autores de la lista). No se envía nada salvo que tú la pegues y envíes
   el formulario, y entonces va directamente a ese servicio, bajo su propia política de privacidad.
+- **Comprobar** (junto al interruptor de WebRTC) hace una prueba dentro de una de tus páginas web
+  abiertas para ver qué podría saber esa página de tus conexiones de red. No usa ningún servidor ni
+  envía nada; el resultado solo se te muestra a ti.
 - **Los enlaces a páginas de ayuda** (por ejemplo la guía de DNS seguro) abren la página en una
   pestaña nueva, como cualquier enlace.
 

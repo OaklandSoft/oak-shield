@@ -14,6 +14,7 @@ import {
 import { MAX_BACKUP_BYTES } from './schema.js';
 import { getHttpsState, setHttpsException, removeSessionException } from './https.js';
 import { getWebRtcState, applyWebRtc } from './webrtc.js';
+import { checkWebRtc } from './webrtc-check.js';
 import { requireUnlocked, pinStatus, unlock, lock, setPin, removePin, recoverPin } from './pin.js';
 import { getBlockedInfo, continueBlocked, unblockUserSite, getExceptions, removeException } from './lists.js';
 import { setUserBlocked } from './user-list.js';
@@ -127,6 +128,8 @@ async function handleUi(msg) {
       // Applied before answering: the settings page drops the 'privacy' permission right after.
       if (msg.key === 'webrtc') await applyWebRtc();
       return { ok: true };
+    case 'oak:checkWebRtc':
+      return checkWebRtc();
     case 'oak:setHttpsException':
       await setHttpsException(String(msg.site), msg.on === true);
       return { ok: true };

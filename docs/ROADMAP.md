@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 1.0.0)
+## Hecho (versión 1.0.1)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -110,6 +110,14 @@
   permiso, notas para quien revisa) e imágenes de tienda con `npm run store-images` (capturas de
   1280×800 en inglés y en español, estas con OakShield en español, mosaicos de 440×280 y 1400×560 y logo de 300×300 para Edge). Sin cambios de
   funcionamiento.
+- **1.0.1** – WebRTC: explicación breve de qué es en la configuración y botón **Comprobar**, que dice
+  en palabras claras qué puede ver una web ("✓ Protegido" o "⚠ Sin proteger: … conexiones de red /
+  tus direcciones IP") y en qué sitio se comprobó. La prueba se hace en la pestaña web usada más
+  recientemente (mundo aislado de OakShield, sin servidor, no sale nada del equipo), porque el
+  navegador no aplica el ajuste de WebRTC a las páginas de la propia extensión. Sin pestaña web
+  abierta, pide abrir una. Si sale protegido con el interruptor apagado, dice "✓ Protegido por tu
+  navegador" (el ajuste propio de Brave, por ejemplo). browserleaks no servía para verlo: el navegador ya disfraza las IP locales
+  como `…local`.
 
 ## Pendiente, en este orden
 
@@ -476,7 +484,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.0.0**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.0.1**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -550,10 +558,12 @@ Conexiones:
 - [ ] Ojo: Brave (Shields → "Actualizar conexiones a HTTPS") y Edge ("HTTPS automático") tienen su
   propia mejora a HTTPS y pueden actuar antes que OakShield; si ves su página de error en vez de la
   de OakShield, apunta cuál salió.
-- [ ] Interruptor WebRTC: al activarlo, el navegador **pide el permiso** (no se pudo probar en la
-  nube). Comprueba en https://browserleaks.com/webrtc que no aparece tu IP local. Apágalo y
-  comprueba que vuelve el valor normal. En Brave, mira si `brave://settings/privacy` muestra que
-  una extensión controla el ajuste.
+- [ ] Interruptor WebRTC (1.0.1): con alguna web abierta en otra pestaña, pulsa **Comprobar** con el
+  interruptor apagado: "⚠ Sin proteger…". Actívalo (el navegador **pide el permiso** la primera
+  vez) y pulsa **Comprobar**: "✓ Protegido…". Apágalo y vuelve a comprobar. Sin ninguna web
+  abierta, pide abrir una. En Brave puede salir "✓ Protegido por tu navegador" con el interruptor
+  apagado si su propio ajuste ya está activado; mira si `brave://settings/privacy` muestra que una
+  extensión controla el ajuste.
 
 PIN:
 - [ ] Configuración → PIN: pon un PIN, anota el código de recuperación. "Bloquear ya". Cambia un modo

@@ -102,7 +102,7 @@ OakShield protects the user while browsing: it blocks unwanted pop-ups and redir
 | Permiso | Texto |
 |---|---|
 | `storage` | `Stores the user's settings (modes per site, allowed destinations, their own block list) locally, and the per-tab list of what was blocked while the browser is open. Nothing is synced or sent.` |
-| `scripting` | `Registers the page guards that stop pop-ups, redirects and ClickFix according to the mode the user chose for each site, and injects the "Remove overlay" tool only when the user presses it in the toolbar popup.` |
+| `scripting` | `Registers the page guards that stop pop-ups, redirects and ClickFix according to the mode the user chose for each site, injects the "Remove overlay" tool only when the user presses it in the toolbar popup, and runs the local WebRTC check in an open web page only when the user presses "Check" in the settings.` |
 | `webNavigation` | `Sees new tabs and navigations so OakShield can close pop-ups and undo redirects a page opened without a real click. This backstop works even when a page tries to bypass the in-page guard.` |
 | `declarativeNetRequest` | `Blocks known malware and phishing domains and aggressive ad servers with the browser's own rule engine (the page is replaced by OakShield's warning page), applies the user's own block list, and upgrades connections to HTTPS.` |
 | `webRequest` | `Observe-only (no blocking): remembers, per tab, which address a block list stopped or an HTTPS upgrade changed, so the warning page and the toolbar popup can show it and let the user continue if they choose.` |

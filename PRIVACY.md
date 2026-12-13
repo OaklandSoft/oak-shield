@@ -48,6 +48,9 @@ from this project's public GitHub page:
   open the official form of that service (for example Google Safe Browsing or the list's authors)
   in a new tab. Nothing is sent unless you paste it and submit the form yourself, and then it goes
   directly to that service under its own privacy policy.
+- **Check** (next to the WebRTC switch) runs a test inside one of your open web pages to see what
+  that page could learn about your network connections. It uses no server and sends nothing; the
+  result is only shown to you.
 - **Links to help pages** (for example the safe-DNS guide) open the page in a new tab, like any
   link.
 

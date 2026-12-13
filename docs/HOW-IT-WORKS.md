@@ -178,6 +178,10 @@ Everything is local: the address is compared with a built-in list of ~75 frequen
   `*.local`, `*.lan`…) are never changed.
 - **Hide my local IP from WebRTC** (off by default): asks for the optional `privacy` permission and
   sets WebRTC to use only the default public interface. Brave has its own setting for this.
+  **Check** runs, in OakShield's isolated world of the most recently used web tab, what any website
+  could run (a WebRTC connection with no server, so nothing leaves the computer) and says how many
+  network connections, or which IP addresses, a page can see. It runs in a web page because the
+  browser does not apply the WebRTC setting to the extension's own pages.
 
 ### PIN (optional)
 
