@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "short_name": "OakShield",
+  "homepage_url": "https://github.com/OaklandSoft/oak-shield",
+  "description": "__MSG_extDescription__",
+  "version": "0.2.28",
+  "default_locale": "en",
+  "minimum_chrome_version": "122",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "__MSG_actionTitle__",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/state/smart-16.png",
+      "32": "icons/state/smart-32.png"
+    }
+  },
+  "options_page": "options/options.html",
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "webNavigation", "scripting", "declarativeNetRequest", "webRequest", "downloads"],
+  "optional_permissions": ["privacy"],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["shared/site.js", "shared/dom.js", "shared/policy.js", "shared/safety.js", "shared/lookalike.js", "content/notice.js", "content/isolated.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "malware", "enabled": true, "path": "rules/malware.json" },
+      { "id": "ads", "enabled": true, "path": "rules/ads.json" }
+    ]
+  },
+  "web_accessible_resources": [
+    { "resources": ["blocked/blocked.html"], "matches": ["<all_urls>"] }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"
+  }
+}

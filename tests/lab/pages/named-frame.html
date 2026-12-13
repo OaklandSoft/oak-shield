@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>named-frame</title>
+<style>body{font:16px system-ui;margin:30px}iframe{width:300px;height:80px;border:1px solid #999;display:block;margin:6px 0}</style></head><body>
+<h1>named-frame</h1>
+<p>Loads into a <b>frame with a name</b> are not popups (account menus, 3-D Secure payment checks):
+<code>window.open(url, "side")</code>, <code>&lt;form target="side"&gt;</code> and
+<code>&lt;a target="side"&gt;</code> load inside the frame below, even without a click.
+A name that no frame has, or <code>_top</code>, still counts as a window / page change.</p>
+<iframe name="side" id="side" src="{{CROSS}}/target.html"></iframe>
+<iframe name="MixedCase" id="mixed" src="{{CROSS}}/target.html"></iframe>
+<iframe id="caller" src="{{CROSS}}/named-frame-caller.html"></iframe>
+<form id="form" action="{{CROSS}}/target.html" method="get" target="side"><input type="hidden" name="via" value="form"></form>
+<a id="link" href="{{CROSS}}/target.html?via=link" target="side">link into the frame</a>
+<p>
+  <button onclick="openIn('side')">window.open → side</button>
+  <button onclick="openIn('nosuch')">window.open → nosuch (new window)</button>
+</p>
+<script>
+  const T = '{{CROSS}}/target.html';
+  window.openIn = (name, via = 'open') => window.open(T + '?via=' + via, name);
+  window.docOpenIn = (name) => document.open(T + '?via=docopen', name, '');
+  window.submitIn = () => document.getElementById('form').submit();
+  window.requestSubmitIn = () => document.getElementById('form').requestSubmit();
+  window.clickLink = () => document.getElementById('link').click();
+  // Attack: a frame whose real name is "other" pretends to be called "ghost".
+  window.fakeName = () => {
+    const f = document.createElement('iframe');
+    f.name = 'other';
+    document.body.append(f);
+    try { Object.defineProperty(f.contentWindow, 'name', { get: () => 'ghost' }); } catch (e) { return 'cannot spoof: ' + e.message; }
+    return window.open(T + '?via=ghost', 'ghost');
+  };
+</script></body></html>

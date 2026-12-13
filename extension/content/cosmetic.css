@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms. */
+/*
+ * OakShield — cosmetic cleanup (phase 5). Hides the boxes of ad networks that are typical of
+ * streaming / manga / manhwa sites (pop-under, adult and "native" networks). Hand-picked and kept
+ * small on purpose:
+ *   - only selectors tied to a specific ad network (its iframe address or its own element ids /
+ *     classes), never generic words like ".ad" or ".banner" that also match real content;
+ *   - Google's ".adsbygoogle" and the usual "bait" classes are NOT hidden: anti-adblock scripts
+ *     test exactly those, and hiding them is what makes "disable your ad blocker" walls appear.
+ * Injected as a registered content-script stylesheet on every site except those switched Off.
+ */
+iframe[src*="exoclick.com/"],
+iframe[src*=".exosrv.com/"],
+iframe[src*="//syndication.exoclick.com"],
+ins[class*="eas6a97888e"],
+iframe[src*="juicyads.com/"],
+iframe[src*="//ad.a-ads.com/"],
+iframe[src*="//acceptable.a-ads.com/"],
+a[href^="https://aads.com/campaigns/"],
+iframe[src*=".trafficjunky.net/"],
+iframe[src*="//ads.trafficjunky.net"],
+iframe[src*=".adtng.com/"],
+iframe[src*=".mgid.com/"],
+div[id*="ScriptRootC"],
+iframe[src*=".adsterra.com/"],
+iframe[src*="//www.highperformanceformat.com/"],
+iframe[src*="//www.profitablecpmrate.com/"],
+iframe[src*=".propellerads.com/"],
+iframe[src*="//a.realsrv.com/"],
+iframe[src*="//a.magsrv.com/"],
+iframe[src*="//ads.clickadu.com/"],
+iframe[src*=".hilltopads.net/"],
+iframe[src*=".bidgear.com/"],
+iframe[src*=".adcash.com/"],
+iframe[src*="//ad.plus/"],
+iframe[src*=".popads.net/"],
+iframe[src*=".popcash.net/"] {
+  display: none !important;
+}

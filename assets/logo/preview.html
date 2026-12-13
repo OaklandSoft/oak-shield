@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vigil – opciones de logo</title>
+<style>
+  body { margin: 0; font-family: Segoe UI, system-ui, sans-serif; display: grid; grid-template-columns: 1fr 1fr; }
+  .panel { padding: 24px 28px; }
+  .light { background: #F8FAFC; color: #0F172A; }
+  .dark { background: #202124; color: #E8EAED; }
+  .row { display: flex; align-items: center; gap: 22px; margin: 14px 0 26px; }
+  h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  .name { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  img { display: block; }
+</style>
+</head>
+<body>
+  <div class="panel light" id="light"></div>
+  <div class="panel dark" id="dark"></div>
+<script>
+  const opts = [
+    ['A · Escudo con ojo', 'opcion-a-escudo-ojo.svg'],
+    ['B · Escudo con ventana bloqueada', 'opcion-b-escudo-ventana.svg'],
+    ['C · Escudo con V', 'opcion-c-escudo-v.svg'],
+  ];
+  for (const id of ['light', 'dark']) {
+    const el = document.getElementById(id);
+    for (const [label, file] of opts) {
+      const sizes = [16, 32, 48, 128].map(s => `<img src="${file}" width="${s}" height="${s}">`).join('');
+      el.insertAdjacentHTML('beforeend',
+        `<h2>${label}</h2><div class="row">${sizes}<span class="name"><img src="${file}" width="28" height="28">Vigil</span></div>`);
+    }
+  }
+</script>
+</body>
+</html>

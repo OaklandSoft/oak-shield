@@ -1,0 +1,399 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
+// Builds the static declarativeNetRequest rulesets in extension/rules/ from public block lists.
+//
+//   npm run lists                 download every source and rebuild (fails if one is unreachable)
+//   npm run lists -- --allow-missing   rebuild with the sources that could be downloaded
+//   npm run lists -- --from <dir>      use files already downloaded (<dir>/<source id>.txt)
+//
+// Output (committed; lists are updated together with extension versions):
+//   extension/rules/malware.json  malware + phishing + scam domains
+//   extension/rules/ads.json      reduced list of pop-under / aggressive ad domains
+//   extension/rules/meta.json     counts and date, shown in the settings page
+//   extension/rules/SOURCES.md    sources, licences and attribution
+//
+// Each domain list is packed into a few rules with `requestDomains` (which also matches
+// subdomains), so hundreds of thousands of domains use a handful of the extension's rule quota.
+// Every rule redirects with `&src=<source id>` so the warning page can send "Is this a mistake?"
+// to whoever maintains the list that blocked the site.
+//
+// Only sources whose licence allows redistributing the data are used (the generated lists are
+// published with the extension). URLhaus was removed in 0.2.22: its terms reserve the data to
+// registered users and forbid derivative works without abuse.ch's consent.
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import '../extension/shared/site.js';
+
+const { site } = globalThis.__oakShared;
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const outDir = join(root, 'extension', 'rules');
+
+// In priority order: a domain listed by several sources is attributed to the first one.
+export const SOURCES = [
+  {
+    id: 'phishing-database', ruleset: 'malware', format: 'domains',
+    name: 'Phishing.Database – active phishing domains (Mitchell Krog)',
+    url: 'https://raw.githubusercontent.com/Phishing-Database/Phishing.Database/master/phishing-domains-ACTIVE.txt',
+    license: 'MIT', home: 'https://github.com/Phishing-Database/Phishing.Database',
+  },
+  {
+    id: 'phishdestroy', ruleset: 'malware', format: 'domains',
+    name: 'PhishDestroy destroylist – primary active (phishing, scams, crypto drainers, malware)',
+    url: 'https://raw.githubusercontent.com/phishdestroy/destroylist/main/rootlist/formats/primary_active/domains.txt',
+    license: 'MIT', home: 'https://github.com/phishdestroy/destroylist',
+  },
+  {
+    id: 'shadowwhisperer-malware', ruleset: 'malware', format: 'domains',
+    name: 'ShadowWhisperer BlockLists – Malware (malware, phishing, PUPs, remote scammers)',
+    url: 'https://raw.githubusercontent.com/ShadowWhisperer/BlockLists/master/RAW/Malware',
+    license: 'Unlicense (public domain)', home: 'https://github.com/ShadowWhisperer/BlockLists',
+  },
+  {
+    id: 'easylist-popup', ruleset: 'ads', format: 'abp-popup',
+    name: 'EasyList – pop-up ad servers (easylist_adservers_popup.txt)',
+    url: 'https://raw.githubusercontent.com/easylist/easylist/master/easylist/easylist_adservers_popup.txt',
+    license: 'CC BY-SA 3.0 (EasyList is dual-licensed CC BY-SA 3.0 / GPL 3.0; used here under CC BY-SA 3.0)',
+    home: 'https://easylist.to/',
+  },
+];
+
+// popularFilter: drop listed domains that are popular sites (see filterPopular). Not for `ads`:
+// pop-under ad networks are popular precisely because they are everywhere.
+export const RULESETS = {
+  malware: { page: '/blocked/blocked.html?list=malware', maxDomains: 900000, popularFilter: true },
+  ads: { page: '/blocked/blocked.html?list=ads', maxDomains: 20000 },
+};
+
+// Popularity ranking, used only while building (never shipped): the Tranco top sites list.
+export const POPULAR_TOP = 100000;
+export const FEW_SUBDOMAINS = 3;
+const TRANCO_ID_URL = 'https://tranco-list.eu/top-1m-id';
+const trancoUrl = (id) => `https://tranco-list.eu/download/${id}/${POPULAR_TOP}`;
+// Popular listed domains reviewed by hand: `block` (malicious, blocked although popular) and
+// `allow` (legitimate, never blocked, subdomains included).
+const REVIEW_FILE = join(root, 'scripts', 'list-review.json');
+
+const CHUNK = 10000;
+const RESOURCE_TYPES = ['main_frame', 'sub_frame', 'script', 'xmlhttprequest', 'image', 'media', 'object', 'websocket', 'stylesheet', 'font', 'ping', 'other'];
+
+// Never blocked by a list, whatever a source says. Two kinds:
+//  - very popular sites: the domain and all its subdomains (a false positive would break the web);
+//  - shared hosting suffixes: only the suffix itself (blocking it would block every customer), so
+//    phishing pages on customer subdomains (evil.000webhostapp.com) are still blocked.
+export const NEVER_BLOCK_SITES = new Set([
+  'google.com', 'googleapis.com', 'gstatic.com', 'googleusercontent.com', 'googlevideo.com', 'google.com.mx',
+  'youtube.com', 'ytimg.com', 'gmail.com', 'blogger.com', 'goo.gl', 'g.page', 'android.com', 'chrome.com',
+  'microsoft.com', 'microsoftonline.com', 'live.com', 'office.com', 'office365.com', 'outlook.com', 'bing.com',
+  'msn.com', 'azure.com', 'azureedge.net', 'skype.com', 'xbox.com', 'windowsupdate.com',
+  'apple.com', 'icloud.com', 'amazon.com', 'amazon.es', 'amazon.com.mx', 'media-amazon.com',
+  'facebook.com', 'fbcdn.net', 'instagram.com', 'whatsapp.com', 'whatsapp.net', 'messenger.com', 'meta.com',
+  'twitter.com', 'x.com', 'twimg.com', 't.co', 'linkedin.com', 'reddit.com', 'redd.it', 'pinterest.com',
+  'tiktok.com', 'snapchat.com', 'telegram.org', 't.me', 'discord.com', 'discord.gg', 'discordapp.com', 'twitch.tv',
+  'github.com', 'githubusercontent.com', 'gitlab.com', 'bitbucket.org', 'npmjs.com',
+  'cloudflare.com', 'akamaihd.net', 'akamai.net', 'fastly.net', 'jsdelivr.net', 'cdnjs.com', 'unpkg.com',
+  'wikipedia.org', 'wikimedia.org', 'mozilla.org', 'firefox.com', 'brave.com', 'opera.com', 'yahoo.com', 'duckduckgo.com',
+  'paypal.com', 'stripe.com', 'netflix.com', 'spotify.com', 'adobe.com', 'dropbox.com', 'zoom.us', 'wordpress.org',
+  'wix.com', 'squarespace.com', 'shopify.com', 'medium.com', 'notion.so', 'canva.com', 'bit.ly', 'tinyurl.com',
+  'mercadolibre.com', 'mercadolibre.com.mx', 'ebay.com', 'aliexpress.com', 'booking.com', 'airbnb.com', 'uber.com',
+  'steamcommunity.com', 'steampowered.com', 'epicgames.com', 'roblox.com', 'samsung.com', 'baidu.com', 'yandex.ru',
+  'vk.com', 'mail.ru', 'ok.ru', 'archive.org', 'imgur.com', 'forms.gle',
+]);
+export const HOSTING_SUFFIXES = new Set([
+  'github.io', 'gitlab.io', 'pages.dev', 'workers.dev', 'r2.dev', 'blogspot.com', 'wordpress.com', 'tumblr.com',
+  'herokuapp.com', 'netlify.app', 'vercel.app', 'web.app', 'firebaseapp.com', 'appspot.com', 'cloudfront.net',
+  'azurewebsites.net', 'windows.net', 'blob.core.windows.net', 'sharepoint.com', 'amazonaws.com', 'onrender.com',
+  'fly.dev', 'glitch.me', 'surge.sh', 'neocities.org', '000webhostapp.com', 'weebly.com', 'weeblysite.com',
+  'wixsite.com', 'wixstudio.com', 'myshopify.com', 'notion.site', 'canva.site', 'translate.goog', 'sites.google.com',
+  'webflow.io', 'framer.app', 'framer.website', 'replit.app', 'repl.co', 'godaddysites.com', 'square.site',
+  'mystrikingly.com', 'jimdosite.com', 'webnode.page', 'carrd.co', 'ipfs.io', 'dweb.link', 'ngrok.io', 'ngrok-free.app',
+  'trycloudflare.com', 'duckdns.org', 'no-ip.com', 'ddns.net',
+  'localhost',
+]);
+
+const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
+
+export function normalizeDomain(raw) {
+  let d = String(raw || '').trim().toLowerCase().replace(/\.$/, '');
+  if (d.startsWith('www.')) d = d.slice(4);
+  if (!DOMAIN_RE.test(d) || site.isIpHost(d) || /^\d+(\.\d+)*$/.test(d)) return '';
+  return d;
+}
+
+export function isNeverBlocked(domain) {
+  if (HOSTING_SUFFIXES.has(domain)) return true;
+  const labels = domain.split('.');
+  for (let i = 0; i < labels.length - 1; i++) if (NEVER_BLOCK_SITES.has(labels.slice(i).join('.'))) return true;
+  return false;
+}
+
+/** Extracts domains from one source's text. Returns { domains: string[], skipped: number }. */
+export function parseSource(text, format) {
+  const domains = [];
+  let skipped = 0;
+  for (const rawLine of String(text).split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#') || line.startsWith('!') || line.startsWith('[')) continue;
+    let candidate = '';
+    if (format === 'hosts') {
+      const parts = line.split(/\s+/);
+      candidate = parts.length >= 2 && /^(0\.0\.0\.0|127\.0\.0\.1)$/.test(parts[0]) ? parts[1] : '';
+    } else if (format === 'domains') {
+      candidate = line.split(/\s+/)[0];
+    } else if (format === 'abp-popup') {
+      // Only plain host rules: ||example.com^ with optional $popup / $third-party-like options.
+      const m = /^\|\|([^/^$*|]+)\^(\$[a-z0-9,~=_-]*)?$/i.exec(line);
+      candidate = m && !/domain=/i.test(m[2] || '') ? m[1] : '';
+    }
+    const d = normalizeDomain(candidate);
+    if (d) domains.push(d);
+    else skipped++;
+  }
+  return { domains, skipped };
+}
+
+/** Dedupes, drops never-blocked domains and entries already covered by a listed parent domain. */
+export function reduceDomains(list) {
+  const set = new Set();
+  let excluded = 0;
+  for (const d of list) {
+    if (isNeverBlocked(d)) { excluded++; continue; }
+    set.add(d);
+  }
+  const out = [];
+  for (const d of set) {
+    const labels = d.split('.');
+    let covered = false;
+    for (let i = 1; i < labels.length - 1 && !covered; i++) covered = set.has(labels.slice(i).join('.'));
+    if (!covered) out.push(d);
+  }
+  out.sort();
+  return { domains: out, excluded };
+}
+
+/** Tranco CSV ("rank,domain" per line) → Map(domain → rank), up to POPULAR_TOP. */
+export function parseRanking(csv) {
+  const ranking = new Map();
+  for (const line of String(csv).split(/\r?\n/)) {
+    const [r, d] = line.trim().split(',');
+    const rank = Number(r);
+    if (d && rank >= 1 && rank <= POPULAR_TOP) ranking.set(d.toLowerCase(), rank);
+  }
+  return ranking;
+}
+
+const ancestors = (d) => { const l = d.split('.'); return l.slice(1, -1).map((_, i) => l.slice(i + 1).join('.')); };
+
+/**
+ * Keeps block lists from breaking popular sites. A listed domain is popular when it is ranked
+ * itself, or when it is one of at most FEW_SUBDOMAINS listed subdomains of a ranked domain (a
+ * company's own subdomain, like cdn.ampproject.org). Many listed subdomains of a ranked domain mean
+ * a hosting service, whose customers' sites are blocked as usual; so are HOSTING_SUFFIXES.
+ * Popular domains are not blocked unless reviewed as malicious (review.block); domains reviewed as
+ * legitimate (review.allow) are never blocked. Both are exact domains: allowing a hosting service's
+ * own domain (pastebin.com) still blocks the listed pages of its customers. Popular domains nobody
+ * has reviewed yet are left out and returned in `unreviewed`, so a list can never break a popular
+ * site before someone looks at it. Runs before reduceDomains: once a listed parent is left out, its
+ * listed subdomains must still be there to be judged on their own.
+ */
+export function filterPopular(list, ranking, review = {}) {
+  const block = new Set(review.block || []);
+  const allow = new Set(review.allow || []);
+  const domains = [...new Set(list)];
+  const listedSubs = new Map(); // ranked ancestor -> listed subdomains
+  for (const d of domains) {
+    const p = ancestors(d).find((a) => ranking.has(a));
+    if (p && !HOSTING_SUFFIXES.has(p)) listedSubs.set(p, (listedSubs.get(p) || 0) + 1);
+  }
+  const out = [];
+  const unreviewed = [];
+  let allowed = 0, popular = 0, reviewedBlock = 0;
+  for (const d of domains) {
+    if (isNeverBlocked(d)) { out.push(d); continue; } // reduceDomains drops these anyway
+    if (allow.has(d)) { allowed++; continue; }
+    if (ancestors(d).some((a) => block.has(a))) { out.push(d); continue; } // covered by a blocked parent
+    let parent = '';
+    let rank = ranking.get(d) || 0;
+    if (!rank) {
+      parent = ancestors(d).find((a) => ranking.has(a)) || '';
+      if (parent && !HOSTING_SUFFIXES.has(parent) && listedSubs.get(parent) <= FEW_SUBDOMAINS) rank = ranking.get(parent);
+    }
+    if (rank && !block.has(d)) { popular++; unreviewed.push({ domain: d, rank, parent }); continue; }
+    if (rank) reviewedBlock++;
+    out.push(d);
+  }
+  return { domains: out, allowed, popular, reviewedBlock, unreviewed };
+}
+
+/**
+ * DNR rules for one ruleset. One redirect rule per chunk of domains covers every request type:
+ * pages and frames show the warning page; a script, image or request redirected to an HTML page
+ * simply fails, which blocks it (each domain is listed once, keeping the file half the size).
+ * Priority 2 so a listed http:// page goes straight to the warning page instead of being upgraded
+ * to https first by the HTTPS rule (priority 1; at equal priority DNR prefers upgradeScheme).
+ */
+export function buildRules(domains, page, firstId = 1) {
+  const rules = [];
+  for (let i = 0; i < domains.length; i += CHUNK) {
+    rules.push({
+      id: firstId + rules.length, priority: 2,
+      action: { type: 'redirect', redirect: { extensionPath: page } },
+      condition: { requestDomains: domains.slice(i, i + CHUNK), resourceTypes: RESOURCE_TYPES },
+    });
+  }
+  return rules;
+}
+
+export const pageFor = (page, src) => `${page}&src=${src}`;
+
+/**
+ * Rules for one ruleset whose domains come from several sources: `srcOf` maps each domain to the
+ * first source that listed it; domains are grouped by source (in `sourceIds` order) so each rule's
+ * redirect names its source. Returns { rules, bySource: { id: count } }.
+ */
+export function buildSourceRules(domains, srcOf, sourceIds, page) {
+  const groups = new Map(sourceIds.map((id) => [id, []]));
+  for (const d of domains) groups.get(srcOf.get(d)).push(d);
+  const rules = [];
+  const bySource = {};
+  for (const [id, list] of groups) {
+    if (!list.length) continue;
+    bySource[id] = list.length;
+    rules.push(...buildRules(list, pageFor(page, id), rules.length + 1));
+  }
+  return { rules, bySource };
+}
+
+// One domain per line, so regenerating a list gives a readable, compact git diff.
+export function serializeRules(rules) {
+  const out = rules.map((r) => {
+    const { requestDomains, ...cond } = r.condition;
+    const head = JSON.stringify({ ...r, condition: { ...cond, requestDomains: [] } });
+    const doms = requestDomains.map((d) => JSON.stringify(d)).join(',\n');
+    return head.replace('"requestDomains":[]', '"requestDomains":[\n' + doms + '\n]');
+  });
+  return '[\n' + out.join(',\n') + '\n]\n';
+}
+
+async function download(src) {
+  let res;
+  try {
+    res = await fetch(src.url, { headers: { 'user-agent': 'oakshield-list-builder' } });
+  } catch (_) {
+    throw new Error(`${src.id}: network error`);
+  }
+  if (!res.ok) throw new Error(`${src.id}: HTTP ${res.status}`);
+  return res.text();
+}
+
+/** Tranco top POPULAR_TOP as { id, csv } (from <fromDir>/tranco.csv when building offline). */
+async function getRanking(fromDir) {
+  if (fromDir) return { id: 'local file', csv: await readFile(join(fromDir, 'tranco.csv'), 'utf8') };
+  const get = async (url) => {
+    const res = await fetch(url, { headers: { 'user-agent': 'oakshield-list-builder' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.text();
+  };
+  const id = (await get(TRANCO_ID_URL)).trim();
+  if (!/^[A-Z0-9]{3,10}$/.test(id)) throw new Error('unexpected list id');
+  return { id, csv: await get(trancoUrl(id)) };
+}
+
+async function main(argv) {
+  const allowMissing = argv.includes('--allow-missing');
+  const fromIdx = argv.indexOf('--from');
+  const fromDir = fromIdx >= 0 ? argv[fromIdx + 1] : '';
+  const review = JSON.parse(await readFile(REVIEW_FILE, 'utf8'));
+  let ranking = null;
+  let rankingId = '';
+  try {
+    const r = await getRanking(fromDir);
+    ranking = parseRanking(r.csv);
+    rankingId = r.id;
+    if (ranking.size < POPULAR_TOP / 2) throw new Error(`only ${ranking.size} ranked domains`);
+    console.log(`Tranco list ${rankingId}: top ${ranking.size} sites`);
+  } catch (e) {
+    if (!allowMissing) throw new Error(`could not get the Tranco ranking (${e.message}); use --allow-missing to build without the popularity filter`);
+    console.warn(`! no popularity filter (Tranco: ${e.message}); only the reviewed lists apply`);
+    ranking = new Map();
+  }
+  const perRuleset = Object.fromEntries(Object.keys(RULESETS).map((k) => [k, []]));
+  const srcOf = Object.fromEntries(Object.keys(RULESETS).map((k) => [k, new Map()])); // per ruleset: domain -> first source
+  const report = [];
+
+  for (const src of SOURCES) {
+    let text = null;
+    try {
+      text = fromDir ? await readFile(join(fromDir, `${src.id}.txt`), 'utf8') : await download(src);
+    } catch (e) {
+      if (!allowMissing) throw new Error(`could not get ${src.id} (${e.message}); use --allow-missing to skip it`);
+      console.warn(`! skipped ${src.id}: ${e.message}`);
+      report.push({ ...src, included: false, error: e.message });
+      continue;
+    }
+    const { domains, skipped } = parseSource(text, src.format);
+    for (const d of domains) {
+      perRuleset[src.ruleset].push(d);
+      if (!srcOf[src.ruleset].has(d)) srcOf[src.ruleset].set(d, src.id);
+    }
+    report.push({ ...src, included: true, domains: domains.length, skipped });
+    console.log(`${src.id}: ${domains.length} domains (${skipped} lines skipped)`);
+  }
+
+  await mkdir(outDir, { recursive: true });
+  const meta = { generated: new Date().toISOString().slice(0, 10), rulesets: {} };
+  for (const [id, cfg] of Object.entries(RULESETS)) {
+    const pop = cfg.popularFilter ? filterPopular(perRuleset[id], ranking, review) : null;
+    let { domains, excluded } = reduceDomains(pop ? pop.domains : perRuleset[id]);
+    const truncated = Math.max(0, domains.length - cfg.maxDomains);
+    if (truncated) domains = domains.slice(0, cfg.maxDomains);
+    const sourceIds = report.filter((r) => r.ruleset === id && r.included).map((r) => r.id);
+    const { rules, bySource } = buildSourceRules(domains, srcOf[id], sourceIds, cfg.page);
+    await writeFile(join(outDir, `${id}.json`), serializeRules(rules), 'utf8');
+    meta.rulesets[id] = { domains: domains.length, rules: rules.length, excluded, truncated, sources: sourceIds, bySource };
+    console.log(`${id}.json: ${domains.length} domains in ${rules.length} rules (${excluded} never-block, ${truncated} over the cap)`);
+    console.log(`  by source: ${Object.entries(bySource).map(([s, n]) => `${s} ${n}`).join(', ')}`);
+    if (pop) {
+      Object.assign(meta.rulesets[id], { reviewedAllow: pop.allowed, reviewedBlock: pop.reviewedBlock, popularUnreviewed: pop.popular });
+      console.log(`  popular sites: ${pop.allowed} reviewed as legitimate, ${pop.reviewedBlock} reviewed as malicious (still blocked), ${pop.popular} not reviewed (left out)`);
+      const file = join(root, 'list-review-pending.txt');
+      await rm(file, { force: true });
+      if (pop.unreviewed.length) {
+        await writeFile(file, pop.unreviewed.map((u) => `${u.domain}\t#${u.rank}${u.parent ? ` (subdomain of ${u.parent})` : ''}\t${srcOf[id].get(u.domain)}`).join('\n') + '\n', 'utf8');
+        console.log(`  REVIEW: ${pop.unreviewed.length} popular domains are not blocked until reviewed; list in list-review-pending.txt`);
+        console.log('  (add each one to "block" or "allow" in scripts/list-review.json and run again)');
+      }
+    }
+  }
+  await writeFile(join(outDir, 'meta.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8');
+
+  const lines = [
+    '# Block list sources',
+    '',
+    `Generated by \`npm run lists\` (scripts/build-lists.mjs) on ${meta.generated}. Domains only;`,
+    'popular sites and shared hosting suffixes are never blocked (see `NEVER_BLOCK_SITES` and `HOSTING_SUFFIXES`).',
+    '',
+    `Popular sites are also left out of the malware list unless reviewed by hand as malicious: the`,
+    `filter uses the top ${POPULAR_TOP} sites of the Tranco ranking (https://tranco-list.eu/, list ${rankingId || 'not available'};`,
+    'Le Pochat et al., NDSS 2019) only while building; the ranking is not distributed with the extension.',
+    'The hand review is in `scripts/list-review.json`.',
+    '',
+    '| Ruleset | Source | Licence | Included |',
+    '|---|---|---|---|',
+    ...report.map((r) => `| ${r.ruleset} | [${r.name}](${r.home}) | ${r.license} | ${r.included ? `yes, ${r.domains} domains` : `**no** (${r.error})`} |`),
+    '',
+    'The `ads` ruleset is derived from EasyList and is distributed under CC BY-SA 3.0',
+    '(https://creativecommons.org/licenses/by-sa/3.0/), attribution: The EasyList authors (https://easylist.to/).',
+    'Phishing.Database: MIT License, Copyright (c) Mitchell Krog. PhishDestroy destroylist: MIT License,',
+    'Copyright (c) 2019 PhishDestroy. ShadowWhisperer BlockLists: The Unlicense (public domain).',
+    '',
+    'URLhaus (abuse.ch) is no longer used: its terms of use reserve the data to registered users and do',
+    'not allow redistributing derived lists without abuse.ch\'s consent.',
+    '',
+  ];
+  await writeFile(join(outDir, 'SOURCES.md'), lines.join('\n'), 'utf8');
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).catch((e) => { console.error(e.message); process.exit(1); });
+}

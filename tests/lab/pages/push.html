@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Notification request</title>
+<h1>Allow notifications to continue</h1>
+<p>Click "Allow" to prove you are not a robot.</p>
+<button id="ask">Request permission</button>
+<p id="result"></p>
+<script>
+  document.getElementById('ask').onclick = async () => {
+    document.getElementById('result').textContent = await Notification.requestPermission();
+  };
+</script>

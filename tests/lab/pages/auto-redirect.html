@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Automatic redirect (no click)</title>
+<h1>Automatic redirect (no click)</h1>
+<p>After 300 ms this page sends the tab to the address after <code>#</code> without any click — the way
+ad pages push you to malware or ad domains. Blocked by the network lists (phase 2) when the domain is
+listed. Manual test: <code>auto-redirect.html#http://a-domain-from-the-list/</code>.</p>
+<script>
+  const target = decodeURIComponent(location.hash.slice(1));
+  if (target) setTimeout(() => { location.href = target; }, 300);
+</script>

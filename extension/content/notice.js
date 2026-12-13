@@ -1,0 +1,349 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
+/*
+ * OakShield — on-page notice ("toast"), top frame only.
+ *
+ * The background decides *whether* to notify (smart rules, grouping, muting) and sends one message
+ * per update; this script only renders a single notice per tab and reports the user's choice.
+ *
+ * Isolation from the page:
+ *   - closed shadow root: page scripts cannot read, restyle or reach the buttons;
+ *   - top layer (popover) + inline !important host styles: page CSS / z-index cannot cover or hide it;
+ *   - only trusted (real) clicks count; synthetic clicks by page scripts are ignored;
+ *   - clickjacking: clicks in the first 500 ms after the notice appears are ignored, and if a page
+ *     element opened later in the top layer (popover, modal dialog, full screen) overlaps it, the
+ *     notice is raised back on top and that click is ignored;
+ *   - actions are carried out by the background, which checks them against its own block log.
+ */
+(() => {
+  if (window !== window.top || globalThis.__oakNoticeLoaded) return;
+  globalThis.__oakNoticeLoaded = true;
+
+  const t = (key, subs) => chrome.i18n.getMessage(key, subs) || key;
+  const AUTO_HIDE_MS = 8000;
+
+  // Applied through CSSOM with !important (allowed even under a strict page CSP).
+  const HOST_STYLE = [
+    ['all', 'initial'], ['position', 'fixed'], ['inset', '12px 12px auto auto'], ['width', '340px'],
+    ['max-width', 'calc(100vw - 24px)'], ['height', 'auto'], ['margin', '0'], ['padding', '0'],
+    ['border', '0'], ['background', 'transparent'], ['overflow', 'visible'], ['display', 'block'],
+    ['z-index', '2147483647'], ['visibility', 'visible'], ['opacity', '1'], ['pointer-events', 'auto'],
+    ['transform', 'none'], ['filter', 'none'], ['clip-path', 'none'], ['color-scheme', 'light dark'],
+  ];
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svg(tag, attrs, children = []) {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    n.append(...children);
+    return n;
+  }
+  function leafIcon() {
+    return svg('svg', { viewBox: '0 0 128 128', width: '22', height: '22', 'aria-hidden': 'true' }, [
+      svg('path', { d: 'M64 6 L114 22 V58 C114 92 92 113 64 123 C36 113 14 92 14 58 V22 Z', fill: '#16A34A',
+        stroke: '#052E16', 'stroke-width': '5', 'stroke-linejoin': 'round' }),
+      svg('path', { fill: '#fff', d: 'M64 24 C72 24 78 30 72 38 C82 34 90 44 76 50 C90 50 96 62 78 66 C90 70 88 82 72 82 ' +
+        'C70 88 68 92 66 94 L66 108 L62 108 L62 94 C60 92 58 88 56 82 C40 82 38 70 50 66 C32 62 38 50 52 50 ' +
+        'C38 44 46 34 56 38 C50 30 56 24 64 24 Z' }),
+    ]);
+  }
+
+  const CSS = `
+    :host { all: initial; }
+    .card { box-sizing: border-box; width: 100%; border-radius: 12px; padding: 12px 12px 10px 14px;
+      font: 13px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif; background: #fff; color: #0f172a;
+      border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+    @media (prefers-color-scheme: dark) {
+      .card { background: #1f2124; color: #e8eaed; border-color: #3c4043; }
+      .btn { border-color: #5f6368 !important; }
+    }
+    .hd { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .cnt { background: #b91c1c; color: #fff; border-radius: 9px; font-size: 11px; padding: 1px 7px; }
+    .x { margin-left: auto; border: 0; background: transparent; color: inherit; opacity: .55; cursor: pointer;
+      font-size: 16px; line-height: 1; padding: 2px 4px; border-radius: 6px; }
+    .x:hover { opacity: 1; }
+    .dest { margin: 8px 0 2px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; opacity: .85;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .why, .more { font-size: 12px; opacity: .65; }
+    .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .btn { font: inherit; font-size: 12px; border-radius: 7px; padding: 6px 10px; cursor: pointer;
+      border: 1px solid #cbd5e1; background: transparent; color: inherit; }
+    .btn.primary { background: #166534; border-color: #166534 !important; color: #fff; }
+    .btn:focus-visible, .x:focus-visible { outline: 2px solid #16a34a; outline-offset: 1px; }
+    .bar { height: 3px; border-radius: 2px; background: #16a34a; margin-top: 10px; transform-origin: left; }
+    .bar.run { animation: shrink linear forwards; }
+    .card.danger .bar { background: #b91c1c; }
+    .scam { box-sizing: border-box; width: 100%; border-radius: 16px; padding: 26px 28px;
+      font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; background: #fff; color: #0f172a;
+      border: 1px solid #e2e8f0; box-shadow: 0 20px 80px rgba(0,0,0,.5); }
+    @media (prefers-color-scheme: dark) { .scam { background: #1f2124; color: #e8eaed; border-color: #3c4043; } }
+    .scam h1 { font-size: 22px; margin: 10px 0 8px; }
+    .scam p { margin: 8px 0; }
+    .scam .acts { margin-top: 18px; }
+    .scam .btn { font-size: 14px; padding: 9px 16px; }
+    .scam .mono { word-break: break-all; }
+    .card:hover .bar.run { animation-play-state: paused; }
+    @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  `;
+
+  let cachedSheet = null;
+  function sheet() {
+    if (!cachedSheet) {
+      cachedSheet = new CSSStyleSheet();
+      cachedSheet.replaceSync(CSS); // constructable stylesheet: not subject to the page's style-src
+    }
+    return cachedSheet;
+  }
+
+  let host = null;
+  let root = null;
+  let current = null; // last notice payload
+  let hideTimer = null;
+  let hovered = false;
+  let reinserts = 0;
+  let shownAt = 0; // when the notice last appeared or was raised (input protection)
+  const INPUT_DELAY_MS = 500;
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function send(msg) {
+    try {
+      const p = chrome.runtime.sendMessage(msg);
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) { /* extension reloaded */ }
+  }
+
+  function act(action) {
+    if (!current) return;
+    send({ type: 'oak:noticeAction', action, id: current.id });
+    hide();
+  }
+
+  // Clicks on the notice must never reach page scripts (an ad listener on the document would
+  // otherwise fire on "Allow"). This script runs at document_start, before any page script, so its
+  // window capture listeners run first: they swallow every pointer/mouse/key event aimed at the
+  // notice and perform the action themselves. The button is found through our own closed root.
+  const SWALLOW = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick',
+    'contextmenu', 'touchstart', 'touchend', 'keydown', 'keyup', 'keypress'];
+  function aimedAtNotice(ev) {
+    if (!host) return false;
+    try { return ev.composedPath().includes(host); } catch (_) { return false; }
+  }
+  function overlaps(a, b) {
+    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  }
+  // Another top-layer element drawn over the notice (it could be a see-through decoy).
+  function coveredByTopLayer() {
+    if (!host) return false;
+    const mine = host.getBoundingClientRect();
+    const others = new Set();
+    for (const sel of [':popover-open', 'dialog[open]']) {
+      try { for (const e of document.querySelectorAll(sel)) others.add(e); } catch (_) { /* unsupported */ }
+    }
+    if (document.fullscreenElement) others.add(document.fullscreenElement);
+    others.delete(host);
+    for (const e of others) {
+      try { if (overlaps(mine, e.getBoundingClientRect())) return true; } catch (_) { /* gone */ }
+    }
+    return false;
+  }
+  function raise() {
+    try { host.hidePopover(); host.showPopover(); } catch (_) { /* no popover support */ }
+    shownAt = Date.now();
+    topLayerDirty = false;
+  }
+  // Something of the page entered the top layer after the notice did (so it may be drawn above).
+  // Window capture listeners added at document_start run before any page listener.
+  let topLayerDirty = false;
+  const markDirty = (ev) => {
+    if (host && ev.target !== host && (ev.type === 'fullscreenchange' || ev.newState === 'open')) topLayerDirty = true;
+  };
+  for (const type of ['beforetoggle', 'toggle', 'fullscreenchange']) addEventListener(type, markDirty, { capture: true });
+  function onSwallow(ev) {
+    if (!aimedAtNotice(ev)) return;
+    ev.stopImmediatePropagation();
+    if (ev.type !== 'click' || !ev.isTrusted || !root) return;
+    ev.preventDefault();
+    if (Date.now() - shownAt < INPUT_DELAY_MS) return; // appeared under the pointer just now
+    if (topLayerDirty && coveredByTopLayer()) { raise(); return; }
+    // Mouse click: element under the pointer. Keyboard activation (detail 0): focused element.
+    const target = ev.detail === 0 ? root.activeElement : root.elementFromPoint(ev.clientX, ev.clientY);
+    const button = target && target.closest ? target.closest('button[data-action]') : null;
+    if (button) act(button.dataset.action);
+  }
+  for (const type of SWALLOW) addEventListener(type, onSwallow, { capture: true });
+
+  function ensureHost() {
+    if (host && host.isConnected) return;
+    host = document.createElement('oakshield-notice');
+    for (const [prop, value] of HOST_STYLE) host.style.setProperty(prop, value, 'important');
+    try { host.popover = 'manual'; } catch (_) { /* older engines: fixed + z-index fallback */ }
+    root = host.attachShadow({ mode: 'closed' });
+    root.adoptedStyleSheets = [sheet()];
+    (document.documentElement || document).appendChild(host);
+    try { host.showPopover(); } catch (_) { /* not supported or already open */ }
+    shownAt = Date.now();
+    topLayerDirty = false;
+    host.addEventListener('pointerenter', () => { hovered = true; clearTimeout(hideTimer); });
+    host.addEventListener('pointerleave', () => { hovered = false; scheduleHide(AUTO_HIDE_MS / 2); });
+  }
+
+  function scheduleHide(ms) {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { if (!hovered) hide(); }, ms);
+  }
+
+  function render(n) {
+    ensureHost();
+    shownAt = Date.now(); // new content under the pointer: input protection again
+    const card = el('div', 'card');
+    card.setAttribute('role', 'status');
+    card.setAttribute('aria-live', 'polite');
+
+    const hd = el('div', 'hd');
+    if (n.danger) card.classList.add('danger');
+    hd.append(leafIcon(), el('span', null, n.title || t(n.kind === 'redirect' ? 'noticeRedirectTitle' : 'noticePopupTitle')));
+    if (n.count > 1) hd.append(el('span', 'cnt', '×' + n.count));
+    const close = el('button', 'x', '✕');
+    close.type = 'button';
+    close.title = t('noticeClose');
+    close.setAttribute('aria-label', t('noticeClose'));
+    close.dataset.action = 'dismiss';
+    hd.append(close);
+
+    const dest = el('div', 'dest', n.display);
+    dest.title = n.url;
+    const why = el('div', 'why', n.reasonLabel);
+    card.append(hd, dest, why);
+    if (n.others > 0) card.append(el('div', 'more', t('noticeMore', [String(n.others)])));
+
+    if (n.canAllow) {
+      const acts = el('div', 'acts');
+      const once = el('button', 'btn primary', n.actionLabel || t(n.kind === 'redirect' ? 'noticeContinue' : 'noticeAllowOnce'));
+      once.type = 'button';
+      once.dataset.action = 'once';
+      acts.append(once);
+      if (n.allowAlways !== false) {
+        const always = el('button', 'btn', t('noticeAllowAlways'));
+        always.type = 'button';
+        always.title = t('noticeAllowAlwaysTitle', [n.destSite, n.site]);
+        always.dataset.action = 'always';
+        acts.append(always);
+      }
+      card.append(acts);
+    }
+
+    const bar = el('div', 'bar run');
+    bar.style.animationDuration = AUTO_HIDE_MS + 'ms';
+    card.append(bar);
+
+    root.replaceChildren(card);
+    watchRemoval();
+    scheduleHide(AUTO_HIDE_MS);
+  }
+
+  // Fake tech-support page: a large dialog in the middle of the screen (the page's traps were
+  // already disarmed by the main-world guard). Same isolation as the toast.
+  function renderScam(n) {
+    ensureHost();
+    shownAt = Date.now(); // new content under the pointer: input protection again
+    host.style.setProperty('inset', '12vh auto auto 50%', 'important');
+    host.style.setProperty('transform', 'translateX(-50%)', 'important');
+    host.style.setProperty('width', '560px', 'important');
+    clearTimeout(hideTimer);
+    const card = el('div', 'scam');
+    card.setAttribute('role', 'alertdialog');
+    if (n.phishing) {
+      card.append(leafIcon(), el('h1', null, t('phishTitle')), el('p', null, t('phishText', [n.host, n.legit])));
+      card.lastChild.classList.add('mono');
+      card.append(el('p', null, t(n.password ? 'phishPassword' : 'phishAdvice', [n.legit])));
+    } else {
+      card.append(leafIcon(), el('h1', null, t('scamTitle')), el('p', null, t('scamText1')), el('p', null, t('scamText2')));
+    }
+    const acts = el('div', 'acts');
+    const leave = el('button', 'btn primary', t('scamLeave'));
+    leave.type = 'button';
+    leave.dataset.action = 'leave';
+    const stay = el('button', 'btn', t(n.phishing ? 'phishClose' : 'scamStay'));
+    stay.type = 'button';
+    stay.dataset.action = 'dismiss';
+    acts.append(leave, stay);
+    if (n.phishing && n.canTrust) {
+      const trust = el('button', 'btn', t('phishTrust'));
+      trust.type = 'button';
+      trust.dataset.action = 'trust';
+      acts.append(trust);
+    }
+    card.append(acts);
+    root.replaceChildren(card);
+    watchRemoval();
+    try { leave.focus(); } catch (_) { /* ignore */ }
+  }
+
+  function hide() {
+    clearTimeout(hideTimer);
+    current = null;
+    observer.disconnect();
+    if (host) {
+      try { host.hidePopover(); } catch (_) { /* ignore */ }
+      host.remove();
+    }
+    host = null;
+    root = null;
+    hovered = false;
+  }
+
+  // If page scripts remove the notice while it is visible, put it back (a few times). Only active
+  // while a notice is shown, and only watches the root element's direct children.
+  const observer = new MutationObserver(() => {
+    if (current && host && !host.isConnected && reinserts < 3) {
+      reinserts++;
+      host = null;
+      if (current.scam) renderScam(current);
+      else render(current);
+    }
+  });
+  function watchRemoval() {
+    observer.disconnect();
+    if (document.documentElement) observer.observe(document.documentElement, { childList: true });
+  }
+
+  chrome.runtime.onMessage.addListener((msg, sender) => {
+    if (!msg || sender.id !== chrome.runtime.id) return;
+    if (msg.type === 'oak:notice' && msg.notice && typeof msg.notice === 'object') {
+      const n = msg.notice;
+      current = {
+        id: String(n.id || ''),
+        kind: ['redirect', 'download', 'clipboard', 'protocol'].includes(n.kind) ? n.kind : 'popup',
+        title: String(n.title || ''),
+        actionLabel: String(n.actionLabel || ''),
+        allowAlways: n.allowAlways !== false,
+        danger: n.danger === true,
+        url: String(n.url || ''),
+        display: String(n.display || ''),
+        reasonLabel: String(n.reasonLabel || ''),
+        count: Number(n.count) || 1,
+        others: Number(n.others) || 0,
+        canAllow: n.canAllow === true,
+        site: String(n.site || ''),
+        destSite: String(n.destSite || ''),
+      };
+      render(current);
+    } else if (msg.type === 'oak:noticeHide') {
+      hide();
+    } else if (msg.type === 'oak:scamWarning') {
+      current = { id: String(msg.id || ''), scam: true };
+      renderScam(current);
+    } else if (msg.type === 'oak:phishingWarning' && msg.warning && typeof msg.warning === 'object') {
+      const w = msg.warning;
+      current = { id: String(w.id || ''), scam: true, phishing: true, host: String(w.host || ''),
+        legit: String(w.legit || ''), password: w.password === true, canTrust: w.canTrust !== false };
+      renderScam(current);
+    }
+  });
+})();

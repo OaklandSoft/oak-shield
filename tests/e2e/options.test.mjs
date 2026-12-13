@@ -1,0 +1,132 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
+// End-to-end: the settings page (options_page) and its background messages.
+import { test, before, after, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { launch, waitFor } from './harness.mjs';
+
+let h;
+let url;
+before(async () => {
+  h = await launch();
+  url = new URL('/options/options.html', h.sw.url()).href;
+});
+after(async () => { await h?.close(); });
+beforeEach(async () => {
+  await h.storage(() => chrome.storage.local.clear());
+});
+
+async function openOptions() {
+  const page = await h.context.newPage();
+  await page.goto(url);
+  await page.waitForSelector('#version:not(:empty)');
+  return page;
+}
+
+test('options: renders every section with translated text', { timeout: 30000 }, async () => {
+  const page = await openOptions();
+  for (const id of ['general', 'sites', 'destinations', 'protection', 'files', 'backup']) {
+    assert.ok(await page.locator(`#${id} h2`).textContent(), id);
+  }
+  assert.match(await page.locator('#version').textContent(), /^v\d+\.\d+\.\d+$/);
+  assert.equal(await page.locator('#default-mode').inputValue(), 'smart');
+  // The how-to is shown exactly when file access is off (extensions loaded from the command line get it on).
+  const fileAccess = await h.sw.evaluate(() => chrome.extension.isAllowedFileSchemeAccess());
+  assert.equal(await page.locator('#file-howto').isVisible(), !fileAccess);
+  assert.match(await page.locator('#file-status').getAttribute('class'), fileAccess ? /\bon\b/ : /\boff\b/);
+  assert.equal(await page.evaluate(() => document.body.innerText.includes('__MSG_')), false);
+  // Default switches: everything on except WebRTC (needs an optional permission, asked when turned on).
+  for (const key of ['listMalware', 'listAds', 'clickfix', 'downloads', 'phishing', 'cosmetic', 'httpsUpgrade']) {
+    assert.equal(await page.locator('#tg-' + key).isChecked(), true, key);
+  }
+  assert.equal(await page.locator('#tg-webrtc').isChecked(), false);
+  assert.equal(await h.sw.evaluate(() => chrome.permissions.contains({ permissions: ['privacy'] })), false);
+  await page.close();
+});
+
+test('options: add a site, change its mode, remove it', { timeout: 30000 }, async () => {
+  const page = await openOptions();
+  await page.fill('#add-site-input', 'https://www.Example.co.uk/some/page');
+  await page.selectOption('#add-site-mode', 'ask');
+  await page.click('#add-site button[type=submit]');
+  await page.waitForSelector('#site-rows tr');
+  assert.deepEqual((await h.storage(() => chrome.storage.local.get('siteModes'))).siteModes, { 'example.co.uk': 'ask' });
+  // The page guard is re-registered for the new mode.
+  await waitFor(async () => (await h.registeredIds()).includes('oak-main-ask'));
+
+  await page.locator('#site-rows select').selectOption('off');
+  await waitFor(async () => (await h.storage(() => chrome.storage.local.get('siteModes'))).siteModes['example.co.uk'] === 'off');
+
+  await page.locator('#site-rows button').click();
+  await waitFor(async () => Object.keys((await h.storage(() => chrome.storage.local.get('siteModes'))).siteModes).length === 0);
+  // The page re-renders after the background answers (a moment after storage changes).
+  await page.locator('#sites-empty').waitFor({ state: 'visible', timeout: 5000 });
+
+  await page.fill('#add-site-input', 'not a site');
+  await page.click('#add-site button[type=submit]');
+  await page.waitForSelector('#error:not([hidden])');
+  await page.close();
+});
+
+test('options: default mode, muted sites and allowed destinations', { timeout: 30000 }, async () => {
+  await h.storage(() => chrome.storage.local.set({
+    noticeMuted: { 'muted.com': true },
+    allowedDestinations: { 'src.com': ['dst.com', 'other.com'] },
+  }));
+  const page = await openOptions();
+  await page.selectOption('#default-mode', 'strict');
+  await waitFor(async () => (await h.storage(() => chrome.storage.local.get('defaultMode'))).defaultMode === 'strict');
+  await waitFor(async () => (await h.registeredIds()).includes('oak-main-strict'));
+
+  await page.locator('#muted-list button').click();
+  await waitFor(async () => !(await h.storage(() => chrome.storage.local.get('noticeMuted'))).noticeMuted['muted.com']);
+
+  await page.locator('#dest-groups button[aria-label$="dst.com"]').click();
+  await waitFor(async () => {
+    const { allowedDestinations } = await h.storage(() => chrome.storage.local.get('allowedDestinations'));
+    return JSON.stringify(allowedDestinations) === JSON.stringify({ 'src.com': ['other.com'] });
+  });
+  await page.close();
+});
+
+test('options: export, import (validated) and reset', { timeout: 30000 }, async () => {
+  await h.storage(() => chrome.storage.local.set({ siteModes: { 'a.com': 'off' }, noticeMode: 'none' }));
+  const page = await openOptions();
+  const send = (msg) => page.evaluate((m) => chrome.runtime.sendMessage(m), msg);
+
+  const { backup } = await send({ type: 'oak:exportSettings' });
+  assert.equal(backup.app, 'OakShield');
+  assert.deepEqual(backup.settings.siteModes, { 'a.com': 'off' });
+
+  // Through the real file input + confirm dialog.
+  const evil = { ...backup, settings: { ...backup.settings, siteModes: { 'b.com': 'ask', 'BAD': 'off' }, extra: 1 } };
+  page.once('dialog', (d) => d.accept());
+  await page.setInputFiles('#import-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(evil)) });
+  await page.waitForSelector('#status:not([hidden])');
+  assert.match(await page.locator('#status').textContent(), /2/); // two invalid entries skipped
+  assert.deepEqual((await h.storage(() => chrome.storage.local.get('siteModes'))).siteModes, { 'b.com': 'ask' });
+
+  assert.match((await send({ type: 'oak:importSettings', text: '{nope' })).error, /JSON/);
+  assert.match((await send({ type: 'oak:importSettings', text: '{"app":"Other"}' })).error, /backup/);
+  assert.match((await send({ type: 'oak:importSettings', text: 'x'.repeat(6 * 1024 * 1024) })).error, /large/);
+
+  page.once('dialog', (d) => d.accept());
+  await page.click('#reset');
+  await waitFor(async () => Object.keys(await h.storage(() => chrome.storage.local.get(null))).length === 0);
+  await page.close();
+});
+
+test('options: web pages cannot use the settings messages', { timeout: 30000 }, async () => {
+  const page = await h.context.newPage();
+  await page.goto(`${h.lab.same}/target.html`);
+  // Page scripts have no chrome.runtime for this extension (no externally_connectable).
+  assert.equal(await page.evaluate(() => typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.sendMessage), true);
+  await page.close();
+});
+
+test('options: the toolbar popup has a settings button', { timeout: 30000 }, async () => {
+  const page = await h.context.newPage();
+  await page.goto(new URL('/popup/popup.html', h.sw.url()).href);
+  assert.equal(await page.locator('#open-options').isVisible(), true);
+  await page.close();
+});

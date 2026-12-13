@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>iframe-frames</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}</style></head><body><h1>iframe-frames</h1>
+<p>Same trick, reaching the new frame through window.frames.</p><button id="go">Play</button>
+<script>
+document.addEventListener('click', () => {
+  document.body.insertAdjacentHTML('beforeend', '<iframe style="display:none"></iframe>');
+  frames[frames.length - 1].open('{{CROSS}}/ad.html');
+});
+</script>
+</body></html>

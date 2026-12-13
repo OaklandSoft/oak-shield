@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Anti-adblock wall</title>
+<style>
+  body { font: 16px sans-serif; }
+  .tall { height: 3000px; background: linear-gradient(#fff, #9c9); }
+  #wall, #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 24px; z-index: 99; }
+</style>
+<h1>Chapter with an anti-adblock wall</h1>
+<button id="open-lightbox">Open gallery</button>
+<div class="tall">Page content</div>
+<script>
+  // A wall that appears late and locks scrolling (like many manga/streaming sites).
+  setTimeout(() => {
+    const w = document.createElement('div');
+    w.id = 'wall';
+    w.textContent = 'Please disable your ad blocker to continue';
+    document.body.append(w);
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    // ...and that is put back once.
+    setTimeout(() => { if (getComputedStyle(w).display === 'none') w.style.display = 'flex'; }, 1500);
+  }, Number(new URLSearchParams(location.search).get('delay') || 1000));
+  // A layer the user opens on purpose must stay.
+  document.getElementById('open-lightbox').addEventListener('click', () => {
+    const l = document.createElement('div');
+    l.id = 'lightbox';
+    l.textContent = 'Gallery';
+    document.body.append(l);
+  });
+</script>

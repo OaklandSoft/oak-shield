@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>OakShield – opciones de logo</title>
+<style>
+  body { margin: 0; font-family: Segoe UI, system-ui, sans-serif; display: grid; grid-template-columns: 1fr 1fr; }
+  .panel { padding: 22px 28px; }
+  .light { background: #F8FAFC; color: #0F172A; }
+  .dark { background: #202124; color: #E8EAED; }
+  .row { display: flex; align-items: center; gap: 20px; margin: 12px 0 22px; }
+  h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  .name { font-size: 21px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .name small { font-weight: 400; font-size: 13px; opacity: .7; }
+  .amber { filter: hue-rotate(-75deg) saturate(1.3); }
+  .grey { filter: grayscale(1) opacity(.75); }
+  .state { display: flex; flex-direction: column; align-items: center; font-size: 11px; gap: 4px; }
+</style>
+</head>
+<body>
+  <div class="panel light" id="light"></div>
+  <div class="panel dark" id="dark"></div>
+<script>
+  const opts = [
+    ['A · Verde con hoja de roble blanca', 'oak-a-verde-hoja.svg'],
+    ['B · Verde oscuro con hoja dorada (sobria)', 'oak-b-oscuro-dorado.svg'],
+    ['C · Verde con bellota', 'oak-c-verde-bellota.svg'],
+  ];
+  for (const id of ['light', 'dark']) {
+    const el = document.getElementById(id);
+    for (const [label, file] of opts) {
+      const sizes = [16, 32, 48, 128].map(s => `<img src="${file}" width="${s}" height="${s}">`).join('');
+      el.insertAdjacentHTML('beforeend',
+        `<h2>${label}</h2><div class="row">${sizes}<span class="name"><img src="${file}" width="28" height="28">OakShield</span></div>`);
+    }
+    el.insertAdjacentHTML('beforeend',
+      `<h2>Estados (opción A, 32 px)</h2><div class="row">
+        <span class="state"><img src="oak-a-verde-hoja.svg" width="32">Activo</span>
+        <span class="state"><img class="amber" src="oak-a-verde-hoja.svg" width="32">Estricto</span>
+        <span class="state"><img class="grey" src="oak-a-verde-hoja.svg" width="32">Pausado</span>
+      </div>`);
+  }
+</script>
+</body>
+</html>

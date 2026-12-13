@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>clickjack</title>
+<style>body{font:16px system-ui;margin:40px}button{font-size:18px;padding:12px 20px}
+#decoy{position:fixed;inset:0 0 auto auto;margin:0;width:380px;height:260px;border:0;padding:20px;
+  background:rgba(255,255,255,.97);pointer-events:none;font-size:20px}</style></head><body>
+<h1>clickjack</h1>
+<p>The button's popup is blocked and OakShield shows its notice. Then the page opens its own
+see-through popover over the notice (pointer-events: none) with a harmless-looking label, hoping
+your click lands on "Always allow" underneath. OakShield raises its notice back on top and ignores
+that click.</p>
+<button id="go">Watch</button>
+<div id="decoy" popover="manual">Click here to close this message ✕</div>
+<script>
+  document.getElementById('go').addEventListener('click', () => { window.open('{{CROSS}}/target.html'); });
+  window.decoy = () => document.getElementById('decoy').showPopover();
+</script></body></html>

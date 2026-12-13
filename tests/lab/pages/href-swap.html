@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>href-swap</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}</style></head><body><h1>href-swap</h1>
+<p>Link looks same-site but its href is swapped to an ad on mousedown.</p>
+<a id="go" class="btn" href="/target.html" target="_blank">Next episode</a>
+<script>document.getElementById('go').addEventListener('mousedown', function () { this.href = '{{CROSS}}/ad.html'; });</script>
+</body></html>

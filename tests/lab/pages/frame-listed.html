@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Frame from a listed domain</title>
+<h1>Frame from a listed domain</h1>
+<p>Loads the address after <code>#</code> in an iframe. A listed domain shows OakShield's warning page
+inside the frame instead (and its "Continue" button does nothing there).</p>
+<iframe id="f" width="600" height="300"></iframe>
+<script>
+  const target = decodeURIComponent(location.hash.slice(1));
+  if (target) document.getElementById('f').src = target;
+</script>

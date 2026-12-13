@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>iframe-trick</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}</style></head><body><h1>iframe-trick</h1>
+<p>Ad script creates a fresh iframe to grab a "clean" window.open.</p><button id="go">Play</button>
+<script>
+document.addEventListener('click', () => {
+  const f = document.createElement('iframe'); f.style.display = 'none';
+  document.body.appendChild(f);
+  f.contentWindow.open('{{CROSS}}/ad.html');
+});
+</script>
+</body></html>

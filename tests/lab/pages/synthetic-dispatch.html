@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>synthetic-dispatch</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}</style></head><body><h1>synthetic-dispatch</h1>
+<p>Ad script dispatches a synthetic click on a hidden link.</p><button id="go">Play</button>
+<a id="hidden" href="{{CROSS}}/ad.html" target="_blank" style="display:none">x</a>
+<script>
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'hidden') return;
+  document.getElementById('hidden').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+});
+</script>
+</body></html>

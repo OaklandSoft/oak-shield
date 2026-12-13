@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="../ui/pin.css">
+</head>
+<body>
+  <header class="brand">
+    <img id="brand-logo" src="../icons/icon-32.png" width="26" height="26" alt="">
+    <span class="brand-name">OakShield</span>
+    <button type="button" class="settings" id="open-options">⚙</button>
+  </header>
+
+  <main id="main" hidden>
+    <section class="card">
+      <div class="host" id="host"></div>
+      <div class="label" data-i18n="modeLabel"></div>
+      <div class="modes" role="radiogroup" id="modes">
+        <button type="button" role="radio" data-mode="smart" data-i18n="modeSmart"></button>
+        <button type="button" role="radio" data-mode="strict" data-i18n="modeStrict"></button>
+        <button type="button" role="radio" data-mode="ask" data-i18n="modeAsk"></button>
+        <button type="button" role="radio" data-mode="off" data-i18n="modeOff"></button>
+      </div>
+      <p class="help" id="help"></p>
+      <p class="default-row" id="default-row" hidden>
+        <span id="default-info"></span>
+        <button type="button" class="linkish" id="make-default"></button>
+      </p>
+      <div class="reload" id="reload-row" hidden>
+        <span data-i18n="reloadHint"></span>
+        <button type="button" id="reload" data-i18n="reloadNow"></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="count"><strong id="count">0</strong> <span data-i18n="blockedOnPage"></span></div>
+      <ul class="log" id="log"></ul>
+      <p class="empty" id="empty" data-i18n="nothingBlocked"></p>
+    </section>
+
+    <section class="card">
+      <label class="label" for="notice-mode" data-i18n="noticesLabel"></label>
+      <select id="notice-mode">
+        <option value="smart" data-i18n="noticeModeSmart"></option>
+        <option value="all" data-i18n="noticeModeAll"></option>
+        <option value="none" data-i18n="noticeModeNone"></option>
+      </select>
+      <div class="muted-row" id="muted-row" hidden>
+        <span data-i18n="siteMuted"></span>
+        <button type="button" id="unmute" data-i18n="unmute"></button>
+      </div>
+      <div id="allowed-box" hidden>
+        <div class="label allowed-label" data-i18n="allowedLabel"></div>
+        <ul class="allowed" id="allowed"></ul>
+      </div>
+    </section>
+
+    <section class="card" id="site-card">
+      <div class="label" data-i18n="thisSiteLabel"></div>
+      <div class="site-actions">
+        <button type="button" class="tool danger" id="block-site" data-i18n="blockSite"></button>
+        <button type="button" class="tool" id="report-site" aria-expanded="false" aria-controls="report-box" data-i18n="reportSite"></button>
+      </div>
+      <div class="confirm" id="block-confirm" hidden>
+        <p id="block-confirm-text"></p>
+        <div class="confirm-buttons">
+          <button type="button" class="tool danger" id="block-yes" data-i18n="blockSiteYes"></button>
+          <button type="button" class="tool" id="block-no" data-i18n="cancel"></button>
+        </div>
+      </div>
+      <div class="report-box" id="report-box" hidden>
+        <p class="tool-status" data-i18n="reportHelp"></p>
+        <ul class="report-links" id="report-links"></ul>
+      </div>
+    </section>
+  </main>
+
+  <p class="card unsupported" id="file-page" data-i18n="filePage" hidden></p>
+  <section class="card" id="tool-card" hidden>
+    <button type="button" class="tool" id="unblock" data-i18n="removeOverlay"></button>
+    <p class="tool-status" id="unblock-status" role="status" hidden></p>
+    <label class="auto-row" id="auto-row" hidden>
+      <input type="checkbox" id="auto-overlay">
+      <span data-i18n="autoOverlay"></span>
+    </label>
+  </section>
+  <p class="card unsupported" id="unsupported" data-i18n="unsupportedPage" hidden></p>
+  <p class="card error" id="error" data-i18n="errorGeneric" hidden></p>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

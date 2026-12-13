@@ -1,0 +1,48 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms. */
+/* Colours by severity (set on <body data-sev> by blocked.js):
+ *   danger  – malware / phishing lists: red
+ *   warn    – aggressive ads, no secure version: amber
+ *   neutral – the user's own list (a choice, not a known threat): no alarm colour */
+:root { --bg: #f8fafc; --fg: #0f172a; --muted: #64748b; --card: #fff; --border: #e2e8f0; --field: #f1f5f9;
+  --accent: #94a3b8; --title: var(--fg); color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #18191b; --fg: #e8eaed; --muted: #9aa0a6; --card: #232528; --border: #3c4043; --field: #18191b; --accent: #5f6368; }
+}
+body[data-sev="danger"] { --bg: #fde8e8; --border: #dc2626; --accent: #dc2626; --title: #b91c1c; }
+body[data-sev="warn"] { --bg: #fdf3dc; --border: #d97706; --accent: #d97706; --title: #b45309; }
+@media (prefers-color-scheme: dark) {
+  body[data-sev="danger"] { --bg: #2b1215; --border: #ef4444; --accent: #ef4444; --title: #f87171; }
+  body[data-sev="warn"] { --bg: #2a2010; --border: #f59e0b; --accent: #f59e0b; --title: #fbbf24; }
+}
+
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+.box { max-width: 620px; margin: 24px; padding: 36px 40px 30px; background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.15); text-align: center; }
+
+/* The shield with a round "!" badge in the severity colour (none for the user's own list). */
+.logo-wrap { position: relative; width: 72px; height: 72px; margin: 0 auto 4px; }
+.logo { display: block; }
+.badge { position: absolute; right: -8px; bottom: -4px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: #fff; font: 700 18px/28px "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 0 0 3px var(--card); }
+body[data-sev="neutral"] .badge { display: none; }
+
+h1 { font-size: 24px; margin: 12px 0 8px; color: var(--title); }
+.lead { font-size: 16px; margin: 0 0 12px; }
+.url { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; padding: 8px 10px; border-radius: 8px;
+  background: var(--field); border: 1px solid color-mix(in srgb, var(--border) 45%, transparent); word-break: break-all; }
+.help { color: var(--muted); font-size: 14px; }
+.small { font-size: 12px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0 10px; }
+button { font: inherit; font-size: 14px; border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--border);
+  background: transparent; color: inherit; }
+/* "Go back" stays green: it is the safe choice. */
+button.primary { background: #166534; border-color: #166534; color: #fff; font-weight: 600; }
+button.risk { border-color: transparent; color: var(--muted); text-decoration: underline; }
+button:focus-visible { outline: 2px solid #16a34a; outline-offset: 2px; }
+button.link { border: 0; padding: 0; font-size: inherit; color: inherit; text-decoration: underline; }
+.report { margin-top: 14px; }
+.error { color: #b91c1c; }

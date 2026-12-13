@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OakShield</title>
+  <link rel="icon" href="../icons/icon-32.png">
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="../ui/pin.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../icons/icon-48.png" width="32" height="32" alt="">
+    <h1>OakShield <span class="sub" data-i18n="optionsTitle"></span></h1>
+    <span class="version" id="version"></span>
+  </header>
+
+  <div class="layout">
+    <nav class="side" id="nav">
+      <a href="#general" data-i18n="optGeneral"></a>
+      <a href="#sites" data-i18n="optSites"></a>
+      <a href="#destinations" data-i18n="optDestinations"></a>
+      <a href="#protection" data-i18n="optProtection"></a>
+      <a href="#files" data-i18n="optFiles"></a>
+      <a href="#backup" data-i18n="optBackup"></a>
+      <a href="#pin" data-i18n="optPinTitle"></a>
+      <a href="../center/center.html" id="open-center" class="center-link" data-i18n="centerTitle"></a>
+    </nav>
+
+    <main>
+      <p class="banner error" id="error" role="alert" hidden></p>
+      <p class="banner ok" id="status" role="status" hidden></p>
+
+      <!-- ===== General ===== -->
+      <section id="general" class="card">
+        <h2 data-i18n="optGeneral"></h2>
+        <div class="field">
+          <label for="default-mode" data-i18n="optDefaultMode"></label>
+          <select id="default-mode">
+            <option value="smart" data-i18n="modeSmart"></option>
+            <option value="strict" data-i18n="modeStrict"></option>
+            <option value="ask" data-i18n="modeAsk"></option>
+          </select>
+          <p class="help" id="default-mode-help"></p>
+        </div>
+        <div class="field">
+          <label for="notice-mode" data-i18n="noticesLabel"></label>
+          <select id="notice-mode">
+            <option value="smart" data-i18n="noticeModeSmart"></option>
+            <option value="all" data-i18n="noticeModeAll"></option>
+            <option value="none" data-i18n="noticeModeNone"></option>
+          </select>
+        </div>
+        <p class="help" data-i18n="optReloadPages"></p>
+      </section>
+
+      <!-- ===== Sites ===== -->
+      <section id="sites" class="card">
+        <h2 data-i18n="optSites"></h2>
+        <p class="help" data-i18n="optSitesHelp"></p>
+        <form class="add-row" id="add-site">
+          <input type="text" id="add-site-input" autocomplete="off" spellcheck="false" maxlength="2048">
+          <select id="add-site-mode">
+            <option value="smart" data-i18n="modeSmart"></option>
+            <option value="strict" data-i18n="modeStrict"></option>
+            <option value="ask" data-i18n="modeAsk"></option>
+            <option value="off" data-i18n="modeOff"></option>
+          </select>
+          <button type="submit" class="primary" data-i18n="optAdd"></button>
+        </form>
+        <input type="search" id="site-filter" class="filter" hidden>
+        <table class="list" id="site-table" hidden>
+          <thead><tr><th data-i18n="optSite"></th><th data-i18n="optMode"></th><th></th></tr></thead>
+          <tbody id="site-rows"></tbody>
+        </table>
+        <p class="empty" id="sites-empty" data-i18n="optNoSites"></p>
+
+        <h3 data-i18n="optMutedSites"></h3>
+        <ul class="chips" id="muted-list"></ul>
+        <p class="empty" id="muted-empty" data-i18n="optNoMuted"></p>
+      </section>
+
+      <!-- ===== Allowed destinations ===== -->
+      <section id="destinations" class="card">
+        <h2 data-i18n="optDestinations"></h2>
+        <p class="help" data-i18n="optDestinationsHelp"></p>
+        <div id="dest-groups"></div>
+        <p class="empty" id="dest-empty" data-i18n="optNoDestinations"></p>
+      </section>
+
+      <!-- ===== Protection (later phases fill this) ===== -->
+      <section id="protection" class="card">
+        <h2 data-i18n="optProtection"></h2>
+        <div id="protection-body"></div>
+        <p class="help" data-i18n="optComingSoon"></p>
+      </section>
+
+      <!-- ===== Local files ===== -->
+      <section id="files" class="card">
+        <h2 data-i18n="optFiles"></h2>
+        <p id="file-status" class="state"></p>
+        <div id="file-howto" hidden>
+          <p class="help" data-i18n="optFilesHowto"></p>
+          <button type="button" id="open-details" data-i18n="optOpenDetails"></button>
+        </div>
+      </section>
+
+      <!-- ===== Backup ===== -->
+      <section id="backup" class="card">
+        <h2 data-i18n="optBackup"></h2>
+        <p class="help" data-i18n="optBackupHelp"></p>
+        <div class="buttons">
+          <button type="button" id="export" class="primary" data-i18n="optExport"></button>
+          <label class="button" for="import-file" data-i18n="optImport"></label>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+          <button type="button" id="reset" class="danger" data-i18n="optReset"></button>
+        </div>
+      </section>
+
+      <!-- ===== PIN (phase 7) ===== -->
+      <section id="pin" class="card">
+        <h2 data-i18n="optPinTitle"></h2>
+        <p class="help" data-i18n="optPinHelp"></p>
+        <p class="help" data-i18n="optPinLimits"></p>
+        <div class="recovery" id="pin-recovery" role="status" hidden>
+          <p data-i18n="optPinRecoveryLead"></p>
+          <p class="code" id="pin-recovery-code"></p>
+          <button type="button" id="pin-recovery-done" class="primary" data-i18n="optPinRecoveryDone"></button>
+        </div>
+        <div id="pin-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../shared/site.js"></script>
+  <script src="options.js" type="module"></script>
+  <script src="protection.js" type="module"></script>
+  <script src="pin-section.js" type="module"></script>
+</body>
+</html>

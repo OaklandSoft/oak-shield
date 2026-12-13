@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>doc-listener</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}</style></head><body><h1>doc-listener</h1>
+<p>Ad script listens on the whole document and opens a cross-site popup on any click.</p>
+<button id="go">Play video</button>
+<script>
+document.addEventListener('click', () => {
+  const w = window.open('{{CROSS}}/ad.html', '_blank');
+  document.title = (w && !w.closed) ? 'returned-window' : 'returned-null';
+});
+</script>
+</body></html>

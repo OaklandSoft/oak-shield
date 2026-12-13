@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Downloads</title>
+<h1>Downloads</h1>
+<p><a id="exe" href="/download/setup.exe">setup.exe (you click it: allowed)</a></p>
+<p><a id="double" href="/download/invoice.pdf.exe">invoice.pdf.exe (disguised: blocked)</a></p>
+<p><a id="pdf" href="/download/manual.pdf">manual.pdf (allowed)</a></p>
+<p><button id="blob">Build an .exe in the page (HTML smuggling: blocked)</button></p>
+<p><button id="late">Download setup.exe in 12 seconds (no fresh click: blocked)</button></p>
+<script>
+  document.getElementById('blob').onclick = () => {
+    const blob = new Blob(['MZ smuggled'], { type: 'application/octet-stream' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'update.exe';
+    document.body.append(a);
+    a.click();
+  };
+  document.getElementById('late').onclick = () => setTimeout(() => { location.href = '/download/late.exe'; }, 12000);
+</script>

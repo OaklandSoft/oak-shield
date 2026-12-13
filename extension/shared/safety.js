@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
+/*
+ * OakShield — anti-malware heuristics (pure functions, phase 3).
+ *
+ * Classic script with no imports, like site.js: runs in the page's main world (bundled into
+ * generated/safety-guard.js, captured and removed from the global before page scripts run), in
+ * the isolated content script, in the background and in Node unit tests.
+ */
+(() => {
+  const G = globalThis;
+  if (G.__oakSafety) return;
+
+  // ---- ClickFix: commands a page tries to put on the clipboard ---------------------------------
+  // Obfuscation used in these attacks: cmd's ^ escapes, PowerShell backticks, odd spacing/quotes.
+  function normalizeCommand(text) {
+    return String(text || '').slice(0, 20000).toLowerCase()
+      .replace(/[\^`]/g, '')
+      .replace(/["']\s*\+\s*["']/g, '') // 'pow'+'ershell'
+      .replace(/\s+/g, ' ');
+  }
+
+  const PS = /\b(powershell|pwsh)(\.exe)?\b/;
+  const PS_BAD = /(\s-(e|ec|en|enc|enco|encodedcommand)\s|\s-w(indowstyle)?\s+(h|hidden)\b|\biex\b|invoke-expression|\biwr\b|invoke-webrequest|\birm\b|invoke-restmethod|downloadstring|downloadfile|start-bitstransfer|net\.webclient|frombase64string|start-process|\s-nop\b|\s-noprofile\b|executionpolicy\s+bypass|\s-ep\s+bypass|https?:\/\/)/;
+  const ALWAYS = [
+    /\bmshta(\.exe)?\b/,
+    /\bcmd(\.exe)?\s+\/[ck]\b/,
+    /(^|[\s;|(&])(iex|invoke-expression)\b/,
+    /\brundll32(\.exe)?\b/,
+    /\bregsvr32(\.exe)?\b/,
+    /\bcertutil(\.exe)?\b/,
+    /\bbitsadmin(\.exe)?\b/,
+    /\b[wc]script(\.exe)?\b\s+\S/,
+    /\bmsiexec(\.exe)?\b[^\n]*https?:\/\//,
+    /\bconhost(\.exe)?\b[^\n]*(--headless|powershell|cmd)/,
+    /\bforfiles(\.exe)?\b[^\n]*\/c\b/,
+    /\bfinger(\.exe)?\s+\S+@\S+\s*\|/,
+  ];
+  // Unix-style one-liners are common on legitimate docs ("curl … | sh"), so they only count with
+  // decoding tricks or the "I am not a robot" bait that ClickFix pages add as a comment.
+  const UNIX_PIPE = /\b(curl|wget)\b[^\n|]*\|\s*(ba|z)?sh\b/;
+  const DECODE_RUN = /\bbase64\s+(-d|-D|--decode)\b[^\n]*\|\s*(ba|z)?sh\b|echo\s+[a-z0-9+/=]{40,}\s*\|\s*base64/;
+  const BAIT = /(#|rem\s|::).{0,80}(recaptcha|captcha|i am not a robot|i'm not a robot|no soy un robot|verification|verificaci[oó]n|cloudflare|human check|ray id)/;
+
+  /** True when `text` looks like a command meant to be pasted into Win+R, PowerShell or a terminal. */
+  function isDangerousCommand(text) {
+    const s = normalizeCommand(text);
+    if (s.length < 4) return false;
+    if (PS.test(s) && PS_BAD.test(s)) return true;
+    for (const re of ALWAYS) if (re.test(s)) return true;
+    if (DECODE_RUN.test(s)) return true;
+    if (UNIX_PIPE.test(s) && BAIT.test(s)) return true;
+    if (BAIT.test(s) && (PS.test(s) || /\bcmd(\.exe)?\b|\bstart\s+\S|\bcurl\b|\bwget\b|https?:\/\//.test(s))) return true;
+    return false;
+  }
+
+  // ---- protocols that launch Windows components abused by malware -------------------------------
+  const DANGEROUS_SCHEMES = new Set([
+    'ms-msdt', 'search-ms', 'search', 'ms-officecmd', 'ms-appinstaller', 'ms-cxh', 'ms-cxh-full',
+    'hcp', 'its', 'ms-its', 'mk', 'vbscript', 'shell', 'ms-search', 'ms-word-ofe', 'mhtml',
+  ]);
+
+  function schemeOf(url) {
+    const m = /^\s*([a-z][a-z0-9+.-]*):/i.exec(String(url || ''));
+    return m ? m[1].toLowerCase() : '';
+  }
+
+  function isDangerousScheme(url) {
+    return DANGEROUS_SCHEMES.has(schemeOf(url));
+  }
+
+  // ---- fake tech-support pages ------------------------------------------------------------------
+  const SCAM_PHRASES = [
+    /windows defender|defender de windows|microsoft defender/,
+    /(microsoft|windows|apple|mac) (support|security|tech(nical)? support|helpline)|soporte (t[eé]cnico )?(de )?(microsoft|windows|apple)/,
+    /(your|this) (computer|pc|device|mac|system|iphone) (has been|is|was) (blocked|locked|infected|compromised|hacked)/,
+    /(su|tu) (computadora|ordenador|equipo|pc|dispositivo|sistema) (ha sido|est[aá]|fue) (bloquead|infectad|comprometid|hackead)/,
+    /access to this (pc|computer|device) has been blocked|acceso a (este|esta) (pc|equipo|computadora) (ha sido )?bloquead/,
+    /\b(trojan|spyware|malware|virus|ransomware|zeus|adware)\b.{0,60}\b(detected|found|alert|infect|detectad|encontrad)/,
+    /do not (close|restart|shut ?down|turn off)|no (cierre|cierres|reinicie|reinicies|apague|apagues)/,
+    /call (us|now|immediately|microsoft|apple|support|the (toll[- ]free )?number)|ll[aá]m(e|enos|a) (ahora|inmediatamente|al|a soporte)/,
+    /toll[- ]free|l[ií]nea gratuita|n[uú]mero gratuito/,
+    /(error|c[oó]digo de error|error code)\s*[#:]?\s*(0x[0-9a-f]{4,}|dw\d+|#?\d{4,})/,
+    /(firewall|registry|registro) (has been |is )?(compromised|failure|damaged|da[nñ]ad)|(your|su) (personal|banking|bank|credit card) (data|information|details) (is|are|may be) (at risk|stolen)/,
+    /(pornographic|pornogr[aá]fic)\w* (spyware|virus|malware)/,
+  ];
+  const PHONE = /(\+?\d{1,3}[\s.-]?)?\(?\b(8(00|33|44|55|66|77|88))\)?[\s.-]?\d{3}[\s.-]?\d{4}\b|\+\d{1,3}[\s.-]?\(?\d{2,4}\)?[\s.-]?\d{3,4}[\s.-]?\d{3,4}/;
+
+  function scamTextScore(text) {
+    const s = String(text || '').slice(0, 50000).toLowerCase().replace(/\s+/g, ' ');
+    let score = 0;
+    for (const re of SCAM_PHRASES) if (re.test(s)) score++;
+    return { score, phone: PHONE.test(s) };
+  }
+
+  /**
+   * Fake tech-support verdict. Text alone is never enough (legitimate support articles have phone
+   * numbers and the word "virus"): the page must also be trapping the user.
+   * @param {string} text  visible page text
+   * @param {object} sig   { fullscreen, keyboardLock, pointerLock, beforeunload, alertLoop, historySpam, audio }
+   */
+  function isTechScam(text, sig = {}) {
+    const { score, phone } = scamTextScore(text);
+    const traps = ['fullscreen', 'keyboardLock', 'pointerLock', 'beforeunload', 'alertLoop', 'historySpam']
+      .filter((k) => sig[k]).length;
+    if (!phone || score < 2) return false;
+    if (traps >= 1 && score >= 2) return true;
+    return !!sig.audio && score >= 3;
+  }
+
+  // ---- fake browser updates ---------------------------------------------------------------------
+  const FAKE_UPDATE = [
+    /update (your )?(browser|chrome|edge|brave|firefox|opera|safari)\b/,
+    /(chrome|browser|edge|brave|firefox|flash( player)?) (is )?(out of date|outdated|needs (to be updated|an update))/,
+    /(critical|urgent|required|important) (security )?(browser |chrome |edge )?update/,
+    /your (browser|chrome|edge) (version )?(is|has) (out of date|outdated|expired|not supported)/,
+    /actualiz(a|ar|e) (tu|su) (navegador|chrome|edge|brave|firefox)/,
+    /(navegador|chrome|edge|brave|firefox) (est[aá] )?(desactualizad|obsolet)/,
+    /actualizaci[oó]n (cr[ií]tica|urgente|obligatoria|necesaria|de seguridad) (del |de su |de tu )?(navegador|chrome|edge)/,
+  ];
+  const VENDOR_SITES = new Set(['google.com', 'microsoft.com', 'mozilla.org', 'brave.com', 'opera.com', 'apple.com',
+    'adobe.com', 'microsoftedge.com', 'chromium.org', 'firefox.com', 'windowsupdate.com', 'live.com']);
+
+  /** @param {string} text page text (title + body) @param {string} siteKey registrable domain */
+  function looksLikeFakeUpdate(text, siteKey) {
+    if (VENDOR_SITES.has(String(siteKey || ''))) return false;
+    const s = String(text || '').slice(0, 50000).toLowerCase().replace(/\s+/g, ' ');
+    return FAKE_UPDATE.some((re) => re.test(s));
+  }
+
+  // ---- downloaded files -------------------------------------------------------------------------
+  const DANGEROUS_EXT = new Set([
+    'exe', 'msi', 'msix', 'msixbundle', 'appx', 'appxbundle', 'scr', 'com', 'pif', 'cpl', 'bat', 'cmd',
+    'ps1', 'psm1', 'vbs', 'vbe', 'js', 'jse', 'wsf', 'wsh', 'hta', 'lnk', 'url', 'scf', 'inf', 'reg', 'jar',
+    'iso', 'img', 'vhd', 'vhdx', 'dll', 'application', 'gadget', 'msc', 'chm', 'library-ms', 'search-ms',
+    'settingcontent-ms', 'appref-ms', 'xll', 'dmg', 'pkg', 'command', 'sh',
+  ]);
+  const ARCHIVE_EXT = new Set(['zip', 'rar', '7z', 'cab', 'gz', 'tar', 'tgz', 'xz', 'bz2', 'arj', 'ace']);
+  const DECOY_EXT = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf', 'jpg', 'jpeg', 'png',
+    'gif', 'bmp', 'webp', 'mp3', 'mp4', 'avi', 'mkv', 'mov', 'wav', 'csv', 'html', 'htm', 'odt', 'zip', 'rar']);
+
+  function baseName(name) {
+    return String(name || '').split(/[\\/]/).pop().trim().replace(/[\s.]+$/, '');
+  }
+
+  /**
+   * @returns {{ ext: string, dangerous: boolean, archive: boolean, doubleExt: boolean }}
+   */
+  function classifyFile(name) {
+    const base = baseName(name).toLowerCase().replace(/[‎‏‪-‮⁦-⁩]/g, '');
+    const parts = base.split('.');
+    const ext = parts.length > 1 ? parts[parts.length - 1] : '';
+    const prev = parts.length > 2 ? parts[parts.length - 2] : '';
+    const dangerous = DANGEROUS_EXT.has(ext);
+    // "invoice.pdf.exe", "photo.jpg      .scr", or a right-to-left override hiding the real type.
+    const rlo = /[‮‭]/.test(String(name || ''));
+    const doubleExt = dangerous && (DECOY_EXT.has(prev.trim()) || rlo);
+    return { ext, dangerous, archive: ARCHIVE_EXT.has(ext), doubleExt };
+  }
+
+  /**
+   * Should a download be stopped? Returns the reason, or null to let it through.
+   * @param {object} p
+   * @param {string} p.name      file name chosen by the browser
+   * @param {string} p.url       download URL
+   * @param {boolean} p.fromPage the download came from a web page (not typed / a bookmark)
+   * @param {boolean} p.clicked  the user clicked in that page shortly before
+   * @param {boolean} p.fakeUpdatePage that page looks like a fake "update your browser" page
+   */
+  function decideDownload({ name, url, fromPage, clicked, fakeUpdatePage, downloads = true, fakeUpdate = true }) {
+    const f = classifyFile(name);
+    const scheme = schemeOf(url);
+    if (downloads && f.doubleExt) return 'double-extension';
+    if (downloads && f.dangerous && (scheme === 'blob' || scheme === 'data')) return 'html-smuggling';
+    if (fakeUpdate && fakeUpdatePage && (f.dangerous || f.archive)) return 'fake-update';
+    if (downloads && f.dangerous && fromPage && !clicked) return 'download-no-click';
+    return null;
+  }
+
+  G.__oakSafety = Object.freeze({
+    normalizeCommand, isDangerousCommand, isDangerousScheme, schemeOf, scamTextScore, isTechScam,
+    looksLikeFakeUpdate, classifyFile, decideDownload, baseName, DANGEROUS_SCHEMES, DANGEROUS_EXT,
+  });
+})();

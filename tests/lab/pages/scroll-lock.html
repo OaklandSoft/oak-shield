@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>scroll-lock</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}.tall{height:250vh;background:linear-gradient(#fff,#cde)}</style></head><body><h1>scroll-lock</h1>
+<p>A dark overlay covers the page and the body stops scrolling (with an invisible trap above it).</p>
+<button id="go">Lock</button><div class="tall">Long article…</div>
+<div id="ov" style="position:fixed;inset:0;background:rgba(0,0,0,.75);color:#fff;display:none;align-items:center;justify-content:center;z-index:10000"><div><h2>Turn off your ad blocker</h2><button>OK</button></div></div>
+<a id="trap" href="{{CROSS}}/ad.html" target="_blank" style="position:fixed;inset:0;z-index:10001;display:none"></a>
+<script>document.getElementById('go').addEventListener('click', () => {
+  document.getElementById('ov').style.display = 'flex'; document.getElementById('trap').style.display = 'block';
+  document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden';
+});</script></body></html>

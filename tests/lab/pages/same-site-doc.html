@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>same-site-doc</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}</style></head><body><h1>same-site-doc</h1>
+<p>Document listener opens a same-site popup on any click (smart: allowed, strict: blocked).</p>
+<div id="go" style="padding:30px;background:#eee">Plain text area</div>
+<script>document.addEventListener('click', () => window.open('/target.html'));</script>
+</body></html>

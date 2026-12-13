@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>form-blank</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}</style></head><body><h1>form-blank</h1>
+<p>Ad script submits a hidden form into a new window.</p><button id="go">Play</button>
+<form id="f" action="{{CROSS}}/ad.html" target="_blank" method="get"></form>
+<script>document.addEventListener('click', () => document.getElementById('f').submit());</script>
+</body></html>

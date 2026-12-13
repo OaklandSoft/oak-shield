@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms. */
+/* OakShield — PIN prompt (extension pages). */
+dialog.oak-pin { border: 1px solid #94a3b8; border-radius: 10px; padding: 16px; max-width: 280px; font: inherit;
+  color: inherit; background: Canvas; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog.oak-pin::backdrop { background: rgba(15,23,42,.45); }
+.oak-pin-title { margin: 0 0 8px; font-weight: 600; }
+.oak-pin input { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; border-radius: 6px; border: 1px solid #94a3b8; }
+.oak-pin-error { color: #b91c1c; font-size: 12px; margin: 6px 0 0; }
+.oak-pin-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.oak-pin-acts button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid #94a3b8; background: transparent; color: inherit; cursor: pointer; }
+.oak-pin-acts button.primary { background: #166534; border-color: #166534; color: #fff; }

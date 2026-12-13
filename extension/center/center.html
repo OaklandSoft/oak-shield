@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OakShield</title>
+  <link rel="icon" href="../icons/icon-32.png">
+  <link rel="stylesheet" href="center.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../icons/icon-48.png" width="36" height="36" alt="">
+    <div>
+      <h1 data-i18n="centerTitle"></h1>
+      <p class="sub" data-i18n="centerSub"></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="status">
+      <h2 data-i18n="centerStatus"></h2>
+      <ul class="checks" id="checks"></ul>
+      <p class="help"><a href="../options/options.html" id="open-settings" data-i18n="centerOpenSettings"></a></p>
+    </section>
+
+    <section class="card" id="browser-pick">
+      <h2 data-i18n="centerYourBrowser"></h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-brave" data-browser="brave">Brave</button>
+        <button type="button" role="tab" id="tab-edge" data-browser="edge">Microsoft Edge</button>
+      </div>
+      <p class="help" id="detected"></p>
+    </section>
+
+    <section class="card" id="dns">
+      <h2 data-i18n="centerDnsTitle"></h2>
+      <p class="help" data-i18n="centerDnsWhy"></p>
+      <div class="providers">
+        <div class="provider recommended">
+          <div class="p-name">AdGuard DNS <span class="badge" data-i18n="centerRecommended"></span></div>
+          <p class="help" data-i18n="centerAdguard"></p>
+          <div class="copy-row"><code id="dns-adguard">https://dns.adguard-dns.com/dns-query</code><button type="button" class="copy" data-copy="dns-adguard"></button></div>
+        </div>
+        <div class="provider">
+          <div class="p-name">Quad9 <span class="badge alt" data-i18n="centerAlternative"></span></div>
+          <p class="help" data-i18n="centerQuad9"></p>
+          <div class="copy-row"><code id="dns-quad9">https://dns.quad9.net/dns-query</code><button type="button" class="copy" data-copy="dns-quad9"></button></div>
+        </div>
+      </div>
+      <p class="note" data-i18n="centerDnsPaste"></p>
+      <ol class="steps" id="dns-steps"></ol>
+      <button type="button" class="open" id="dns-open"></button>
+      <p class="help small" data-i18n="centerDnsNote"></p>
+    </section>
+
+    <section class="card" id="recommend">
+      <h2 data-i18n="centerRecTitle"></h2>
+      <ul class="recs" id="recs"></ul>
+    </section>
+
+    <p class="help small foot" data-i18n="centerPrivacy"></p>
+    <p class="status" id="copied" role="status" hidden></p>
+  </main>
+  <script src="center.js" type="module"></script>
+</body>
+</html>

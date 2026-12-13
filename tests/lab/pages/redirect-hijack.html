@@ -1,0 +1,3 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>redirect-hijack</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}#go.area{display:inline-block;padding:30px;background:#eee}</style></head><body><h1>redirect-hijack</h1>
+<p>Clicking anywhere sends this tab to an ad (document listener, plain text area).</p><div id="go" class="area">Chapter 12 text</div>
+<script>document.addEventListener('click', () => { location.href = '{{CROSS}}/ad.html'; });</script></body></html>

@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>overlay-faint</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}</style></head><body><h1>overlay-faint</h1>
+<p>Trap layer with a faint 5% tint (target=_blank), switched on by a first click; the next click anywhere hits it.</p>
+<button id="arm">Arm trap</button> <button id="go">Play</button>
+<a id="trap" href="{{CROSS}}/ad.html" target="_blank" style="position:fixed;inset:0;z-index:9999;background:rgba(255,0,0,0.05);display:none"></a>
+<script>document.getElementById('arm').addEventListener('click', () => { document.getElementById('trap').style.display = 'block'; });</script>
+</body></html>

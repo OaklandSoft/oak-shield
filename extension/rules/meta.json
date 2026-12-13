@@ -1,0 +1,36 @@
+{
+  "generated": "2026-12-12",
+  "rulesets": {
+    "malware": {
+      "domains": 519964,
+      "rules": 54,
+      "excluded": 354,
+      "truncated": 0,
+      "sources": [
+        "phishing-database",
+        "phishdestroy",
+        "shadowwhisperer-malware"
+      ],
+      "bySource": {
+        "phishing-database": 372543,
+        "phishdestroy": 120407,
+        "shadowwhisperer-malware": 27014
+      },
+      "reviewedAllow": 583,
+      "reviewedBlock": 898,
+      "popularUnreviewed": 0
+    },
+    "ads": {
+      "domains": 2216,
+      "rules": 1,
+      "excluded": 1,
+      "truncated": 0,
+      "sources": [
+        "easylist-popup"
+      ],
+      "bySource": {
+        "easylist-popup": 2216
+      }
+    }
+  }
+}

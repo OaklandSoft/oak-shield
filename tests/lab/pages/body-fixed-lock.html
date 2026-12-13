@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>body-fixed-lock</title><style>body{font:16px system-ui;margin:40px}button,a.btn{font-size:18px;padding:12px 20px}.tall{height:250vh;background:linear-gradient(#fff,#cde)}</style></head><body><h1>body-fixed-lock</h1>
+<p>Scroll lock with body position: fixed at top: -300px, plus a modal layer.</p>
+<div class="tall">Long article…</div>
+<div id="ov" style="position:fixed;inset:0;background:rgba(255,255,255,.9);z-index:5000"><h2 style="margin:120px">Subscribe to continue</h2></div>
+<script>addEventListener('load', () => {
+  scrollTo(0, 300);
+  const y = scrollY;
+  Object.assign(document.body.style, { position: 'fixed', top: -y + 'px', left: '0', right: '0' });
+});</script></body></html>

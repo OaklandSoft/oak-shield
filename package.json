@@ -1,0 +1,21 @@
+{
+  "name": "oakshield",
+  "version": "0.2.28",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": "OaklandSoft (https://oaklandsoft.com)",
+  "description": "OakShield \u2013 Popup & Malware Blocker (Chromium MV3 extension)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node scripts/build.mjs && node --test --test-concurrency=1 \"tests/e2e/*.test.mjs\"",
+    "lab": "node tests/lab/server.mjs",
+    "browser": "playwright-core install chromium",
+    "lists": "node scripts/build-lists.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

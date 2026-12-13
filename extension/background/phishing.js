@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
+/*
+ * OakShield — look-alike domains (phase 4). Content scripts only say "this page loaded" (top
+ * frame) or "a password field got focus" (any frame); the host is taken from the frame URL the
+ * browser reports for the sender, never from the page. Strong imitations (homoglyphs, the brand's
+ * real domain inside another one) warn on load; weaker ones (typos, brand + "login") only when a
+ * password is about to be typed. Each warning is shown once per page; "I trust this site" is
+ * remembered.
+ */
+import { getToggles, getPhishingTrusted, getNoticePrefs, siteKeyOf } from './settings.js';
+import { recordBlocked } from './badge.js';
+import { isPinSet } from './pin.js';
+
+const { site, lookalike } = globalThis.__oakShared;
+const shown = new Map(); // tabId -> { url, keys: Set }
+
+function unicodeHost(host) {
+  return host.split('.').map((l) => lookalike.toUnicode(l)).join('.');
+}
+
+export function forgetPhishingTab(tabId) {
+  shown.delete(tabId);
+}
+
+export async function onPhishCheck(tab, frameId, frameUrl, trigger) {
+  if (!site.isWebUrl(frameUrl) || !(await getToggles()).phishing) return;
+  const host = site.hostOf(frameUrl);
+  const v = lookalike.check(host);
+  if (!v.suspicious) return;
+  if (trigger === 'load' && (frameId !== 0 || v.level !== 'strong')) return;
+  const siteKey = siteKeyOf(frameUrl);
+  if ((await getPhishingTrusted()).includes(siteKey)) return;
+
+  // Once per page (top-frame URL) and kind of warning.
+  const topUrl = tab.url || '';
+  let s = shown.get(tab.id);
+  if (!s || s.url !== topUrl) { s = { url: topUrl, keys: new Set() }; shown.set(tab.id, s); }
+  const key = host + '|' + (trigger === 'load' ? 'load' : 'password');
+  if (s.keys.has(key) || (trigger === 'password' && s.keys.has(host + '|load'))) return;
+  s.keys.add(key);
+
+  const entry = await recordBlocked(tab.id, { url: frameUrl, reason: 'lookalike-domain', src: 'browser', kind: 'phishing' });
+  if ((await getNoticePrefs(siteKey)).noticeMode === 'none') return; // logged and counted only
+  const uni = unicodeHost(host);
+  chrome.tabs.sendMessage(tab.id, {
+    type: 'oak:phishingWarning',
+    warning: { id: entry.id, host: uni === host ? host : `${uni} (${host})`, legit: v.legit, password: trigger === 'password', canTrust: !(await isPinSet()) },
+  }, { frameId: 0 }).catch(() => {});
+}

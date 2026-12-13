@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Automatic download</title>
+<h1>Automatic download</h1>
+<p>Starts downloading <code>player.exe</code> 300 ms after loading, without any click. OakShield must
+cancel it and offer "Download anyway".</p>
+<script>
+  setTimeout(() => { location.href = '/download/player.exe'; }, 300);
+</script>
