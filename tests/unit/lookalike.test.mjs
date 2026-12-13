@@ -10,7 +10,7 @@ const host = (u) => new URL(u).hostname; // the browser's form (punycode for IDN
 
 test('lookalike: punycode decoding', () => {
   assert.equal(lookalike.toUnicode('xn--mnchen-3ya'), 'münchen');
-  assert.equal(lookalike.toUnicode('xn--pypal-4ve'), 'pаypal'.replace('а', 'а') === 'pаypal' ? lookalike.toUnicode('xn--pypal-4ve') : '');
+  assert.equal(lookalike.toUnicode('xn--pypal-4ve'), 'p\u0430ypal'); // Cyrillic а
   assert.equal(lookalike.toUnicode('plain'), 'plain');
   assert.equal(lookalike.toUnicode(host('https://аpple.com/').split('.')[0]), 'аpple');
 });

@@ -63,6 +63,7 @@ before(async () => {
   server = createServer(async (req, res) => {
     const name = decodeURIComponent(req.url.slice(1));
     requests.push(name);
+    if (!/^[\w.-]+$/.test(name) || name.startsWith('.')) { res.writeHead(404); res.end(); return; }
     try {
       const body = await readFile(join(rel, name));
       res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': body.length });

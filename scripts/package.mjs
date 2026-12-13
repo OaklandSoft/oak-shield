@@ -40,7 +40,8 @@ export function checkRelease({ manifest, pkg, listConfig }) {
   if (!/^\d+\.\d+\.\d+$/.test(manifest.version)) problems.push(`version ${manifest.version} is not X.Y.Z`);
   if ('key' in manifest) problems.push('manifest.json has a "key" field (only for local testing)');
   if ('update_url' in manifest) problems.push('manifest.json has an "update_url" (the stores update it)');
-  if (!listConfig.includes('https://github.com/OaklandSoft/oak-shield/releases/download/lists/')) {
+  const listsUrl = (/LISTS_URL\s*=\s*'([^']*)'/.exec(listConfig) || [])[1];
+  if (listsUrl !== 'https://github.com/OaklandSoft/oak-shield/releases/download/lists/') {
     problems.push('background/list-config.js does not point at the public lists release');
   }
   if (/localhost|127\.0\.0\.1/.test(listConfig)) problems.push('background/list-config.js points at a local server');

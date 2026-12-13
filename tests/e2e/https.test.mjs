@@ -49,7 +49,7 @@ const onBlockedPage = (page) => page.url().includes('/blocked/blocked.html?list=
 
 test('https: http:// pages load over https:// when the site supports it', { timeout: 30000 }, async () => {
   const page = await visit(okUrl());
-  await waitFor(() => page.url().startsWith('https://oak-https-ok.com'), 5000);
+  await waitFor(() => { const u = new URL(page.url()); return u.protocol === 'https:' && u.hostname === 'oak-https-ok.com'; }, 5000);
   assert.equal(await page.title(), 'secure');
   await page.close();
 });

@@ -45,7 +45,7 @@ test('own list: "Block this site" asks first, then the tab shows the warning pag
 
   // First click only asks.
   await popup.click('#block-site');
-  assert.match(await popup.locator('#block-confirm').innerText(), new RegExp(SITE.replace(/\./g, '\\.')));
+  assert.match(await popup.locator('#block-confirm').innerText(), new RegExp(SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.deepEqual(await userBlocked(), {});
   await popup.click('#block-no');
   assert.equal(await popup.locator('#block-confirm').isHidden(), true);
@@ -114,7 +114,8 @@ test('report: popup links open the official form in a new tab (nothing is sent b
   assert.match(await popup.locator('#report-box').innerText(), /Google/);
   await links.first().click();
   await waitFor(async () => (await tabUrls()).some((u) => u && u.startsWith('https://safebrowsing.google.com/safebrowsing/report_phish/')));
-  assert.ok(!(await tabUrls()).some((u) => u && u.includes('safebrowsing') && u.includes(SITE)), 'the address is never put in the form URL');
+  const formUrls = (await tabUrls()).filter((u) => u && new URL(u).hostname === 'safebrowsing.google.com');
+  assert.ok(formUrls.length && formUrls.every((u) => !decodeURIComponent(u).includes(SITE)), 'the address is never put in the form URL');
   await page.close();
 });
 
