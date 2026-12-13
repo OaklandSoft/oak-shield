@@ -17,6 +17,7 @@ import { getWebRtcState, applyWebRtc } from './webrtc.js';
 import { requireUnlocked, pinStatus, unlock, lock, setPin, removePin, recoverPin } from './pin.js';
 import { getBlockedInfo, continueBlocked, unblockUserSite, getExceptions, removeException } from './lists.js';
 import { setUserBlocked } from './user-list.js';
+import { checkLists, getListStatus } from './list-update.js';
 import { onPhishCheck } from './phishing.js';
 import { notifyBlock, openBlocked, handleNoticeAction } from './notices.js';
 
@@ -113,9 +114,9 @@ async function handleUi(msg) {
       return { ok: true };
     // ---- options page ----
     case 'oak:getOptions': {
-      const [all, fileAccess, https, webrtcState, pin] = await Promise.all([
-        getAllSettings(), chrome.extension.isAllowedFileSchemeAccess(), getHttpsState(), getWebRtcState(), pinStatus()]);
-      return { ...all, fileAccess, version: chrome.runtime.getManifest().version, https, webrtcState, pin };
+      const [all, fileAccess, https, webrtcState, pin, lists] = await Promise.all([
+        getAllSettings(), chrome.extension.isAllowedFileSchemeAccess(), getHttpsState(), getWebRtcState(), pinStatus(), getListStatus()]);
+      return { ...all, fileAccess, version: chrome.runtime.getManifest().version, https, webrtcState, pin, lists };
     }
     case 'oak:clearSiteMode':
       if (!isValidSiteKey(String(msg.site))) throw new Error('invalid site');
@@ -166,6 +167,10 @@ async function handleUi(msg) {
       await chrome.tabs.reload(tab.id);
       return { ok: true, site: key };
     }
+    case 'oak:checkLists':
+      // Answers at once; the settings page follows the progress through 'oak:listProgress'.
+      checkLists().catch((e) => console.error('OakShield: list update failed', e));
+      return { ok: true };
     case 'oak:getListExceptions':
       return { exceptions: await getExceptions() };
     case 'oak:removeListException':

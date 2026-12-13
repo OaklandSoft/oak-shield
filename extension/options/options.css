@@ -120,3 +120,9 @@ button:disabled { opacity: .5; cursor: default; }
 .recovery { border: 2px dashed var(--green-700); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
 .recovery .code { font: 600 20px/1.3 Consolas, "Cascadia Mono", monospace; letter-spacing: 1px; user-select: all; }
 .pin-state { font-weight: 600; }
+
+.list-update { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px 26px; }
+.list-update progress { flex: 0 1 220px; height: 8px; accent-color: var(--green-600); }
+.progress-text { color: var(--muted); font-size: 13px; }
+.progress-text.ok { color: var(--green-600); font-weight: 600; }
+.progress-text.failed { color: var(--red-700); }

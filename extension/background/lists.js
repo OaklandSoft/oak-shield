@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 /*
- * OakShield — network block lists (declarativeNetRequest static rulesets, built by
- * scripts/build-lists.mjs). Requests to listed domains never leave the browser: pages and frames
- * are redirected to OakShield's warning page, other requests fail.
+ * OakShield — network block lists: the rulesets bundled with the extension (built by
+ * scripts/build-lists.mjs) or, once downloaded, the daily lists (list-update.js) as dynamic rules.
+ * Requests to listed domains never leave the browser: pages and frames are redirected to
+ * OakShield's warning page, other requests fail.
  *
  * The rulesets redirect to a fixed extension path, which loses the address that was blocked, so
  * the address is taken from webRequest.onBeforeRedirect (observe-only) and kept per tab. The
@@ -15,6 +16,8 @@ import { sessionMap } from './session-map.js';
 import { expectNavigation } from './nav-state.js';
 import { addSessionException } from './https.js';
 import { getUserBlocked, setUserBlocked } from './user-list.js';
+import { buildListRules } from './list-format.js';
+import { loadList, bundledLists, newerThanBundled } from './list-store.js';
 
 export const BLOCKED_PAGE = chrome.runtime.getURL('blocked/blocked.html');
 export const RULESET_TOGGLES = Object.freeze({ malware: 'listMalware', ads: 'listAds' });
@@ -26,6 +29,11 @@ const ALL_TYPES = ['main_frame', 'sub_frame', 'script', 'xmlhttprequest', 'image
 
 const blocked = sessionMap('oakListBlocks'); // tabId -> { url, list, src, t }
 
+// Dynamic rule ids of the downloaded lists (list-update.js); id 1 is the user's own list.
+const LIST_RULE_BASE = Object.freeze({ malware: 1000, ads: 3000 });
+const MAX_LIST_RULES = 1000;
+const listRuleIds = (id) => Array.from({ length: MAX_LIST_RULES }, (_, i) => LIST_RULE_BASE[id] + i);
+
 let chain = Promise.resolve();
 // Serialised: rapid toggling must not interleave enable/disable calls.
 export function syncRulesets() {
@@ -33,12 +41,52 @@ export function syncRulesets() {
   return chain;
 }
 
+/**
+ * Each list that is switched on uses either the downloaded rules (dynamic, when a list at least as
+ * recent as the bundled one has been downloaded) or the bundled ruleset, never both. The rules
+ * that take over are put in place before the others go, so a list is never missing for a moment.
+ * `listRules` in storage records which downloaded version each list's dynamic rules hold.
+ */
 async function doSync() {
   const toggles = await getToggles();
+  const [{ listUpdate, listRules }, bundled] = await Promise.all([chrome.storage.local.get(['listUpdate', 'listRules']), bundledLists()]);
+  const active = { ...(listRules && typeof listRules === 'object' ? listRules : {}) };
   const enable = [];
   const disable = [];
-  for (const [id, key] of Object.entries(RULESET_TOGGLES)) (toggles[key] ? enable : disable).push(id);
+  const drop = [];
+  for (const [id, key] of Object.entries(RULESET_TOGGLES)) {
+    const dl = listUpdate && listUpdate.lists && listUpdate.lists[id];
+    let dynamic = false;
+    if (toggles[key] && newerThanBundled(dl, bundled)) {
+      try {
+        dynamic = await ensureDynamic(id, dl.version, active);
+      } catch (e) {
+        console.error('OakShield: downloaded list not applied, using the bundled one', e);
+      }
+    }
+    (toggles[key] && !dynamic ? enable : disable).push(id);
+    if (!dynamic && active[id]) drop.push(id);
+  }
   await chrome.declarativeNetRequest.updateEnabledRulesets({ enableRulesetIds: enable, disableRulesetIds: disable });
+  if (drop.length) {
+    await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: drop.flatMap(listRuleIds) });
+    for (const id of drop) delete active[id];
+  }
+  if (JSON.stringify(active) !== JSON.stringify(listRules || {})) await chrome.storage.local.set({ listRules: active });
+}
+
+async function ensureDynamic(id, version, active) {
+  if (active[id] && active[id].version === version) {
+    const [rule] = await chrome.declarativeNetRequest.getDynamicRules({ ruleIds: [LIST_RULE_BASE[id]] });
+    if (rule) return true; // already in place
+  }
+  const loaded = await loadList(id, version);
+  if (!loaded) return false;
+  const rules = buildListRules(loaded.map, loaded.order, id, LIST_RULE_BASE[id]);
+  if (!rules.length || rules.length > MAX_LIST_RULES) return false;
+  await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: listRuleIds(id), addRules: rules });
+  active[id] = { version, rules: rules.length };
+  return true;
 }
 
 function listOf(redirectUrl) {

@@ -15,12 +15,14 @@ import { installHttps, syncHttps } from './https.js';
 import { applyWebRtc } from './webrtc.js';
 import { installDownloads } from './downloads.js';
 import { syncUserList } from './user-list.js';
+import { installListUpdates, scheduleListUpdates } from './list-update.js';
 
 installTabGuard();
 installMessaging();
 installLists();
 installHttps(showHttpsFallback);
 installDownloads();
+installListUpdates();
 
 function syncAll() {
   syncMainWorldScripts().catch((e) => console.error('OakShield: script registration failed', e));
@@ -28,6 +30,7 @@ function syncAll() {
   syncHttps().catch((e) => console.error('OakShield: HTTPS rule failed', e));
   applyWebRtc().catch((e) => console.error('OakShield: WebRTC setting failed', e));
   syncUserList().catch((e) => console.error('OakShield: user block list failed', e));
+  scheduleListUpdates().catch((e) => console.error('OakShield: list update schedule failed', e));
 }
 
 chrome.runtime.onInstalled.addListener(() => {

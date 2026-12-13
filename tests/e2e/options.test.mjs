@@ -112,7 +112,9 @@ test('options: export, import (validated) and reset', { timeout: 30000 }, async 
 
   page.once('dialog', (d) => d.accept());
   await page.click('#reset');
-  await waitFor(async () => Object.keys(await h.storage(() => chrome.storage.local.get(null))).length === 0);
+  // Everything goes except the downloaded lists' state (not a setting: reset keeps the lists).
+  await waitFor(async () => Object.keys(await h.storage(() => chrome.storage.local.get(null)))
+    .filter((k) => k !== 'listUpdate' && k !== 'listRules').length === 0);
   await page.close();
 });
 

@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 0.2.28)
+## Hecho (versión 0.2.29)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -83,6 +83,13 @@
   los bundles de `generated/`). Sin cambios de funcionamiento.
 - **0.2.28** – nombre "OakShield by OaklandSoft – Popup & Malware Blocker" y `homepage_url` al repositorio
   de la organización (github.com/OaklandSoft/oak-shield). Primera versión del repositorio público.
+- **0.2.29** – actualización diaria de las listas (punto 11): la Action `lists.yml` publica cada día
+  en la release `lists` el índice firmado, las listas completas y los parches de 14 días; la
+  extensión descarga solo los cambios, verifica firma y huellas y aplica las listas como reglas
+  dinámicas (las incluidas quedan de respaldo). En Configuración: "Actualizar listas
+  automáticamente" (activado, con PIN), "Buscar actualizaciones ahora" con barra de progreso y la
+  fecha de la última comprobación. Permiso nuevo `alarms`. El generador repara líneas como
+  `0.0.0.0forum.cryptonight.net` (se queda el dominio) y las listas incluidas se regeneraron.
 
 ## Pendiente, en este orden
 
@@ -179,15 +186,24 @@ nombre de otra pestaña y `_top`. En Brave/Edge: menú de la cuenta de Google co
 Preguntar. Prueba manual previa (fuera del repo): `named-frame.mjs` creaba un iframe `oakframe` y
 comprobaba que hoy ambos caminos lo dejan en `about:blank`.
 
-### 11. Actualización automática de las listas (en desarrollo, versión 0.2.29)
-Hoy las listas van dentro de la extensión y solo cambian con cada versión (`npm run lists`).
-Decisiones (12/12/2026):
-- **Publicación en GitHub, directa**: una GitHub Action diaria ejecuta `npm run lists` y sustituye
-  los archivos de una release fija `lists` (no van al historial de git): `index.json` firmado
-  (ECDSA; la clave privada es un secreto de Actions y la pública va en la extensión),
-  `malware.txt.gz` y `ads.txt.gz` (un dominio por línea) y los parches diarios de los últimos 14
-  días (`+dominio` / `-dominio`). No publica si nada cambió, ni si una lista encoge más del 30 % o
-  crece más del 50 % de golpe (abre un issue).
+### ~~11. Actualización automática de las listas~~ ✅ hecha en 0.2.29
+Antes las listas iban dentro de la extensión y solo cambiaban con cada versión (`npm run lists`).
+Decisiones (12/12/2026), tal como quedaron implementadas:
+- **Publicación en GitHub, directa**: la Action diaria `.github/workflows/lists.yml` ejecuta
+  `scripts/publish-lists.mjs` (mismo generador y filtros que `npm run lists`) y actualiza los
+  archivos de la release fija `lists` (no van al historial de git): `index.json` firmado (ECDSA
+  P-256; la clave privada es el secreto `LISTS_SIGNING_KEY` y la pública va en
+  `background/list-config.js`), las listas completas `<lista>-<versión>.txt.gz` (un dominio por
+  línea, agrupados por fuente) y los parches `<lista>-<de>-<a>.patch.gz` de los últimos 14 días
+  (`+fuente dominio` / `-fuente dominio`). No publica si nada cambió, ni si una lista encoge más del
+  30 % o crece más del 50 % de golpe (abre un issue; se puede forzar a mano con "force"). Si una
+  fuente no responde un día, se conservan sus dominios de la última publicación. También se ejecuta
+  al subir a main cambios del generador o de `list-review.json`.
+- **Clave de firma**: hay una copia de seguridad fuera del repo. Si se perdieran el secreto y la
+  copia, habría que crear otra clave y publicar una versión nueva de la extensión con la clave
+  pública nueva.
+- **El número de serie del índice nunca baja** (como mínimo, los minutos desde 1970): la extensión
+  rechaza un índice más viejo que el último que aceptó.
 - **La extensión solo descarga datos** (dominios), **nunca código**, y no envía nada del usuario.
   Comprueba el índice cada 12 h (y al arrancar si pasaron más de 24 h); si le faltan 1–14 días
   aplica los parches y comprueba que la lista resultante tiene la huella firmada de la completa;
@@ -200,7 +216,12 @@ Decisiones (12/12/2026):
   (`list-review-pending.txt`, y la Action abre un issue), así que una actualización automática no
   rompe sitios conocidos. Las revisiones (`scripts/list-review.json`) se siguen haciendo a mano.
 - **Condición previa para la puesta en marcha**: repo público (las descargas anónimas no funcionan
-  en un repo privado).
+  en un repo privado). Cumplida.
+- **Pruebas**: unitarias (`tests/unit/list-update.test.mjs`: formato, parches, plan de publicación,
+  firma comprobada con WebCrypto) y e2e (`tests/e2e/list-update.test.mjs`: servidor local en lugar
+  de GitHub y una copia de la extensión con una clave de prueba; descarga completa con progreso,
+  solo el parche al día siguiente, al día, firma falsa rechazada, parche que no encaja → lista
+  completa, interruptores, comprobación automática tras instalar).
 
 ## Decisiones tomadas
 Decisiones tomadas durante el desarrollo (diciembre de 2026). Se pueden revisar si algún caso lo
@@ -433,11 +454,21 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **0.2.28**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **0.2.29**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
 4. Para actualizar las listas: `npm run lists` (no necesita claves; fuentes y licencias en `extension/rules/SOURCES.md`).
+
+Actualización de listas (0.2.29, cuando la Action haya publicado la release `lists`):
+- [ ] Configuración → Protección → "Listas de bloqueo de red": aparece "Actualizar listas
+  automáticamente" (activado) con "Última comprobación…" o "Aún no se ha comprobado".
+- [ ] "Buscar actualizaciones ahora": la barra avanza (Comprobando → Descargando X de Y → Verificando
+  la firma → Aplicando) y termina en "✓ Listas actualizadas: +N −N dominios". La lista de malware
+  muestra la fecha de hoy.
+- [ ] Pulsarlo otra vez: "✓ Las listas están al día." (solo descarga el índice).
+- [ ] Un dominio de la lista sigue mostrando la página roja.
+- [ ] Con un PIN puesto, apagar "Actualizar listas automáticamente" pide el PIN.
 
 Arreglo de 0.2.23 (marcos con nombre):
 - [ ] Si pusiste google.com en Apagado como parche, vuelve a ponerlo en Inteligente.

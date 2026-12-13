@@ -30,7 +30,8 @@ export async function waitFor(fn, timeout = 10000) {
   }
 }
 
-export async function launch({ args = [], env = {} } = {}) {
+// `extension`: another copy of the extension to load (see list-update.test.mjs).
+export async function launch({ args = [], env = {}, extension = extPath } = {}) {
   const lab = await startLab();
   const userDir = await mkdtemp(join(tmpdir(), 'oakshield-e2e-'));
   const context = await chromium.launchPersistentContext(userDir, {
@@ -38,7 +39,7 @@ export async function launch({ args = [], env = {} } = {}) {
     headless: true,
     locale: 'en-US',
     env: { ...process.env, ...env },
-    args: [`--disable-extensions-except=${extPath}`, `--load-extension=${extPath}`, '--lang=en-US', NO_REAL_DNS, '--no-proxy-server', ...containerArgs(), ...args],
+    args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, '--lang=en-US', NO_REAL_DNS, '--no-proxy-server', ...containerArgs(), ...args],
   });
   const sw = context.serviceWorkers()[0] || (await context.waitForEvent('serviceworker'));
   const h = { lab, context, sw, userDir };

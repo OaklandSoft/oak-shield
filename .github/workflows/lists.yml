@@ -1,0 +1,98 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
+#
+# Publishes the block lists that OakShield downloads every day, as files of the GitHub release
+# "lists" (see scripts/publish-lists.mjs). The index is signed with the key in the
+# LISTS_SIGNING_KEY secret; the extension only accepts lists signed with it.
+name: Block lists
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even if a list shrinks or grows more than usual
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - scripts/build-lists.mjs
+      - scripts/publish-lists.mjs
+      - scripts/list-review.json
+      - extension/background/list-format.js
+      - .github/workflows/lists.yml
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: block-lists
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download the published lists
+        run: |
+          mkdir -p prev
+          if gh release view lists >/dev/null 2>&1; then
+            gh release download lists --dir prev
+          fi
+
+      - name: Build, compare and sign
+        id: build
+        env:
+          LISTS_SIGNING_KEY: ${{ secrets.LISTS_SIGNING_KEY }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: node scripts/publish-lists.mjs --prev prev --out out $FORCE
+
+      - name: Publish
+        if: steps.build.outputs.changed == 'true'
+        run: |
+          if ! gh release view lists >/dev/null 2>&1; then
+            gh release create lists --prerelease --target "$GITHUB_SHA" \
+              --title "Block lists (updated daily)" \
+              --notes "Block lists downloaded by OakShield. Updated automatically every day: these files are not an extension release."
+          fi
+          # New files first, the index last: until the index changes, clients use the old files.
+          while read -r name; do
+            [ -n "$name" ] && gh release upload lists "out/$name" --clobber
+          done < out/upload.txt
+          gh release upload lists out/index.json --clobber
+          gh release view lists --json assets --jq '.assets[].name' | grep -vxF -f out/keep.txt | while read -r name; do
+            gh release delete-asset lists "$name" -y
+          done
+
+      - name: Open or update an issue when someone should look
+        if: steps.build.outputs.gate == 'true' || steps.build.outputs.review == 'true'
+        run: |
+          for kind in gate review; do
+            [ -f "out/$kind.md" ] || continue
+            label="lists-$kind"
+            gh label create "$label" --color FBCA04 --description "Raised by the Block lists workflow" --force >/dev/null
+            num=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+            if [ -n "$num" ]; then
+              gh issue edit "$num" --body-file "out/$kind.md"
+            else
+              gh issue create --title "$(cat "out/$kind-title.txt")" --body-file "out/$kind.md" --label "$label"
+            fi
+          done
+
+      - name: Fail when the lists were held back
+        if: steps.build.outputs.gate == 'true'
+        run: |
+          echo "A list changed more than usual: nothing was published (see the issue)."
+          exit 1

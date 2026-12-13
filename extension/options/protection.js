@@ -4,25 +4,100 @@
 // Each group may add its own extra content (counts, lists of exceptions…).
 import { addRenderer, change, send, el, t, showError, siteKeyFrom } from './options.js';
 
-let listMeta = null;
-
-// Display names of the sources in rules/meta.json (ids from scripts/build-lists.mjs).
+// Display names of the list sources (ids from scripts/build-lists.mjs).
 const SOURCE_NAMES = {
   'phishing-database': 'Phishing.Database', phishdestroy: 'PhishDestroy', 'shadowwhisperer-malware': 'ShadowWhisperer',
   'easylist-popup': 'EasyList',
 };
 
+// Same language as the extension's texts (the locale its messages come from).
+const locale = () => (chrome.i18n.getMessage('@@ui_locale') || 'en').replace('_', '-');
+
+function formatDate(value, withTime) {
+  // A bundled list has a day ("2026-12-11"), a downloaded one a moment.
+  const d = typeof value === 'number' ? new Date(value) : new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T12:00:00' : value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  const opts = { day: 'numeric', month: 'long', year: 'numeric' };
+  if (withTime) Object.assign(opts, { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString(locale(), opts);
+}
+
 // "375,558 domains · Sources: Phishing.Database · Updated on 11 December 2026" (no age is shown).
-function listCount(id) {
-  const m = listMeta && listMeta.rulesets && listMeta.rulesets[id];
+function listCount(state, id) {
+  const m = state.lists && state.lists.lists && state.lists.lists[id];
   if (!m) return '';
   const sources = (m.sources || []).map((s) => SOURCE_NAMES[s] || s).join(', ');
-  // Same language as the extension's texts (the locale its messages come from).
-  const locale = (chrome.i18n.getMessage('@@ui_locale') || 'en').replace('_', '-');
-  let date = listMeta.generated;
-  const d = new Date(listMeta.generated + 'T12:00:00');
-  if (!Number.isNaN(d.getTime())) date = d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
-  return t('optListCount', [m.domains.toLocaleString(locale), sources, date]);
+  return t('optListCount', [m.domains.toLocaleString(locale()), sources, formatDate(m.date, m.from === 'download')]);
+}
+
+// ---- daily updates: last check, "Check for updates now" and its live progress ----------------
+const ERROR_TEXT = { network: 'optListErrNetwork', http: 'optListErrServer', signature: 'optListErrSignature', integrity: 'optListErrIntegrity' };
+const errorText = (code) => t(ERROR_TEXT[code] || 'optListErrOther');
+
+function lastCheckInfo(state) {
+  const l = state.lists || {};
+  if (!l.lastCheck) return t('optListNeverChecked');
+  if (l.lastError) return t('optListLastFailed', [formatDate(l.lastCheck, true), errorText(l.lastError)]);
+  return t('optListLastCheck', [formatDate(l.lastCheck, true)]);
+}
+
+const RUNNING = new Set(['checking', 'downloading', 'verifying', 'applying']);
+// Built once and moved into each new rendering, so a running update keeps its progress bar.
+let updateUi = null;
+
+function formatBytes(n) {
+  const mb = n >= 1024 * 1024;
+  return new Intl.NumberFormat(locale(), { style: 'unit', unit: mb ? 'megabyte' : 'kilobyte', maximumFractionDigits: mb ? 1 : 0 })
+    .format(n / (mb ? 1024 * 1024 : 1024));
+}
+
+function showProgress(p) {
+  const { button, bar, text } = updateUi;
+  const running = RUNNING.has(p.phase);
+  button.disabled = running;
+  bar.hidden = !running && p.phase !== 'done';
+  text.className = 'progress-text' + (p.phase === 'error' ? ' failed' : p.phase === 'done' ? ' ok' : '');
+  if (p.phase === 'downloading' && p.total > 0) {
+    bar.max = p.total;
+    bar.value = Math.min(p.done, p.total);
+  } else if (p.phase === 'done') {
+    bar.max = 1;
+    bar.value = 1;
+  } else {
+    bar.removeAttribute('value'); // moving bar: no amount to show yet
+  }
+  const n = (v) => Number(v || 0).toLocaleString(locale());
+  text.textContent =
+    p.phase === 'checking' ? t('optListChecking')
+      : p.phase === 'downloading' ? t('optListDownloading', [formatBytes(p.done || 0), formatBytes(p.total || 0)])
+        : p.phase === 'verifying' ? t('optListVerifying')
+          : p.phase === 'applying' ? t('optListApplying')
+            : p.phase === 'done' ? (p.upToDate ? t('optListUpToDate') : t('optListUpdated', [n(p.added), n(p.removed)]))
+              : p.phase === 'error' ? t('optListUpdateFailed', [errorText(p.code)])
+                : '';
+}
+
+function renderUpdates(box, state) {
+  if (!updateUi) {
+    const wrap = el('div', { class: 'list-update', id: 'list-update' });
+    const button = el('button', { type: 'button', id: 'list-check' }, t('optListCheckNow'));
+    const bar = el('progress', { id: 'list-progress' });
+    const text = el('span', { id: 'list-progress-text', class: 'progress-text', role: 'status', 'aria-live': 'polite' });
+    bar.hidden = true;
+    button.addEventListener('click', async () => {
+      showProgress({ phase: 'checking' });
+      try { await send({ type: 'oak:checkLists' }); } catch (e) { showError(e); showProgress({ phase: 'idle' }); }
+    });
+    wrap.append(button, bar, text);
+    updateUi = { wrap, button, bar, text };
+    chrome.runtime.onMessage.addListener((msg, sender) => {
+      if (sender.id === chrome.runtime.id && !sender.tab && msg && msg.type === 'oak:listProgress' && msg.progress) showProgress(msg.progress);
+    });
+    // An update already running when the page opened.
+    const p = state.lists && state.lists.progress;
+    if (p && RUNNING.has(p.phase)) showProgress(p);
+  }
+  box.replaceChildren(updateUi.wrap);
 }
 
 async function renderExceptions(box) {
@@ -189,13 +264,16 @@ export const GROUPS = [
   {
     id: 'lists', title: 'optListsTitle', help: 'optListsHelp',
     toggles: [
-      { key: 'listMalware', title: 'optListMalware', help: 'optListMalwareHelp', info: () => listCount('malware') },
-      { key: 'listAds', title: 'optListAds', help: 'optListAdsHelp', info: () => listCount('ads') },
+      { key: 'listMalware', title: 'optListMalware', help: 'optListMalwareHelp', info: (state) => listCount(state, 'malware') },
+      { key: 'listAds', title: 'optListAds', help: 'optListAdsHelp', info: (state) => listCount(state, 'ads') },
+      { key: 'listAutoUpdate', title: 'optListAuto', help: 'optListAutoHelp', info: lastCheckInfo },
     ],
     extra: (box, state) => {
+      const updates = el('div');
       const own = el('div');
       const exceptions = el('div');
-      box.append(own, exceptions);
+      box.append(updates, own, exceptions);
+      renderUpdates(updates, state);
       renderUserBlocked(own, state);
       renderExceptions(exceptions);
     },
@@ -266,8 +344,4 @@ function render(state) {
   }
 }
 
-// List sizes come from the generated rules/meta.json; render once they are known.
-fetch(chrome.runtime.getURL('rules/meta.json'))
-  .then((r) => r.json()).then((m) => { listMeta = m; })
-  .catch(() => {})
-  .finally(() => addRenderer(render));
+addRenderer(render);

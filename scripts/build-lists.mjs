@@ -24,6 +24,12 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import '../extension/shared/site.js';
+import {
+  NEVER_BLOCK_SITES, HOSTING_SUFFIXES, isNeverBlocked, isListDomain, buildRules, RESOURCE_TYPES, CHUNK,
+} from '../extension/background/list-format.js';
+
+// Shared with the extension's updater (extension/background/list-format.js).
+export { NEVER_BLOCK_SITES, HOSTING_SUFFIXES, isNeverBlocked, buildRules, RESOURCE_TYPES, CHUNK };
 
 const { site } = globalThis.__oakShared;
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,57 +80,15 @@ const trancoUrl = (id) => `https://tranco-list.eu/download/${id}/${POPULAR_TOP}`
 // `allow` (legitimate, never blocked, subdomains included).
 const REVIEW_FILE = join(root, 'scripts', 'list-review.json');
 
-const CHUNK = 10000;
-const RESOURCE_TYPES = ['main_frame', 'sub_frame', 'script', 'xmlhttprequest', 'image', 'media', 'object', 'websocket', 'stylesheet', 'font', 'ping', 'other'];
-
-// Never blocked by a list, whatever a source says. Two kinds:
-//  - very popular sites: the domain and all its subdomains (a false positive would break the web);
-//  - shared hosting suffixes: only the suffix itself (blocking it would block every customer), so
-//    phishing pages on customer subdomains (evil.000webhostapp.com) are still blocked.
-export const NEVER_BLOCK_SITES = new Set([
-  'google.com', 'googleapis.com', 'gstatic.com', 'googleusercontent.com', 'googlevideo.com', 'google.com.mx',
-  'youtube.com', 'ytimg.com', 'gmail.com', 'blogger.com', 'goo.gl', 'g.page', 'android.com', 'chrome.com',
-  'microsoft.com', 'microsoftonline.com', 'live.com', 'office.com', 'office365.com', 'outlook.com', 'bing.com',
-  'msn.com', 'azure.com', 'azureedge.net', 'skype.com', 'xbox.com', 'windowsupdate.com',
-  'apple.com', 'icloud.com', 'amazon.com', 'amazon.es', 'amazon.com.mx', 'media-amazon.com',
-  'facebook.com', 'fbcdn.net', 'instagram.com', 'whatsapp.com', 'whatsapp.net', 'messenger.com', 'meta.com',
-  'twitter.com', 'x.com', 'twimg.com', 't.co', 'linkedin.com', 'reddit.com', 'redd.it', 'pinterest.com',
-  'tiktok.com', 'snapchat.com', 'telegram.org', 't.me', 'discord.com', 'discord.gg', 'discordapp.com', 'twitch.tv',
-  'github.com', 'githubusercontent.com', 'gitlab.com', 'bitbucket.org', 'npmjs.com',
-  'cloudflare.com', 'akamaihd.net', 'akamai.net', 'fastly.net', 'jsdelivr.net', 'cdnjs.com', 'unpkg.com',
-  'wikipedia.org', 'wikimedia.org', 'mozilla.org', 'firefox.com', 'brave.com', 'opera.com', 'yahoo.com', 'duckduckgo.com',
-  'paypal.com', 'stripe.com', 'netflix.com', 'spotify.com', 'adobe.com', 'dropbox.com', 'zoom.us', 'wordpress.org',
-  'wix.com', 'squarespace.com', 'shopify.com', 'medium.com', 'notion.so', 'canva.com', 'bit.ly', 'tinyurl.com',
-  'mercadolibre.com', 'mercadolibre.com.mx', 'ebay.com', 'aliexpress.com', 'booking.com', 'airbnb.com', 'uber.com',
-  'steamcommunity.com', 'steampowered.com', 'epicgames.com', 'roblox.com', 'samsung.com', 'baidu.com', 'yandex.ru',
-  'vk.com', 'mail.ru', 'ok.ru', 'archive.org', 'imgur.com', 'forms.gle',
-]);
-export const HOSTING_SUFFIXES = new Set([
-  'github.io', 'gitlab.io', 'pages.dev', 'workers.dev', 'r2.dev', 'blogspot.com', 'wordpress.com', 'tumblr.com',
-  'herokuapp.com', 'netlify.app', 'vercel.app', 'web.app', 'firebaseapp.com', 'appspot.com', 'cloudfront.net',
-  'azurewebsites.net', 'windows.net', 'blob.core.windows.net', 'sharepoint.com', 'amazonaws.com', 'onrender.com',
-  'fly.dev', 'glitch.me', 'surge.sh', 'neocities.org', '000webhostapp.com', 'weebly.com', 'weeblysite.com',
-  'wixsite.com', 'wixstudio.com', 'myshopify.com', 'notion.site', 'canva.site', 'translate.goog', 'sites.google.com',
-  'webflow.io', 'framer.app', 'framer.website', 'replit.app', 'repl.co', 'godaddysites.com', 'square.site',
-  'mystrikingly.com', 'jimdosite.com', 'webnode.page', 'carrd.co', 'ipfs.io', 'dweb.link', 'ngrok.io', 'ngrok-free.app',
-  'trycloudflare.com', 'duckdns.org', 'no-ip.com', 'ddns.net',
-  'localhost',
-]);
-
-const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/;
+// "0.0.0.0forum.example.net", "0.0.0assets.example.net": hosts-file lines that lost their space
+// (and sometimes a character). The address is dropped and the domain kept.
+const GLUED_ADDRESS = /^(?:(?:0\.){1,3}0|127\.0\.0\.1)(?=[a-z])/;
 
 export function normalizeDomain(raw) {
-  let d = String(raw || '').trim().toLowerCase().replace(/\.$/, '');
+  let d = String(raw || '').trim().toLowerCase().replace(/\.$/, '').replace(GLUED_ADDRESS, '');
   if (d.startsWith('www.')) d = d.slice(4);
-  if (!DOMAIN_RE.test(d) || site.isIpHost(d) || /^\d+(\.\d+)*$/.test(d)) return '';
+  if (!isListDomain(d) || site.isIpHost(d)) return '';
   return d;
-}
-
-export function isNeverBlocked(domain) {
-  if (HOSTING_SUFFIXES.has(domain)) return true;
-  const labels = domain.split('.');
-  for (let i = 0; i < labels.length - 1; i++) if (NEVER_BLOCK_SITES.has(labels.slice(i).join('.'))) return true;
-  return false;
 }
 
 /** Extracts domains from one source's text. Returns { domains: string[], skipped: number }. */
@@ -225,25 +189,6 @@ export function filterPopular(list, ranking, review = {}) {
   return { domains: out, allowed, popular, reviewedBlock, unreviewed };
 }
 
-/**
- * DNR rules for one ruleset. One redirect rule per chunk of domains covers every request type:
- * pages and frames show the warning page; a script, image or request redirected to an HTML page
- * simply fails, which blocks it (each domain is listed once, keeping the file half the size).
- * Priority 2 so a listed http:// page goes straight to the warning page instead of being upgraded
- * to https first by the HTTPS rule (priority 1; at equal priority DNR prefers upgradeScheme).
- */
-export function buildRules(domains, page, firstId = 1) {
-  const rules = [];
-  for (let i = 0; i < domains.length; i += CHUNK) {
-    rules.push({
-      id: firstId + rules.length, priority: 2,
-      action: { type: 'redirect', redirect: { extensionPath: page } },
-      condition: { requestDomains: domains.slice(i, i + CHUNK), resourceTypes: RESOURCE_TYPES },
-    });
-  }
-  return rules;
-}
-
 export const pageFor = (page, src) => `${page}&src=${src}`;
 
 /**
@@ -275,6 +220,10 @@ export function serializeRules(rules) {
   return '[\n' + out.join(',\n') + '\n]\n';
 }
 
+/** Lines of list-review-pending.txt: domain, rank, parent, source. */
+export const formatUnreviewed = (unreviewed, srcOf) =>
+  unreviewed.map((u) => `${u.domain}\t#${u.rank}${u.parent ? ` (subdomain of ${u.parent})` : ''}\t${srcOf.get(u.domain)}`).join('\n') + '\n';
+
 async function download(src) {
   let res;
   try {
@@ -299,10 +248,23 @@ async function getRanking(fromDir) {
   return { id, csv: await get(trancoUrl(id)) };
 }
 
-async function main(argv) {
-  const allowMissing = argv.includes('--allow-missing');
-  const fromIdx = argv.indexOf('--from');
-  const fromDir = fromIdx >= 0 ? argv[fromIdx + 1] : '';
+/**
+ * Downloads every source and the popularity ranking and builds the domain lists, without writing
+ * anything. Used by `npm run lists` (rules shipped inside the extension) and by
+ * scripts/publish-lists.mjs (lists downloaded by the extension every day).
+ *
+ *   fromDir       read <fromDir>/<source id>.txt and tranco.csv instead of downloading
+ *   allowMissing  skip unreachable sources (and build without the ranking) instead of failing
+ *   fallback      { sourceId: domains[] } used for a source that cannot be downloaded (the
+ *                 publisher passes the last published domains, so a source that is down for a day
+ *                 keeps its domains instead of disappearing from the list)
+ *   requireRanking  fail without the ranking even with allowMissing
+ *   log           progress messages (console.log by default)
+ *
+ * Returns { lists: { <ruleset>: { domains (sorted), srcOf: Map(domain → source), sourceIds,
+ * excluded, truncated, pop } }, report, rankingId, review }.
+ */
+export async function collectLists({ fromDir = '', allowMissing = false, fallback = {}, requireRanking = false, log = console.log } = {}) {
   const review = JSON.parse(await readFile(REVIEW_FILE, 'utf8'));
   let ranking = null;
   let rankingId = '';
@@ -311,10 +273,10 @@ async function main(argv) {
     ranking = parseRanking(r.csv);
     rankingId = r.id;
     if (ranking.size < POPULAR_TOP / 2) throw new Error(`only ${ranking.size} ranked domains`);
-    console.log(`Tranco list ${rankingId}: top ${ranking.size} sites`);
+    log(`Tranco list ${rankingId}: top ${ranking.size} sites`);
   } catch (e) {
-    if (!allowMissing) throw new Error(`could not get the Tranco ranking (${e.message}); use --allow-missing to build without the popularity filter`);
-    console.warn(`! no popularity filter (Tranco: ${e.message}); only the reviewed lists apply`);
+    if (!allowMissing || requireRanking) throw new Error(`could not get the Tranco ranking (${e.message}); use --allow-missing to build without the popularity filter`);
+    log(`! no popularity filter (Tranco: ${e.message}); only the reviewed lists apply`);
     ranking = new Map();
   }
   const perRuleset = Object.fromEntries(Object.keys(RULESETS).map((k) => [k, []]));
@@ -322,33 +284,55 @@ async function main(argv) {
   const report = [];
 
   for (const src of SOURCES) {
-    let text = null;
+    let domains;
+    let skipped = 0;
+    let carried = false;
     try {
-      text = fromDir ? await readFile(join(fromDir, `${src.id}.txt`), 'utf8') : await download(src);
+      const text = fromDir ? await readFile(join(fromDir, `${src.id}.txt`), 'utf8') : await download(src);
+      ({ domains, skipped } = parseSource(text, src.format));
     } catch (e) {
-      if (!allowMissing) throw new Error(`could not get ${src.id} (${e.message}); use --allow-missing to skip it`);
-      console.warn(`! skipped ${src.id}: ${e.message}`);
-      report.push({ ...src, included: false, error: e.message });
-      continue;
+      if (Array.isArray(fallback[src.id]) && fallback[src.id].length) {
+        log(`! ${src.id}: ${e.message}; keeping its ${fallback[src.id].length} domains from the last published list`);
+        domains = fallback[src.id];
+        carried = true;
+      } else {
+        if (!allowMissing) throw new Error(`could not get ${src.id} (${e.message}); use --allow-missing to skip it`);
+        log(`! skipped ${src.id}: ${e.message}`);
+        report.push({ ...src, included: false, error: e.message });
+        continue;
+      }
     }
-    const { domains, skipped } = parseSource(text, src.format);
     for (const d of domains) {
       perRuleset[src.ruleset].push(d);
       if (!srcOf[src.ruleset].has(d)) srcOf[src.ruleset].set(d, src.id);
     }
-    report.push({ ...src, included: true, domains: domains.length, skipped });
-    console.log(`${src.id}: ${domains.length} domains (${skipped} lines skipped)`);
+    report.push({ ...src, included: true, domains: domains.length, skipped, carried });
+    if (!carried) log(`${src.id}: ${domains.length} domains (${skipped} lines skipped)`);
   }
 
-  await mkdir(outDir, { recursive: true });
-  const meta = { generated: new Date().toISOString().slice(0, 10), rulesets: {} };
+  const lists = {};
   for (const [id, cfg] of Object.entries(RULESETS)) {
     const pop = cfg.popularFilter ? filterPopular(perRuleset[id], ranking, review) : null;
     let { domains, excluded } = reduceDomains(pop ? pop.domains : perRuleset[id]);
     const truncated = Math.max(0, domains.length - cfg.maxDomains);
     if (truncated) domains = domains.slice(0, cfg.maxDomains);
     const sourceIds = report.filter((r) => r.ruleset === id && r.included).map((r) => r.id);
-    const { rules, bySource } = buildSourceRules(domains, srcOf[id], sourceIds, cfg.page);
+    lists[id] = { domains, srcOf: srcOf[id], sourceIds, excluded, truncated, pop };
+  }
+  return { lists, report, rankingId, review };
+}
+
+async function main(argv) {
+  const allowMissing = argv.includes('--allow-missing');
+  const fromIdx = argv.indexOf('--from');
+  const fromDir = fromIdx >= 0 ? argv[fromIdx + 1] : '';
+  const { lists, report, rankingId } = await collectLists({ fromDir, allowMissing });
+
+  await mkdir(outDir, { recursive: true });
+  const meta = { generated: new Date().toISOString().slice(0, 10), rulesets: {} };
+  for (const [id, cfg] of Object.entries(RULESETS)) {
+    const { domains, srcOf, sourceIds, excluded, truncated, pop } = lists[id];
+    const { rules, bySource } = buildSourceRules(domains, srcOf, sourceIds, cfg.page);
     await writeFile(join(outDir, `${id}.json`), serializeRules(rules), 'utf8');
     meta.rulesets[id] = { domains: domains.length, rules: rules.length, excluded, truncated, sources: sourceIds, bySource };
     console.log(`${id}.json: ${domains.length} domains in ${rules.length} rules (${excluded} never-block, ${truncated} over the cap)`);
@@ -359,7 +343,7 @@ async function main(argv) {
       const file = join(root, 'list-review-pending.txt');
       await rm(file, { force: true });
       if (pop.unreviewed.length) {
-        await writeFile(file, pop.unreviewed.map((u) => `${u.domain}\t#${u.rank}${u.parent ? ` (subdomain of ${u.parent})` : ''}\t${srcOf[id].get(u.domain)}`).join('\n') + '\n', 'utf8');
+        await writeFile(file, formatUnreviewed(pop.unreviewed, srcOf), 'utf8');
         console.log(`  REVIEW: ${pop.unreviewed.length} popular domains are not blocked until reviewed; list in list-review-pending.txt`);
         console.log('  (add each one to "block" or "allow" in scripts/list-review.json and run again)');
       }
