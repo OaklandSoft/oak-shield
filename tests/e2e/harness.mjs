@@ -30,13 +30,14 @@ export async function waitFor(fn, timeout = 10000) {
   }
 }
 
-export async function launch({ args = [] } = {}) {
+export async function launch({ args = [], env = {} } = {}) {
   const lab = await startLab();
   const userDir = await mkdtemp(join(tmpdir(), 'oakshield-e2e-'));
   const context = await chromium.launchPersistentContext(userDir, {
     executablePath: findChromium(),
     headless: true,
     locale: 'en-US',
+    env: { ...process.env, ...env },
     args: [`--disable-extensions-except=${extPath}`, `--load-extension=${extPath}`, '--lang=en-US', NO_REAL_DNS, '--no-proxy-server', ...containerArgs(), ...args],
   });
   const sw = context.serviceWorkers()[0] || (await context.waitForEvent('serviceworker'));

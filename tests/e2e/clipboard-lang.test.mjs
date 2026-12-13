@@ -9,7 +9,8 @@ import { launch, clickCenter, waitFor } from './harness.mjs';
 let h;
 before(async () => {
   // The harness starts with --lang=en-US; the later --lang=es sets the interface language only.
-  h = await launch({ args: ['--lang=es'] });
+  // On Linux Chromium takes the interface language from LANGUAGE instead of --lang.
+  h = await launch({ args: ['--lang=es'], env: { LANGUAGE: 'es' } });
   await h.context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: h.lab.same });
 });
 after(async () => { await h?.close(); });

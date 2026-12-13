@@ -55,11 +55,14 @@ export function findChromium() {
   throw new Error('No Chromium found. Run `npm run browser` (installs Playwright\'s Chromium) or set OAK_CHROMIUM to a Chromium executable.');
 }
 
-// Extra flags for containers / CI (Linux as root has no usable sandbox; /dev/shm is often tiny).
+// Extra flags for containers / CI (Linux as root, and CI runners such as GitHub's Ubuntu images,
+// have no usable sandbox; /dev/shm is often tiny). Playwright already disables the sandbox itself;
+// this matters for the browsers the tests start directly (tests/e2e/cdp.mjs).
 export function containerArgs() {
   const args = [];
   if (process.platform === 'linux') {
-    if (typeof process.getuid === 'function' && process.getuid() === 0) args.push('--no-sandbox');
+    const root = typeof process.getuid === 'function' && process.getuid() === 0;
+    if (root || process.env.CI) args.push('--no-sandbox');
     args.push('--disable-dev-shm-usage');
   }
   return args;
