@@ -39,13 +39,14 @@
 
 ---
 
-Streaming, manga, manhwa and download sites are full of traps: a **Play** button that opens three ad
-tabs, invisible layers over the page, redirects to fake prizes, "verify you are human" pages that
-ask you to paste a command, and downloads you never asked for. **OakShield stops them**, and lets
-through what you actually clicked.
+You hit **Play** and three ad tabs pop open. A "verify you're human" page asks you to paste
+something into Windows. A file starts downloading on its own. If you watch movies, read manga or
+manhwa, or download things online, you know these tricks all too well.
 
-Everything runs **locally in your browser**: no account, no telemetry, no remote code, and no data
-ever leaves your computer.
+**OakShield quietly puts a stop to them.** What you meant to open still opens. The rest doesn't.
+
+And it all happens **inside your own browser**: no account, no tracking, and nothing about you ever
+leaves your computer.
 
 ## Features
 

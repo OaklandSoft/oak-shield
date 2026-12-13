@@ -39,13 +39,14 @@
 
 ---
 
-Las webs de streaming, manga, manhwa y descargas están llenas de trampas: un botón de **Play** que abre
-tres pestañas de anuncios, capas invisibles sobre la página, redirecciones a premios falsos,
-páginas de "verifica que eres humano" que te piden pegar un comando, y descargas que nunca
-pediste. **OakShield las frena** y deja pasar lo que de verdad pulsaste.
+Le das a **Play** y se abren tres pestañas de anuncios. Una página de "verifica que eres humano" te
+pide que pegues algo en Windows. Una descarga empieza sola, sin que hayas tocado nada. Si ves
+películas, lees manga o manhwa o descargas cosas por internet, conoces bien estas trampas.
 
-Todo funciona **en tu navegador**: sin cuenta, sin telemetría, sin código remoto, y ningún dato
-sale de tu ordenador.
+**OakShield las frena sin hacer ruido.** Lo que de verdad quisiste abrir se abre. Lo demás, no.
+
+Y todo pasa **dentro de tu propio navegador**: sin cuentas, sin rastreo, y nada sobre ti sale de tu
+computadora.
 
 ## Funciones
 
@@ -59,7 +60,7 @@ sale de tu ordenador.
 | 🧹 **Limpieza** | Oculta cajas de redes de anuncios y quita capas que bloquean la página o el desplazamiento. |
 | 🔒 **Conexiones** | Cambia los sitios a HTTPS y puede ocultar tu IP local a WebRTC. |
 | 📌 **Tu propia lista** | Bloquea cualquier sitio con un clic; reporta errores o sitios peligrosos a los autores de las listas. |
-| 🔑 **PIN opcional** | Protege los ajustes de otras personas que usen el mismo ordenador. |
+| 🔑 **PIN opcional** | Protege los ajustes de otras personas que usen la misma computadora. |
 
 ## Capturas
 
@@ -97,7 +98,7 @@ añade protección contra pop-ups, estafas y malware.
 - **Sin código remoto.** Todo lo que ejecuta la extensión está en este repositorio.
 - **No hace peticiones de red propias.** Las listas de bloqueo van incluidas en la extensión y la
   comprobación de dominios imitadores usa una lista de marcas incorporada.
-- **Tus ajustes se quedan en tu ordenador.** Se guardan en local y nunca se sincronizan.
+- **Tus ajustes se quedan en tu computadora.** Se guardan en local y nunca se sincronizan.
 
 Cada permiso y para qué sirve se explica en
 [How it works → Permissions and privacy](docs/HOW-IT-WORKS.md#permissions-and-privacy) (en inglés).

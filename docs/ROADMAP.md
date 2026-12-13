@@ -56,10 +56,10 @@
 - **0.2.17** – página de aviso con color según la gravedad: rojo (malware/phishing), ámbar (anuncios,
   sin HTTPS) y neutro (tu lista); fondo teñido, borde completo y "!" en el escudo.
 - **0.2.18** – configuración: cada lista muestra sus fuentes y la fecha de actualización (sin calcular
-  antigüedad ni avisar de listas viejas, por decisión del usuario). Listas actualizadas el 12/12/2026
-  con URLhaus incluida (clave de abuse.ch del usuario, fuera del repo).
-- **0.2.19–0.2.21** – se probó un cambio rápido por sitio (menú del icono y `Alt+Shift+O`) y se quitó
-  a petición del usuario: otros bloqueadores no lo tienen y el botón "Apagado" del popup basta.
+  antigüedad ni avisar de listas viejas, por decisión del proyecto). Listas actualizadas el 12/12/2026
+  con URLhaus incluida (con una clave de abuse.ch que nunca estuvo en el repo).
+- **0.2.19–0.2.21** – se probó un cambio rápido por sitio (menú del icono y `Alt+Shift+O`) y se quitó:
+  otros bloqueadores no lo tienen y el botón "Apagado" del popup basta.
 - **0.2.22** – fuentes de la lista de malware/phishing: fuera URLhaus (sus condiciones no permiten
   redistribuir), entran PhishDestroy y ShadowWhisperer Malware; filtro de popularidad con revisión a
   mano para no romper sitios populares; "¿Es un error?" lleva al formulario de la lista que bloqueó.
@@ -149,7 +149,7 @@
 - Opcional (si se publica): política de privacidad, capturas, ficha de la tienda, paquete.
 
 ### ~~10. Cargas en un marco con nombre~~ ✅ hecha en 0.2.23
-**Fallo (visto por el usuario en Brave, 12/12/2026)**: en google.com, al pulsar el avatar, el menú de
+**Fallo (detectado en Brave, 12/12/2026)**: en google.com, al pulsar el avatar, el menú de
 la cuenta dice "Something went wrong. Refresh to try again…". El popup de OakShield muestra
 `ogs.google.com/u/0/widget/account` bloqueado con "Se abrió sin un clic". Pasa en todos los modos
 salvo Apagado (`no-user-gesture` se decide antes de mirar el modo).
@@ -179,25 +179,28 @@ nombre de otra pestaña y `_top`. En Brave/Edge: menú de la cuenta de Google co
 Preguntar. Prueba manual previa (fuera del repo): `named-frame.mjs` creaba un iframe `oakframe` y
 comprobaba que hoy ambos caminos lo dejan en `about:blank`.
 
-### 11. Actualización automática de las listas (pendiente; cuando el repo sea público)
-Hoy las listas van dentro de la extensión y solo cambian con cada versión (`npm run lists`). Plan
-hablado con el usuario el 12/12/2026 (opción A):
-- **Servidor = GitHub**: una GitHub Action programada ejecuta `npm run lists` y publica las listas
-  generadas (p. ej. como archivos de una release). Antes de regenerar, comprueba si las fuentes
-  cambiaron, para no gastar ejecuciones en vano. Las de phishing cambian más rápido que las de
-  malware: pueden ir con frecuencias distintas.
-- **La extensión solo descarga datos** (listas de dominios), **nunca código**, y no envía nada
-  del usuario (ni URLs ni identificadores): solo pide el archivo publicado. Las listas descargadas
-  sustituyen a las incluidas mediante reglas dinámicas o de sesión de DNR; si la descarga falla, se
-  siguen usando las incluidas en la versión.
-- **Filtro de popularidad**: sigue funcionando sin revisión diaria, porque un dominio popular sin
-  revisar queda fuera (`list-review-pending.txt`), así que una actualización automática no rompe
-  sitios conocidos. Las revisiones (`scripts/list-review.json`) se siguen haciendo a mano.
-- **Condición previa**: hacer público el repo (transparencia: que se vea que no hay nada detrás).
-  Antes, revisar el historial de git en busca de secretos.
-- **Por decidir al empezar**: frecuencia de comprobación, dónde se publican los archivos, permiso
-  de host necesario para descargarlos (justificarlo en el README), cómo verificar que el archivo
-  descargado es íntegro, tamaño (~15 MB sin comprimir) y límites de reglas dinámicas de DNR.
+### 11. Actualización automática de las listas (en desarrollo, versión 0.2.29)
+Hoy las listas van dentro de la extensión y solo cambian con cada versión (`npm run lists`).
+Decisiones (12/12/2026):
+- **Publicación en GitHub, directa**: una GitHub Action diaria ejecuta `npm run lists` y sustituye
+  los archivos de una release fija `lists` (no van al historial de git): `index.json` firmado
+  (ECDSA; la clave privada es un secreto de Actions y la pública va en la extensión),
+  `malware.txt.gz` y `ads.txt.gz` (un dominio por línea) y los parches diarios de los últimos 14
+  días (`+dominio` / `-dominio`). No publica si nada cambió, ni si una lista encoge más del 30 % o
+  crece más del 50 % de golpe (abre un issue).
+- **La extensión solo descarga datos** (dominios), **nunca código**, y no envía nada del usuario.
+  Comprueba el índice cada 12 h (y al arrancar si pasaron más de 24 h); si le faltan 1–14 días
+  aplica los parches y comprueba que la lista resultante tiene la huella firmada de la completa;
+  si no, descarga la completa. Construye ella misma las reglas (solo bloqueo hacia la página de
+  aviso, respetando "nunca bloquear") y las cambia en una sola operación de DNR; si algo falla se
+  queda con las que tenía o vuelve a las incluidas. Activada por defecto, con interruptor (PIN).
+- **Ajustes**: fecha de cada lista, "Buscar actualizaciones ahora" con barra de progreso en vivo
+  (comprobar, descargar, verificar, aplicar, resultado con +N / −N dominios).
+- **Filtro de popularidad**: un dominio popular sin revisar queda fuera
+  (`list-review-pending.txt`, y la Action abre un issue), así que una actualización automática no
+  rompe sitios conocidos. Las revisiones (`scripts/list-review.json`) se siguen haciendo a mano.
+- **Condición previa para la puesta en marcha**: repo público (las descargas anónimas no funcionan
+  en un repo privado).
 
 ## Decisiones tomadas
 Decisiones tomadas durante el desarrollo (diciembre de 2026). Se pueden revisar si algún caso lo
@@ -386,8 +389,8 @@ requiere.
   antes de publicar en una tienda. Phishing.Database se descarga de su organización nueva
   (`Phishing-Database`).
 - **Fechas de las listas (0.2.18)**: la configuración muestra fuentes y fecha de actualización de
-  cada lista, sin "hace N días" ni avisos de lista vieja (decisión del usuario).
-- **Fuentes (0.2.22, decidido con el usuario)**. Licencias comprobadas en las páginas oficiales en
+  cada lista, sin "hace N días" ni avisos de lista vieja (decisión del proyecto).
+- **Fuentes (0.2.22)**. Licencias comprobadas en las páginas oficiales en
   diciembre de 2026, pensando en publicar el repo y la extensión:
   - Se usan: Phishing.Database (MIT), PhishDestroy destroylist "primary active" (MIT; phishing,
     estafas, drainers cripto), ShadowWhisperer `RAW/Malware` (Unlicense; malware, PUP, falso
@@ -400,7 +403,7 @@ requiere.
     restrictivas o poco claras), Phishing Army (deriva de esas), Hagezi y jarelllama (GPL), Maltrail
     (licencia restrictiva), The Block List Project (archivado), DigitalSide (sin actualizar desde
     2024), GlobalAntiScamOrg (derechos de los datos sin verificar).
-- **Filtro de popularidad (0.2.22, decidido con el usuario)**: las listas bloquean también imágenes,
+- **Filtro de popularidad (0.2.22)**: las listas bloquean también imágenes,
   vídeos y scripts, así que un falso positivo rompe sitios sin aviso (la 0.2.21 bloqueaba
   `nflxvideo.net` de Netflix, gravatar.com, mercadolibre.*, `cdn.ampproject.org`…). Al generar, se
   descarga el top 100 000 de Tranco (solo para construir; no se distribuye). Un dominio listado es
@@ -510,7 +513,7 @@ Centro de navegación segura:
 - [ ] Configuración → "Centro de navegación segura": detecta tu navegador (Brave/Edge); los botones
   "Abrir brave://…/edge://…" abren la página correcta; "Copiar" copia la dirección DNS.
 - [ ] Sigue la guía de DNS seguro con AdGuard DNS y comprueba que los nombres de los menús
-  coinciden con tu versión del navegador (si no, dímelo y lo corrijo).
+  coinciden con tu versión del navegador (si no, abre un issue).
 
 General:
 - [ ] Popup y configuración en español (idioma del navegador en español) y en inglés.
