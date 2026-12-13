@@ -39,14 +39,13 @@
 
 ---
 
-You hit **Play** and three ad tabs pop open. A "verify you're human" page asks you to paste
-something into Windows. A file starts downloading on its own. If you watch movies, read manga or
-manhwa, or download things online, you know these tricks all too well.
+You hit **Play** and three ad tabs open. A page asks you to paste something into Windows to "prove
+you're human". A file downloads that you never asked for. We got tired of it, so we made
+**OakShield**.
 
-**OakShield quietly puts a stop to them.** What you meant to open still opens. The rest doesn't.
+What you click opens. What the page tries to sneak in behind your back doesn't.
 
-And it all happens **inside your own browser**: no account, no tracking, and nothing about you ever
-leaves your computer.
+It all runs in your browser: no account, no tracking, nothing leaves your computer.
 
 ## Features
 

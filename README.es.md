@@ -39,14 +39,13 @@
 
 ---
 
-Le das a **Play** y se abren tres pestañas de anuncios. Una página de "verifica que eres humano" te
-pide que pegues algo en Windows. Una descarga empieza sola, sin que hayas tocado nada. Si ves
-películas, lees manga o manhwa o descargas cosas por internet, conoces bien estas trampas.
+Le das a **Play** y se abren tres pestañas de anuncios. Una página te pide pegar algo en Windows
+"para verificar que eres humano". Se descarga un archivo que nunca pediste. Nos cansamos de eso,
+así que hicimos **OakShield**.
 
-**OakShield las frena sin hacer ruido.** Lo que de verdad quisiste abrir se abre. Lo demás, no.
+Lo que tú abres, se abre. Lo que la página intenta colar por detrás, no.
 
-Y todo pasa **dentro de tu propio navegador**: sin cuentas, sin rastreo, y nada sobre ti sale de tu
-computadora.
+Todo pasa en tu navegador: sin cuentas, sin rastreo, nada sale de tu computadora.
 
 ## Funciones
 
