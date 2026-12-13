@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
-// Builds the block lists the extension downloads every day and prepares them for the GitHub
+// Builds the block lists the extension downloads (every 6 hours) and prepares them for the GitHub
 // release "lists" (run by .github/workflows/lists.yml; nothing is uploaded from here).
 //
 //   node scripts/publish-lists.mjs --prev <dir> --out <dir> [--force] [--from <dir>] [--key-file <pem>]

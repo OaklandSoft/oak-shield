@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 #
-# Publishes the block lists that OakShield downloads every day, as files of the GitHub release
+# Publishes the block lists that OakShield downloads, every 6 hours, as files of the GitHub release
 # "lists" (see scripts/publish-lists.mjs). The index is signed with the key in the
 # LISTS_SIGNING_KEY secret; the extension only accepts lists signed with it.
 name: Block lists
 
 on:
   schedule:
-    - cron: '17 5 * * *'
+    - cron: '17 */6 * * *' # 00:17, 06:17, 12:17 and 18:17 UTC
   workflow_dispatch:
     inputs:
       force:
@@ -64,8 +64,8 @@ jobs:
         run: |
           if ! gh release view lists >/dev/null 2>&1; then
             gh release create lists --prerelease --target "$GITHUB_SHA" \
-              --title "Block lists (updated daily)" \
-              --notes "Block lists downloaded by OakShield. Updated automatically every day: these files are not an extension release."
+              --title "Block lists (updated every 6 hours)" \
+              --notes "Block lists downloaded by OakShield. Updated automatically every 6 hours: these files are not an extension release."
           fi
           # New files first, the index last: until the index changes, clients use the old files.
           while read -r name; do

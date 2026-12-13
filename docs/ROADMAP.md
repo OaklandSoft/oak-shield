@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 0.2.29)
+## Hecho (versión 0.2.30)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -90,6 +90,9 @@
   automáticamente" (activado, con PIN), "Buscar actualizaciones ahora" con barra de progreso y la
   fecha de la última comprobación. Permiso nuevo `alarms`. El generador repara líneas como
   `0.0.0.0forum.cryptonight.net` (se queda el dominio) y las listas incluidas se regeneraron.
+- **0.2.30** – las listas se publican cada 6 horas (00:17, 06:17, 12:17 y 18:17 UTC) en vez de una
+  vez al día, y la extensión comprueba también cada 6 horas (y al arrancar si la última comprobación
+  buena tiene más de 6 horas). La alarma de 12 horas de la 0.2.29 se sustituye sola.
 
 ## Pendiente, en este orden
 
@@ -189,7 +192,8 @@ comprobaba que hoy ambos caminos lo dejan en `about:blank`.
 ### ~~11. Actualización automática de las listas~~ ✅ hecha en 0.2.29
 Antes las listas iban dentro de la extensión y solo cambiaban con cada versión (`npm run lists`).
 Decisiones (12/12/2026), tal como quedaron implementadas:
-- **Publicación en GitHub, directa**: la Action diaria `.github/workflows/lists.yml` ejecuta
+- **Publicación en GitHub, directa**: la Action `.github/workflows/lists.yml` (cada 6 horas desde la
+  0.2.30; antes, una vez al día) ejecuta
   `scripts/publish-lists.mjs` (mismo generador y filtros que `npm run lists`) y actualiza los
   archivos de la release fija `lists` (no van al historial de git): `index.json` firmado (ECDSA
   P-256; la clave privada es el secreto `LISTS_SIGNING_KEY` y la pública va en
@@ -205,7 +209,7 @@ Decisiones (12/12/2026), tal como quedaron implementadas:
 - **El número de serie del índice nunca baja** (como mínimo, los minutos desde 1970): la extensión
   rechaza un índice más viejo que el último que aceptó.
 - **La extensión solo descarga datos** (dominios), **nunca código**, y no envía nada del usuario.
-  Comprueba el índice cada 12 h (y al arrancar si pasaron más de 24 h); si le faltan 1–14 días
+  Comprueba el índice cada 6 h desde la 0.2.30 (y al arrancar si pasaron más de 6 h); si le faltan 1–14 días
   aplica los parches y comprueba que la lista resultante tiene la huella firmada de la completa;
   si no, descarga la completa. Construye ella misma las reglas (solo bloqueo hacia la página de
   aviso, respetando "nunca bloquear") y las cambia en una sola operación de DNR; si algo falla se
@@ -454,7 +458,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **0.2.29**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **0.2.30**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).

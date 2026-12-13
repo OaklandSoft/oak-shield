@@ -12,12 +12,12 @@ Technical details of each protection layer. For an overview, see the [README](..
 | `declarativeNetRequest` | Block lists (warning page instead of the site) and the HTTPS upgrade rule. |
 | `webRequest` | Observe-only: remembers the address a block list stopped / an upgrade changed, per tab. |
 | `downloads` | Cancels dangerous downloads before anything is saved; "Download anyway". |
-| `alarms` | Checks for new block lists twice a day ([Daily updates](#daily-updates)). |
+| `alarms` | Checks for new block lists every 6 hours ([List updates](#list-updates)). |
 | Host access (`<all_urls>`) | The guards must run on every site where popups and scams appear. |
 | `privacy` (optional) | Only if you turn on "Hide my local IP from WebRTC"; given back when you turn it off. |
 
 No remote code (`script-src 'self'`), no analytics. The only request OakShield makes on its own is
-the daily download of its block lists from this repository's GitHub releases (data, signed, and
+the download of its block lists (every 6 hours) from this repository's GitHub releases (data, signed, and
 nothing about you is sent; it can be turned off). The look-alike check compares against a built-in
 list. Web pages
 cannot message the extension (no `externally_connectable`); content-script messages can only feed
@@ -99,9 +99,9 @@ only when building the lists) is left out unless it was reviewed by hand as mali
 (`scripts/list-review.json`). "Is this a mistake?" on the warning page opens the form of the list
 that blocked the site.
 
-#### Daily updates
+#### List updates
 
-The lists bundled with the extension are the starting point. Every day a GitHub Actions workflow
+The lists bundled with the extension are the starting point. Every 6 hours a GitHub Actions workflow
 (`.github/workflows/lists.yml`, `scripts/publish-lists.mjs`) rebuilds them from the same sources
 with the same filters and publishes them as files of the release
 [`lists`](https://github.com/OaklandSoft/oak-shield/releases/tag/lists):
@@ -116,8 +116,8 @@ Nothing is published when no list changed, and a list that shrinks more than 30 
 than 50 % is held back (usually a broken source): the workflow opens an issue instead. Popular
 domains nobody has reviewed yet stay out of the list, and an issue lists them.
 
-The extension (`background/list-update.js`) checks twice a day (`alarms`), and soon after the
-browser starts if the last check is over a day old. It downloads `index.json` and accepts it only if
+The extension (`background/list-update.js`) checks every 6 hours (`alarms`), and soon after the
+browser starts if the last good check is older than that. It downloads `index.json` and accepts it only if
 the signature matches the public key built into the extension (`background/list-config.js`) and it
 is not older than the last one accepted. If its copy of a list is at most 14 days old it downloads
 just the patches, applies them and checks the result against the signed hash of the whole list;

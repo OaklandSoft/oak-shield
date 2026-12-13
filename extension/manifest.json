@@ -4,7 +4,7 @@
   "short_name": "OakShield",
   "homepage_url": "https://github.com/OaklandSoft/oak-shield",
   "description": "__MSG_extDescription__",
-  "version": "0.2.29",
+  "version": "0.2.30",
   "default_locale": "en",
   "minimum_chrome_version": "122",
   "icons": {

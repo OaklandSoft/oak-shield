@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 /*
- * OakShield — daily block-list updates. The lists published by .github/workflows/lists.yml are
+ * OakShield — block-list updates (published every 6 hours). The lists published by .github/workflows/lists.yml are
  * downloaded from GitHub; no request carries anything about the user (no cookies, no ids, nothing
  * about the pages they visit).
  *
@@ -26,8 +26,8 @@ import { syncRulesets } from './lists.js';
 
 const ALARM = 'oak-lists';
 const ALARM_SOON = 'oak-lists-soon';
-const PERIOD_MIN = 12 * 60;
-const DAY_MS = 24 * 60 * 60 * 1000;
+// The lists are published every 6 hours; each browser checks as often.
+const PERIOD_MIN = 6 * 60;
 const MAX_INDEX_BYTES = 1024 * 1024;
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
 const FILE_RE = /^[a-z0-9-]{1,80}\.(txt|patch)\.gz$/;
@@ -255,11 +255,13 @@ export function installListUpdates() {
   chrome.alarms.onAlarm.addListener((a) => { onAlarm(a).catch((e) => console.error('OakShield: list update failed', e)); });
 }
 
-/** On install and browser start: the 12-hour alarm, and a check soon if the last one is over a day old. */
+/** On install and browser start: the 6-hour alarm (also replacing an older 12-hour one), and a
+ * check soon if the last good one is older than that. */
 export async function scheduleListUpdates() {
-  if (!(await chrome.alarms.get(ALARM))) await chrome.alarms.create(ALARM, { delayInMinutes: PERIOD_MIN, periodInMinutes: PERIOD_MIN });
+  const alarm = await chrome.alarms.get(ALARM);
+  if (!alarm || alarm.periodInMinutes !== PERIOD_MIN) await chrome.alarms.create(ALARM, { delayInMinutes: PERIOD_MIN, periodInMinutes: PERIOD_MIN });
   const meta = await getListMeta();
-  if (Date.now() - (meta.lastSuccess || 0) > DAY_MS) await chrome.alarms.create(ALARM_SOON, { delayInMinutes: FIRST_CHECK_DELAY_MIN });
+  if (Date.now() - (meta.lastSuccess || 0) > PERIOD_MIN * 60 * 1000) await chrome.alarms.create(ALARM_SOON, { delayInMinutes: FIRST_CHECK_DELAY_MIN });
 }
 
 /** What the settings page shows: per list the source in use, sizes and dates, and the last check. */

@@ -53,7 +53,7 @@ It all runs in your browser: no account, no tracking, nothing leaves your comput
 |---|---|
 | 🚫 **Popups and redirects** | Blocks popups, pop-unders and tab-under redirects you did not ask for. A link you really clicked still opens. |
 | 🧭 **Modes per site** | **Smart** (default), **Strict**, **Ask** (asks before any new tab) or **Off**, chosen per site from the toolbar. |
-| 🛡️ **Malware and phishing lists** | Over 500,000 dangerous domains are stopped before the page loads, with a clear warning page. Updated every day. |
+| 🛡️ **Malware and phishing lists** | Over 500,000 dangerous domains are stopped before the page loads, with a clear warning page. Updated every 6 hours. |
 | 🧪 **Anti-malware** | Stops ClickFix attacks (fake CAPTCHAs that make you paste commands), dangerous downloads, fake browser updates and fake tech-support pages. |
 | 🎣 **Anti-phishing** | Warns you on look-alike sites that imitate well-known brands (`paypa1.com`, `micros0ft-login…`). |
 | 🧹 **Cleanup** | Hides ad-network boxes and removes overlays that lock the page or the scroll. |
@@ -93,7 +93,7 @@ against popups, scams and malware.
 
 - **No data collection.** OakShield has no analytics, no telemetry and no account.
 - **No remote code.** Everything the extension runs is in this repository.
-- **One download, nothing sent.** The only thing OakShield fetches on its own is the daily update of
+- **One download, nothing sent.** The only thing OakShield fetches on its own is the update of
   its block lists, from this repository's
   [GitHub releases](https://github.com/OaklandSoft/oak-shield/releases/tag/lists). The lists are
   signed, and nothing about you or the pages you visit goes with the request. You can turn it off;

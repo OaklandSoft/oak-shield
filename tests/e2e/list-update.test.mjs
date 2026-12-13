@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
-// End-to-end: daily block-list updates. A local server stands in for the GitHub release, and a copy
+// End-to-end: block-list updates. A local server stands in for the GitHub release, and a copy
 // of the extension points at it and trusts a key made for this test (the real key never leaves the
 // GitHub secret). Releases are made with the same code the workflow runs (scripts/publish-lists.mjs).
 import { test, before, after } from 'node:test';
@@ -211,7 +211,7 @@ test('list updates: checked automatically after install, without asking', { time
     const ids = await auto.storage(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id));
     assert.ok(ids.includes(1000) && ids.includes(3000));
     assert.deepEqual(await auto.storage(() => chrome.declarativeNetRequest.getEnabledRulesets()), []);
-    assert.ok(await auto.storage(async () => !!(await chrome.alarms.get('oak-lists'))), 'twice-a-day alarm set');
+    assert.equal(await auto.storage(async () => (await chrome.alarms.get('oak-lists'))?.periodInMinutes), 360, '6-hour alarm set');
   } finally {
     await auto.close();
   }

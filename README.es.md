@@ -53,7 +53,7 @@ Todo pasa en tu navegador: sin cuentas, sin rastreo, nada sale de tu computadora
 |---|---|
 | 🚫 **Pop-ups y redirecciones** | Bloquea pop-ups, pop-unders y redirecciones que no pediste. Un enlace que pulsaste de verdad se sigue abriendo. |
 | 🧭 **Modo por sitio** | **Inteligente** (por defecto), **Estricto**, **Preguntar** (pregunta antes de abrir cualquier pestaña) o **Apagado**, desde la barra. |
-| 🛡️ **Listas de malware y phishing** | Más de 500 000 dominios peligrosos se detienen antes de que cargue la página, con un aviso claro. Se actualizan cada día. |
+| 🛡️ **Listas de malware y phishing** | Más de 500 000 dominios peligrosos se detienen antes de que cargue la página, con un aviso claro. Se actualizan cada 6 horas. |
 | 🧪 **Anti-malware** | Frena ataques ClickFix (falsos CAPTCHA que te hacen pegar comandos), descargas peligrosas, falsas actualizaciones del navegador y falso soporte técnico. |
 | 🎣 **Anti-phishing** | Te avisa en sitios que imitan a marcas conocidas (`paypa1.com`, `micros0ft-login…`). |
 | 🧹 **Limpieza** | Oculta cajas de redes de anuncios y quita capas que bloquean la página o el desplazamiento. |
@@ -96,7 +96,7 @@ añade protección contra pop-ups, estafas y malware.
 - **No recoge datos.** OakShield no tiene analíticas, telemetría ni cuentas.
 - **Sin código remoto.** Todo lo que ejecuta la extensión está en este repositorio.
 - **Una descarga, nada enviado.** Lo único que OakShield descarga por su cuenta es la actualización
-  diaria de sus listas de bloqueo, desde las
+  de sus listas de bloqueo (cada 6 horas), desde las
   [releases de GitHub](https://github.com/OaklandSoft/oak-shield/releases/tag/lists) de este
   repositorio. Las listas van firmadas y la petición no lleva nada sobre ti ni sobre las páginas que
   visitas. Puedes desactivarla; las listas incluidas en la extensión siguen funcionando. La
