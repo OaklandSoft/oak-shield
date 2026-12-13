@@ -232,6 +232,8 @@ npm run lab          # serve the attack lab at http://localhost:8787 for manual 
 npm run icons        # re-render PNG icons from assets/logo/oak-a-verde-hoja.svg
 npm run lists        # regenerate extension/rules/ from the public block lists (needs internet)
 npm run screenshots  # re-render the README screenshots in docs/images/
+npm run store-images # Spanish shots, then store screenshots, tiles and logo in docs/store/images/
+npm run package      # check the release and write dist/oakshield-<version>.zip for the stores
 ```
 
 E2E tests use Playwright's Chromium (Windows, Linux or macOS cache, or `PLAYWRIGHT_BROWSERS_PATH`),

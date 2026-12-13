@@ -126,7 +126,7 @@ against popups, scams and malware.
   the lists bundled with the extension keep working. The look-alike check uses a built-in list of brands.
 - **Settings stay on your computer.** They are stored locally and never synced.
 
-Each permission and why it is needed is explained in
+Read the full [privacy policy](PRIVACY.md). Each permission and why it is needed is explained in
 [How it works → Permissions and privacy](docs/HOW-IT-WORKS.md#permissions-and-privacy).
 
 ## How it works
@@ -148,6 +148,7 @@ npm run browser      # install the Chromium used by the tests
 npm test             # unit tests
 npm run test:e2e     # end-to-end tests: the extension against a lab of real attack techniques
 npm run lab          # the attack lab at http://localhost:8787, for manual testing
+npm run package      # the zip for the Chrome Web Store and Edge Add-ons, in dist/
 ```
 
 More commands and details in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md#development-and-tests).

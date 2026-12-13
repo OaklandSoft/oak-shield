@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 0.2.31)
+## Hecho (versión 1.0.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -102,6 +102,14 @@
   portapapeles real). En el README va en su propia sección: primero la trampa, luego la imagen y
   después lo que hizo OakShield. El texto de ayuda de
   "Limpieza" ya no menciona tipos de sitios.
+- **1.0.0** – material para publicar en la Chrome Web Store y Microsoft Edge Add-ons:
+  `npm run package` (zip de `extension/` en `dist/`, con comprobaciones de versión, `key`,
+  `update_url` y la URL de las listas; el mismo commit da siempre el mismo zip y su SHA-256),
+  política de privacidad (`PRIVACY.md` y `PRIVACY.es.md`), guía y textos de la ficha en
+  `docs/store/README.md` (descripción en inglés y español, propósito único, justificación de cada
+  permiso, notas para quien revisa) e imágenes de tienda con `npm run store-images` (capturas de
+  1280×800 en inglés y en español, estas con OakShield en español, mosaicos de 440×280 y 1400×560 y logo de 300×300 para Edge). Sin cambios de
+  funcionamiento.
 
 ## Pendiente, en este orden
 
@@ -401,9 +409,10 @@ requiere.
   debe ser accesible para las redirecciones); un `dialog` modal de la página vuelve inerte el aviso
   (molestia, no riesgo); quien tenga acceso a las herramientas de desarrollador de la extensión
   puede saltarse el PIN.
-- **Material de tienda**: no se ha preparado (opcional y el uso es personal). Si se publica hará
-  falta: política de privacidad (basta con la sección "Permissions and privacy" del README),
-  capturas, descripción, justificación de permisos (misma tabla) y un `.zip` de `extension/`.
+- **Material de tienda**: preparado en 1.0.0. Todo está en [store/README.md](store/README.md):
+  paquete (`npm run package`), política de privacidad (`PRIVACY.md`), textos de la ficha,
+  justificación de permisos e imágenes (`npm run store-images`). Primera publicación como "no
+  listada" y después pública.
 
 - **0.2.16 – lista propia**: una regla dinámica de DNR (`background/user-list.js`, id 1, prioridad 2,
   como las listas) con los sitios de `userBlocked`; bloquea también subdominios y todo lo que sirvan.
@@ -467,7 +476,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **0.2.31**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.0.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).

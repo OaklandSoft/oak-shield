@@ -15,7 +15,7 @@ export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 export const TOGGLE_DEFAULTS = Object.freeze({
   listMalware: true,   // phase 2: malware / phishing domains (declarativeNetRequest)
   listAds: true,       // phase 2: pop-under / aggressive ad domains
-  listAutoUpdate: true, // download the published lists every day (list-update.js)
+  listAutoUpdate: true, // download the published lists every 6 hours (list-update.js)
   clickfix: true,      // phase 3: dangerous commands copied by pages
   downloads: true,     // phase 3: executables without a click, HTML smuggling, double extensions
   fakeUpdate: true,    // phase 3: "update your browser" pages that start a download

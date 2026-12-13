@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 // Renders the README screenshots into docs/images/ (npm run screenshots).
+// With --lang=es, renders the same scenes with OakShield in Spanish into docs/store/shots/es/,
+// for the Spanish store listing (npm run store-images).
 // Uses the e2e harness (temporary profile, no real DNS). The demo site is served by Playwright
 // under a reserved .example domain, so no real site is ever contacted or shown.
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -9,7 +11,23 @@ import { dirname, join } from 'node:path';
 import { launch, waitFor, waitNotice, sleep } from '../tests/e2e/harness.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const out = join(root, 'docs', 'images');
+const LANG = (process.argv.find((a) => a.startsWith('--lang=')) || '--lang=en').slice(7);
+if (!['en', 'es'].includes(LANG)) throw new Error(`Unknown language: ${LANG}`);
+const out = LANG === 'en' ? join(root, 'docs', 'images') : join(root, 'docs', 'store', 'shots', LANG);
+
+// The explanation added to the ClickFix screenshot (not part of the page, not part of OakShield).
+const CLICKFIX_NOTES = {
+  en: {
+    title: '⚠ Real sites never ask you to paste commands into Windows',
+    tried: 'The page tried to copy:', why: '→ downloads and runs malware', instead: 'You would paste instead:',
+  },
+  es: {
+    title: '⚠ Las webs legítimas nunca te piden pegar comandos en Windows',
+    tried: 'La página intentó copiar:', why: '→ descarga y ejecuta malware', instead: 'Pegarías en su lugar:',
+  },
+}[LANG];
+// Start of the warning OakShield puts on the clipboard (content/safety-main.js), per language.
+const CLIPBOARD_WARNING = { en: /^OakShield blocked a dangerous command/, es: /^OakShield bloqueó un comando peligroso/ }[LANG];
 // An ordinary local news site (fictitious): these tricks show up on all kinds of sites, often
 // through a malicious ad on a legitimate page.
 const SITE = 'https://maple-harbor-times.example';
@@ -94,9 +112,9 @@ kbd{font:600 13px system-ui,Segoe UI,sans-serif;background:#f3f4f6;border:1px so
 </div></div>
 <span class="badge notice notes">2</span>
 <div class="band notes"><span class="badge">3</span>
-<h3>⚠ Real sites never ask you to paste commands into Windows</h3>
-<div class="row bad"><span class="mark">✗</span><b>The page tried to copy:</b><span><span class="cmd" id="cmd"></span><span class="why">→ downloads and runs malware</span></span></div>
-<div class="row good"><span class="mark">✓</span><b>You would paste instead:</b><span class="quote" id="pasted"></span></div>
+<h3>${CLICKFIX_NOTES.title}</h3>
+<div class="row bad"><span class="mark">✗</span><b>${CLICKFIX_NOTES.tried}</b><span><span class="cmd" id="cmd"></span><span class="why">${CLICKFIX_NOTES.why}</span></span></div>
+<div class="row good"><span class="mark">✓</span><b>${CLICKFIX_NOTES.instead}</b><span class="quote" id="pasted"></span></div>
 </div>
 <script>document.getElementById('robot').addEventListener('click', () => navigator.clipboard.writeText(${JSON.stringify(CLICKFIX_CMD)}));</script>
 </body></html>`;
@@ -119,7 +137,7 @@ async function shot(page, file) {
 }
 
 await mkdir(out, { recursive: true });
-const h = await launch();
+const h = await launch({ lang: LANG === 'en' ? 'en-US' : LANG });
 try {
   await h.context.route(`${SITE}/**`, (route) => route.fulfill({ contentType: 'text/html', body: DEMO_PAGE }));
   const ext = (path) => new URL(path, h.sw.url()).href;
@@ -203,7 +221,7 @@ try {
   const n = await waitNotice(fix);
   await n.cdp.detach();
   const copied = await fix.evaluate(() => navigator.clipboard.readText());
-  if (!/^OakShield blocked a dangerous command/.test(copied)) throw new Error('ClickFix was not blocked: ' + copied);
+  if (!CLIPBOARD_WARNING.test(copied)) throw new Error('ClickFix was not blocked: ' + copied);
   // Explain the scene: numbered markers and a band with the command the page tried to copy and the
   // first sentence of what is really on the clipboard now (OakShield's warning).
   await fix.evaluate(({ cmd, pasted }) => {
@@ -216,7 +234,7 @@ try {
   await shot(fix, 'clickfix.png');
   await fix.close();
 
-  console.log('Screenshots written to docs/images');
+  console.log(`Screenshots written to ${out.slice(root.length + 1).split('\\').join('/')}`);
 } finally {
   await h.close();
 }

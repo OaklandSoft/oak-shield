@@ -130,7 +130,7 @@ añade protección contra pop-ups, estafas y malware.
   comprobación de dominios imitadores usa una lista de marcas incorporada.
 - **Tus ajustes se quedan en tu computadora.** Se guardan en local y nunca se sincronizan.
 
-Cada permiso y para qué sirve se explica en
+Lee la [política de privacidad](PRIVACY.es.md) completa. Cada permiso y para qué sirve se explica en
 [How it works → Permissions and privacy](docs/HOW-IT-WORKS.md#permissions-and-privacy) (en inglés).
 
 ## Cómo funciona
@@ -152,6 +152,7 @@ npm run browser      # instala el Chromium que usan las pruebas
 npm test             # pruebas unitarias
 npm run test:e2e     # pruebas completas: la extensión contra un laboratorio de técnicas de ataque reales
 npm run lab          # el laboratorio en http://localhost:8787, para probar a mano
+npm run package      # el zip para la Chrome Web Store y Edge Add-ons, en dist/
 ```
 
 ## Contribuir
