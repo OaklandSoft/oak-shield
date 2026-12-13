@@ -208,9 +208,11 @@ test('list updates: checked automatically after install, without asking', { time
   const auto = await launch({ extension: ext });
   try {
     await waitFor(async () => !!(await auto.storage(async () => (await chrome.storage.local.get('listUpdate')).listUpdate?.lists?.malware)), 30000);
-    const ids = await auto.storage(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id));
-    assert.ok(ids.includes(1000) && ids.includes(3000));
-    assert.deepEqual(await auto.storage(() => chrome.declarativeNetRequest.getEnabledRulesets()), []);
+    // The download is recorded first and the rules applied right after: wait for both lists' rules.
+    const ruleIds = () => auto.storage(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id));
+    await waitFor(async () => { const ids = await ruleIds(); return ids.includes(1000) && ids.includes(3000); }, 15000);
+    // …and the bundled lists switched off in the same step.
+    await waitFor(async () => (await auto.storage(() => chrome.declarativeNetRequest.getEnabledRulesets())).length === 0, 15000);
     assert.equal(await auto.storage(async () => (await chrome.alarms.get('oak-lists'))?.periodInMinutes), 360, '6-hour alarm set');
   } finally {
     await auto.close();
