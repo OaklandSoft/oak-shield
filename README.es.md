@@ -34,18 +34,20 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/notice.png" width="860" alt="OakShield bloquea el pop-up de un falso botón de reproducir y muestra un pequeño aviso">
+  <img src="docs/images/notice.png" width="860" alt="En la web de un periódico, OakShield bloquea la ventana que intenta abrir un anuncio y muestra un pequeño aviso">
 </p>
 
 ---
 
-Le das a **Play** y se abren tres pestañas de anuncios. Una página te pide pegar algo en Windows
-"para verificar que eres humano". Se descarga un archivo que nunca pediste. Nos cansamos de eso,
-así que hicimos **OakShield**.
+Ventanas que no pediste. Una casilla de "no soy un robot" que te pide pegar un comando en Windows.
+Una descarga que empieza sola. Una página que imita a tu banco. Estas trampas aparecen en todo tipo
+de sitios, también en páginas legítimas con un anuncio malicioso o una web hackeada.
 
-Lo que tú abres, se abre. Lo que la página intenta colar por detrás, no.
+**OakShield las detiene antes de que lleguen a ti.** Lo que tú decides abrir, se abre. Lo que una
+página intenta hacer a tus espaldas, no.
 
-Todo pasa en tu navegador: sin cuentas, sin rastreo, nada sale de tu computadora.
+Todo funciona en tu navegador: sin cuentas, sin rastreo, y nada sobre tu navegación sale de tu
+computadora.
 
 ## Funciones
 
@@ -76,6 +78,31 @@ Todo pasa en tu navegador: sin cuentas, sin rastreo, nada sale de tu computadora
 <p align="center"><sub>Ajustes: listas de bloqueo, anti-malware y más</sub></p>
 
 Las capturas muestran la interfaz en inglés; la extensión también está en español.
+
+## Ejemplo: una falsa casilla de "no soy un robot" (ClickFix)
+
+**La trampa.** Una página hackeada o maliciosa muestra lo que parece un CAPTCHA normal. Al marcar
+la casilla, la página copia a escondidas un comando en tu portapapeles y te pide pulsar
+<kbd>Win</kbd>+<kbd>R</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd> y <kbd>Enter</kbd>. Esas tres teclas
+pegan el comando en Windows y lo ejecutan, y este descarga malware, a menudo un programa que roba
+contraseñas y datos bancarios. Este ataque se conoce como **ClickFix**.
+
+<p align="center">
+  <img src="docs/images/clickfix.png" width="760" alt="Una falsa casilla de &quot;no soy un robot&quot; en una web hackeada; OakShield bloquea el comando que intenta copiar">
+</p>
+<p align="center"><sub>Los números y la franja amarilla se añadieron a la captura para explicarla.</sub></p>
+
+**Lo que hizo OakShield.**
+
+1. **La página mostró su falsa verificación.** Nada te impide verla ni hacer clic en ella.
+2. **OakShield bloqueó la copia.** Cuando la página intentó poner un comando peligroso en el
+   portapapeles, OakShield lo impidió y mostró el aviso *Comando peligroso bloqueado* (en la
+   captura, en inglés: *Dangerous command blocked*).
+3. **Dejó un aviso en su lugar.** Si sigues los pasos de todos modos, lo que se pega es el aviso de
+   OakShield, no el comando, así que no se ejecuta nada.
+
+El texto que seleccionas y copias tú nunca se modifica. Todo ocurre en tu navegador y no se envía
+nada a ningún sitio.
 
 ## Instalación
 

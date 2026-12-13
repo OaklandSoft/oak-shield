@@ -192,7 +192,7 @@
   "optCleanupTitle": { "message": "Limpieza" },
   "optCleanupHelp": { "message": "Oculta recuadros de anuncios y quita capas que tapan la página." },
   "optCosmetic": { "message": "Ocultar anuncios agresivos" },
-  "optCosmeticHelp": { "message": "Oculta los recuadros de redes de anuncios habituales en sitios de streaming y manga. No se aplica en sitios en Apagado. Los anuncios de Google no se tocan para que los sitios no muestren muros de \"desactiva tu bloqueador\"." },
+  "optCosmeticHelp": { "message": "Oculta los recuadros de redes de anuncios agresivos (las que hay detrás de pop-unders y redirecciones). No se aplica en sitios en Apagado. Los anuncios de Google no se tocan para que los sitios no muestren muros de \"desactiva tu bloqueador\"." },
   "optAutoOverlaySites": { "message": "Quitar capas automáticamente en" },
   "optNoAutoOverlay": { "message": "Ningún sitio. Actívalo desde el popup de la barra o añade un sitio aquí." },
   "blockedHttpsTitle": { "message": "Este sitio no tiene versión segura" },

@@ -34,18 +34,20 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/notice.png" width="860" alt="OakShield blocks a popup opened by a fake Play button and shows a small notice">
+  <img src="docs/images/notice.png" width="860" alt="On a news site, OakShield blocks the window an ad tries to open and shows a small notice">
 </p>
 
 ---
 
-You hit **Play** and three ad tabs open. A page asks you to paste something into Windows to "prove
-you're human". A file downloads that you never asked for. We got tired of it, so we made
-**OakShield**.
+Pop-ups you never asked for. An "I'm not a robot" check that asks you to paste a command into
+Windows. A download that starts on its own. A page that imitates your bank. These tricks show up on
+all kinds of sites, including legitimate ones with a malicious ad or a hacked page.
 
-What you click opens. What the page tries to sneak in behind your back doesn't.
+**OakShield stops them before they reach you.** What you choose to open, opens. What a page tries to
+do behind your back doesn't.
 
-It all runs in your browser: no account, no tracking, nothing leaves your computer.
+Everything runs in your browser: no account, no tracking, and nothing about your browsing leaves your
+computer.
 
 ## Features
 
@@ -74,6 +76,30 @@ It all runs in your browser: no account, no tracking, nothing leaves your comput
   <img src="docs/images/options.png" width="760" alt="Settings page">
 </p>
 <p align="center"><sub>Settings: block lists, anti-malware and more</sub></p>
+
+## Example: a fake "I'm not a robot" check (ClickFix)
+
+**The trap.** A hacked or malicious page shows what looks like an ordinary CAPTCHA. When you tick
+the box, the page secretly copies a command to your clipboard and tells you to press
+<kbd>Win</kbd>+<kbd>R</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd> and <kbd>Enter</kbd>. Those three keys
+paste the command into Windows and run it, and it downloads malware, often a program that steals
+passwords and bank details. This attack is known as **ClickFix**.
+
+<p align="center">
+  <img src="docs/images/clickfix.png" width="760" alt="A fake &quot;I'm not a robot&quot; check on a hacked site; OakShield blocks the command it tries to copy">
+</p>
+<p align="center"><sub>The numbers and the yellow band were added to the screenshot to explain it.</sub></p>
+
+**What OakShield did.**
+
+1. **The page showed its fake check.** Nothing stops you from seeing it or clicking it.
+2. **OakShield blocked the copy.** When the page tried to put a dangerous command on the
+   clipboard, OakShield stopped it and showed the notice *Dangerous command blocked*.
+3. **It left a warning in its place.** If you follow the steps anyway, what gets pasted is
+   OakShield's warning, not the command, so nothing runs.
+
+Text you select and copy yourself is never changed. Everything happens in your browser and
+nothing is sent anywhere.
 
 ## Install
 

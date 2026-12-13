@@ -192,7 +192,7 @@
   "optCleanupTitle": { "message": "Cleanup" },
   "optCleanupHelp": { "message": "Hides ad boxes and removes layers that cover the page." },
   "optCosmetic": { "message": "Hide aggressive ad boxes" },
-  "optCosmeticHelp": { "message": "Hides the boxes of ad networks common on streaming and manga sites. Not applied on sites switched Off. Google ads are left alone so sites do not show \"disable your ad blocker\" walls." },
+  "optCosmeticHelp": { "message": "Hides the boxes of aggressive ad networks (the ones behind pop-unders and redirects). Not applied on sites switched Off. Google ads are left alone so sites do not show \"disable your ad blocker\" walls." },
   "optAutoOverlaySites": { "message": "Remove overlays automatically on" },
   "optNoAutoOverlay": { "message": "No sites. Turn it on from the toolbar popup or add a site here." },
   "blockedHttpsTitle": { "message": "This site has no secure version" },

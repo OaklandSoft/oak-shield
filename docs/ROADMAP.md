@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 0.2.30)
+## Hecho (versión 0.2.31)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -93,6 +93,15 @@
 - **0.2.30** – las listas se publican cada 6 horas (00:17, 06:17, 12:17 y 18:17 UTC) en vez de una
   vez al día, y la extensión comprueba también cada 6 horas (y al arrancar si la última comprobación
   buena tiene más de 6 horas). La alarma de 12 horas de la 0.2.29 se sustituye sola.
+- **0.2.31** – presentación más seria y general: la introducción del README (inglés y español) habla
+  de trampas que aparecen en todo tipo de sitios; las capturas usan un periódico local ficticio
+  (`maple-harbor-times.example`), y la de Configuración muestra la
+  actualización de listas. Captura nueva de ClickFix (`clickfix.png`): una falsa casilla de "no soy
+  un robot" en una panadería ficticia, con el aviso "Dangerous command blocked", marcadores numerados
+  y una franja que explica la trampa (el comando tachado y lo que se pegaría en su lugar, leído del
+  portapapeles real). En el README va en su propia sección: primero la trampa, luego la imagen y
+  después lo que hizo OakShield. El texto de ayuda de
+  "Limpieza" ya no menciona tipos de sitios.
 
 ## Pendiente, en este orden
 
@@ -132,7 +141,7 @@
 - Aviso al escribir una contraseña en un dominio sospechoso.
 
 ### ~~5. Limpieza cosmética~~ ✅ hecha en 0.2.10
-- Ocultado de anuncios con un subconjunto de listas cosméticas para streaming/manhwa.
+- Ocultado de anuncios con un subconjunto de listas cosméticas de redes de anuncios agresivos.
 - Quitar automáticamente muros anti-bloqueador y capas que congelan el scroll en sitios listados;
   opción por sitio "Quitar capas automáticamente".
 
@@ -458,7 +467,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **0.2.30**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **0.2.31**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -521,7 +530,7 @@ Limpieza:
 - [ ] `cosmetic.html`: los recuadros "should be hidden" no se ven; los "must stay visible" sí.
 - [ ] `adblock-wall.html` en localhost: activa en el popup "Quitar capas automáticamente en este
   sitio", recarga: el muro desaparece solo y vuelve el scroll. Pulsa "Open gallery": la galería
-  se queda. Pruébalo también en un sitio real de manga con muro anti-bloqueador.
+  se queda. Pruébalo también en un sitio real con muro anti-bloqueador.
 
 Conexiones:
 - [ ] Escribe `http://example.com`: debe acabar en `https://`.
@@ -552,5 +561,5 @@ Centro de navegación segura:
 
 General:
 - [ ] Popup y configuración en español (idioma del navegador en español) y en inglés.
-- [ ] Navega un rato por tus sitios habituales de streaming/manhwa: anota cualquier cosa rota
+- [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.
