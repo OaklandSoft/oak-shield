@@ -96,7 +96,10 @@ Sources (only licences that allow redistribution): Phishing.Database and PhishDe
 ShadowWhisperer Malware (public domain) and EasyList's pop-up servers (CC BY-SA 3.0). To avoid
 breaking popular sites, a listed domain that is among the 100,000 most visited (Tranco ranking, used
 only when building the lists) is left out unless it was reviewed by hand as malicious
-(`scripts/list-review.json`). "Is this a mistake?" on the warning page opens the form of the list
+(`scripts/list-review.json`). When popular domains wait for review, the list workflow opens an
+issue; the "Review domains" workflow (Actions → Run workflow: paste the domains, choose block or
+allow) records the decision, publishes the lists and closes the issue when nothing is left.
+"Is this a mistake?" on the warning page opens the form of the list
 that blocked the site.
 
 #### List updates

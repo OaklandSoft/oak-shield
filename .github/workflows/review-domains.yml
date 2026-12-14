@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
+#
+# Records a hand review of popular domains (the "Block lists" review issue lists them): adds them to
+# "block" or "allow" in scripts/list-review.json, saves the change on main and desarrollo, and runs
+# "Block lists" to publish the result.
+name: Review domains
+
+on:
+  workflow_dispatch:
+    inputs:
+      decision:
+        description: 'block: malicious. allow: legitimate.'
+        type: choice
+        options: [block, allow]
+        required: true
+      domains:
+        description: Domains separated by spaces (copy them from the review issue)
+        type: string
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: list-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Add the domains to scripts/list-review.json
+        env:
+          DECISION: ${{ inputs.decision }}
+          DOMAINS: ${{ inputs.domains }}
+        run: node scripts/review-domains.mjs --decision "$DECISION" --domains "$DOMAINS" --message "$RUNNER_TEMP/message.txt"
+
+      - name: Save on main and desarrollo
+        id: save
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to change: the domains were already reviewed that way."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name OaklandSoft
+          git config user.email 368372033+oaklandsoft-dev@users.noreply.github.com
+          git commit -q -s -F "$RUNNER_TEMP/message.txt" scripts/list-review.json
+          git push origin HEAD:main
+          git fetch -q origin desarrollo
+          if git merge-base --is-ancestor origin/desarrollo HEAD; then
+            git push origin HEAD:desarrollo
+          else
+            echo "::warning::desarrollo has commits that main does not have: bring this change to desarrollo by hand."
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # A push made by this workflow does not start other workflows, so "Block lists" is started here.
+      - name: Publish the block lists
+        if: steps.save.outputs.changed == 'true'
+        run: gh workflow run lists.yml --ref main

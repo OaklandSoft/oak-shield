@@ -243,7 +243,10 @@ Decisiones (12/12/2026), tal como quedaron implementadas:
   (comprobar, descargar, verificar, aplicar, resultado con +N / −N dominios).
 - **Filtro de popularidad**: un dominio popular sin revisar queda fuera
   (`list-review-pending.txt`, y la Action abre un issue), así que una actualización automática no
-  rompe sitios conocidos. Las revisiones (`scripts/list-review.json`) se siguen haciendo a mano.
+  rompe sitios conocidos. La decisión se registra con el botón "Review domains" de Actions (pegar
+  los dominios y elegir block o allow): ordena y guarda `scripts/list-review.json` en main y
+  desarrollo, lanza la publicación y actualiza el issue (título incluido), que se cierra solo cuando
+  no queda nada pendiente.
 - **Condición previa para la puesta en marcha**: repo público (las descargas anónimas no funcionan
   en un repo privado). Cumplida.
 - **Pruebas**: unitarias (`tests/unit/list-update.test.mjs`: formato, parches, plan de publicación,

@@ -85,10 +85,20 @@ jobs:
             gh label create "$label" --color FBCA04 --description "Raised by the Block lists workflow" --force >/dev/null
             num=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
             if [ -n "$num" ]; then
-              gh issue edit "$num" --body-file "out/$kind.md"
+              gh issue edit "$num" --title "$(cat "out/$kind-title.txt")" --body-file "out/$kind.md"
             else
               gh issue create --title "$(cat "out/$kind-title.txt")" --body-file "out/$kind.md" --label "$label"
             fi
+          done
+
+      # The build needs the popularity ranking (publish-lists.mjs fails without it), so "no review"
+      # here really means that every popular domain has been reviewed.
+      - name: Close the review issue when nothing waits for review
+        if: steps.build.outputs.review == 'false'
+        run: |
+          nums=$(gh issue list --label lists-review --state open --json number --jq '.[].number' 2>/dev/null || true)
+          for num in $nums; do
+            gh issue close "$num" --comment "Every popular domain is reviewed: nothing waits for review."
           done
 
       - name: Fail when the lists were held back

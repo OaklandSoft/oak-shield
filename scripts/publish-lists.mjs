@@ -197,11 +197,20 @@ async function main(argv) {
   const unreviewed = lists.malware.pop ? lists.malware.pop.unreviewed : [];
   if (unreviewed.length) {
     outputs.review = 'true';
-    await writeFile(join(outDir, 'review-title.txt'), `Block lists: ${unreviewed.length} popular domains to review\n`);
+    await writeFile(join(outDir, 'review-title.txt'), `Block lists: ${unreviewed.length} popular domain${unreviewed.length === 1 ? '' : 's'} to review\n`);
+    const repoUrl = `${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${process.env.GITHUB_REPOSITORY || 'OaklandSoft/oak-shield'}`;
     await writeFile(join(outDir, 'review.md'), [
       `The sources list ${unreviewed.length} domains that are popular sites. They are **not blocked** until someone reviews them.`,
       '',
-      'Add each one to `block` (malicious) or `allow` (legitimate) in `scripts/list-review.json`. The next run publishes the result and updates this issue.',
+      `To review them, open [Review domains](${repoUrl}/actions/workflows/review-domains.yml), choose **Run workflow**, ` +
+        'paste the domains and pick **block** (malicious) or **allow** (legitimate). It records the decision in ' +
+        '`scripts/list-review.json` and publishes the lists; this issue is updated, and closed when nothing is left.',
+      '',
+      'All of them, ready to paste:',
+      '',
+      '```', unreviewed.map((u) => u.domain).sort().join(' '), '```',
+      '',
+      'Domain, popularity rank and source:',
       '',
       '```', formatUnreviewed(unreviewed, lists.malware.srcOf).trimEnd(), '```', '',
     ].join('\n'));
