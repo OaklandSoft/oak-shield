@@ -43,8 +43,7 @@ Pop-ups you never asked for. An "I'm not a robot" check that asks you to paste a
 OakShield stops them before they reach you. What you choose to open, opens. What a page tries to do behind your back doesn't.
 
 WHAT IT DOES
-• Pop-ups and redirects: blocks pop-ups, pop-unders and tab-under redirects you did not ask for. A link you really clicked still opens.
-• Modes per site: Smart (default), Strict, Ask (asks before any new tab) or Off, chosen per site from the toolbar.
+• Pop-ups and redirects: blocks pop-ups, pop-unders and tab-under redirects you did not ask for.
 • Malware and phishing lists: over 500,000 dangerous domains are stopped before the page loads, with a clear warning page. The lists are updated every 6 hours.
 • Anti-malware: stops ClickFix attacks (fake CAPTCHAs that make you paste commands), dangerous downloads, fake browser updates and fake tech-support pages.
 • Anti-phishing: warns you on look-alike sites that imitate well-known brands.
@@ -52,6 +51,14 @@ WHAT IT DOES
 • Connections: upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 • Your own block list: block any site with one click.
 • Optional PIN: keeps the settings safe from other people using the same computer.
+
+PROTECTION MODES
+Choose a mode for each site from the toolbar icon, or change the default mode in Settings:
+• Smart (default): blocks everything a page opens on its own. Pop-ups and links you open with your own click still open, so sites keep working as usual.
+• Strict: also blocks pop-ups from the same site that were not started by a button or link.
+• Ask: the strongest. Every new tab or window is held, even the ones from your own clicks, and OakShield asks you first. Middle-click or Ctrl+click on a link opens it directly.
+• Off: no pop-up blocking on that site.
+For maximum protection, set Ask as the default mode in Settings. The malware, phishing and download protections work in every mode.
 
 PRIVACY
 • No account, no analytics, no tracking, no ads.
@@ -70,8 +77,7 @@ Ventanas que no pediste. Una casilla de "no soy un robot" que te pide pegar un c
 OakShield las detiene antes de que lleguen a ti. Lo que tú decides abrir, se abre. Lo que una página intenta hacer a tus espaldas, no.
 
 QUÉ HACE
-• Pop-ups y redirecciones: bloquea pop-ups, pop-unders y redirecciones de pestaña que no pediste. Un enlace en el que hiciste clic de verdad se abre.
-• Modos por sitio: Inteligente (predeterminado), Estricto, Preguntar (pregunta antes de cada pestaña nueva) o Apagado, por sitio desde la barra.
+• Pop-ups y redirecciones: bloquea pop-ups, pop-unders y redirecciones de pestaña que no pediste.
 • Listas de malware y phishing: más de 500 000 dominios peligrosos se detienen antes de cargar la página, con una página de aviso clara. Las listas se actualizan cada 6 horas.
 • Anti-malware: frena ataques ClickFix (falsos CAPTCHA que te hacen pegar comandos), descargas peligrosas, falsas actualizaciones del navegador y páginas de falso soporte técnico.
 • Anti-phishing: te avisa en sitios que imitan a marcas conocidas.
@@ -79,6 +85,14 @@ QUÉ HACE
 • Conexiones: cambia los sitios a HTTPS y puede ocultar tu IP local a WebRTC.
 • Tu propia lista: bloquea cualquier sitio con un clic.
 • PIN opcional: protege los ajustes de otras personas que usen la misma computadora.
+
+MODOS DE PROTECCIÓN
+Elige un modo para cada sitio desde el icono de la barra, o cambia el modo por defecto en los Ajustes:
+• Inteligente (predeterminado): bloquea todo lo que la página abre por su cuenta. Los pop-ups y enlaces que abres con tu propio clic se abren, así los sitios siguen funcionando con normalidad.
+• Estricto: además bloquea los pop-ups del mismo sitio que no salen de un botón o enlace.
+• Preguntar: el más fuerte. Retiene cada pestaña o ventana nueva, incluso las que abres con tu clic, y OakShield te pregunta primero. Con clic central o Ctrl+clic en un enlace se abre directamente.
+• Apagado: no bloquea pop-ups en ese sitio.
+Para la máxima protección, elige Preguntar como modo por defecto en los Ajustes. Las protecciones contra malware, phishing y descargas funcionan en todos los modos.
 
 PRIVACIDAD
 • Sin cuentas, sin analíticas, sin rastreo y sin anuncios.
@@ -128,10 +142,23 @@ All code is included in the package. OakShield only downloads data: signed block
 
 ## 5. Notas para quien revisa
 
+Chrome: campo "Additional instructions" (máx. 500 caracteres):
+
+```text
+Modes are chosen per site in the toolbar popup (reload after changing):
+- Smart (default): blocks pop-ups and redirects a page opens on its own. A pop-up you click still opens (by design).
+- Strict: also blocks same-site pop-ups not started by a button or link.
+- Ask: holds every new tab, even from your clicks, and asks first.
+- Off: no pop-up blocking on that site.
+Test on https://testpages.kzar.co.uk/popups/ with the automatic and delayed pop-ups. No account needed; nothing is sent.
+```
+
+Versión larga, para Edge o si piden más detalles:
+
 ```text
 No account or setup is needed. To see OakShield work:
 1. Open https://testpages.kzar.co.uk/popups/ and use the buttons that open pop-ups automatically or after a delay: they are blocked and a small notice appears in the top-right corner. A pop-up opened by a real click is allowed.
-2. Click the OakShield icon in the toolbar: it shows the mode for the site and what was blocked.
+2. Click the OakShield icon in the toolbar: it shows what was blocked and the mode for the site (Smart by default). Set it to Ask and reload: every new tab, even from your own clicks, is held and OakShield asks first.
 3. Open the settings (gear icon in the popup) to see every protection, the block lists and the privacy options.
 OakShield sends no data. Its only network request is the download of its signed block lists from https://github.com/OaklandSoft/oak-shield/releases/tag/lists. The full source code is public at https://github.com/OaklandSoft/oak-shield.
 ```
