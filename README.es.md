@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/oakshield-by-oaklandsoft/bhliikmfhaoickfdhfldafkohcfimncm?hl=es"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-instalar-4285F4?logo=chromewebstore&logoColor=white" alt="Chrome Web Store"></a>
   <a href="https://github.com/OaklandSoft/oak-shield/actions/workflows/tests.yml"><img src="https://github.com/OaklandSoft/oak-shield/actions/workflows/tests.yml/badge.svg" alt="Pruebas"></a>
   <img src="https://img.shields.io/github/manifest-json/v/OaklandSoft/oak-shield?filename=extension%2Fmanifest.json&label=versión&color=16a34a" alt="Versión">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue" alt="Licencia: GPL-3.0-or-later"></a>
@@ -106,8 +107,14 @@ nada a ningún sitio.
 
 ## Instalación
 
-OakShield estará disponible en la **Chrome Web Store** y en **Microsoft Edge Add-ons**. Mientras
-tanto, puedes instalarla desde el código:
+**[Instala OakShield desde la Chrome Web Store](https://chromewebstore.google.com/detail/oakshield-by-oaklandsoft/bhliikmfhaoickfdhfldafkohcfimncm?hl=es)**.
+Funciona en Google Chrome, Brave y otros navegadores Chromium. En Microsoft Edge, permite las
+extensiones de otras tiendas cuando Edge lo pregunte. Microsoft Edge Add-ons: próximamente.
+
+### Desde el código
+
+Para desarrollo, o para probar cambios antes de que lleguen a la tienda. Quita antes la versión de
+la tienda: dos copias de OakShield a la vez se estorban.
 
 1. Descarga este repositorio (**Code → Download ZIP**) y descomprímelo, o clónalo con git.
 2. Abre la página de extensiones: `brave://extensions`, `edge://extensions` o `chrome://extensions`.
