@@ -47,7 +47,7 @@ test("what's new: the section lists the latest versions, the current one first",
   const page = await openOptions('#news');
   assert.equal(await page.locator('#nav a[href="#news"]').count(), 1);
   assert.equal(await page.locator('#news-dot').isVisible(), false, 'no dot without an update');
-  assert.match(await page.locator('#news-current').textContent(), new RegExp(version.replace(/\./g, '\\.')));
+  assert.ok((await page.locator('#news-current').textContent()).includes(version));
 
   const releases = page.locator('#news-list .release');
   assert.equal(await releases.count(), Math.min(NEWS_SHOWN, NEWS.length));

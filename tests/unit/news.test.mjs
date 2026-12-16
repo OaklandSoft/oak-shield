@@ -80,9 +80,9 @@ test("every text of What's new exists in English and Spanish", async () => {
 
 test("every version in What's new has its entry, with the same date, in both changelogs", async () => {
   for (const file of ['CHANGELOG.md', 'CHANGELOG.es.md']) {
-    const text = await read(file);
+    const lines = (await read(file)).split(/\r?\n/);
     for (const e of NEWS) {
-      assert.match(text, new RegExp(`^## \\[${e.version.replace(/\./g, '\\.')}\\] – ${e.date}$`, 'm'), `${file}: ${e.version}`);
+      assert.ok(lines.includes(`## [${e.version}] – ${e.date}`), `${file}: ${e.version}`);
     }
   }
 });
