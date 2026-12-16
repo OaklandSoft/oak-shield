@@ -48,9 +48,19 @@ export async function launch({ args = [], env = {}, extension = extPath, lang = 
   h.allRegistered = () => h.sw.evaluate(() => chrome.scripting.getRegisteredContentScripts());
   h.registeredIds = async () => (await h.allRegistered()).map((s) => s.id).filter((id) => id.startsWith('oak-main')).sort();
 
+  // Waits for the registrations, not only their ids: switching a site off (or back) only changes
+  // the default guard's excludeMatches, which is updated in place under the same id.
   h.setSiteModes = async (siteModes, expectIds) => {
     await h.sw.evaluate((m) => chrome.storage.local.set({ siteModes: m }), siteModes);
     await waitFor(async () => JSON.stringify(await h.registeredIds()) === JSON.stringify(expectIds));
+    const def = (await h.sw.evaluate(async () => (await chrome.storage.local.get('defaultMode')).defaultMode)) || 'smart';
+    const defId = def === 'smart' ? 'oak-main' : `oak-main-${def}`;
+    const want = Object.entries(siteModes).filter(([, m]) => m !== def)
+      .flatMap(([k]) => (/^\d{1,3}(\.\d{1,3}){3}$/.test(k) ? [`*://${k}/*`] : [`*://${k}/*`, `*://*.${k}/*`])).sort();
+    await waitFor(async () => {
+      const cur = (await h.allRegistered()).find((s) => s.id === defId);
+      return !!cur && JSON.stringify([...(cur.excludeMatches || [])].sort()) === JSON.stringify(want);
+    });
   };
 
   h.storage = (fn, arg) => h.sw.evaluate(fn, arg);

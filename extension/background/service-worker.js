@@ -16,6 +16,7 @@ import { applyWebRtc } from './webrtc.js';
 import { installDownloads } from './downloads.js';
 import { syncUserList } from './user-list.js';
 import { installListUpdates, scheduleListUpdates } from './list-update.js';
+import { recordInstall } from './news.js';
 
 installTabGuard();
 installMessaging();
@@ -33,7 +34,8 @@ function syncAll() {
   scheduleListUpdates().catch((e) => console.error('OakShield: list update schedule failed', e));
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
+  recordInstall(details).catch((e) => console.error('OakShield: update notice failed', e));
   syncAll();
   refreshAllIcons().catch(() => {});
 });

@@ -65,7 +65,7 @@ test('phishing: a typo domain only warns when a password is about to be typed', 
   await noDialog(page);
   // Listed (and removable) in the settings page.
   const opt = await h.context.newPage();
-  await opt.goto(new URL('/options/options.html', h.sw.url()).href);
+  await opt.goto(new URL('/options/options.html#protection', h.sw.url()).href);
   await opt.locator('#prot-phishing li button').click();
   await waitFor(async () => !(await h.storage(() => chrome.storage.local.get('phishingTrusted'))).phishingTrusted?.['paypa1.com']);
   await opt.close();

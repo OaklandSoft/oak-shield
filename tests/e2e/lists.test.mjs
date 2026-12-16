@@ -80,7 +80,7 @@ test('lists: "Continue at my own risk" allows the host for this session only', {
 
   // Visible (and removable) in the settings page.
   const opt = await h.context.newPage();
-  await opt.goto(new URL('/options/options.html', h.sw.url()).href);
+  await opt.goto(new URL('/options/options.html#protection', h.sw.url()).href);
   await opt.waitForSelector(`#prot-lists li:has-text("${malwareDomain}")`);
   await opt.locator('#prot-lists li button').click();
   await waitFor(async () => (await h.storage(() => chrome.declarativeNetRequest.getSessionRules())).length === 0);
@@ -118,7 +118,7 @@ test('lists: in a frame the warning page shows nothing and cannot continue', { t
 
 test('lists: turning a list off in the settings disables its ruleset', { timeout: 30000 }, async () => {
   const opt = await h.context.newPage();
-  await opt.goto(new URL('/options/options.html', h.sw.url()).href);
+  await opt.goto(new URL('/options/options.html#protection', h.sw.url()).href);
   await opt.waitForSelector('#tg-listAds');
   assert.match(await opt.locator('#prot-lists').innerText(), /domains · Sources: Phishing\.Database, PhishDestroy, ShadowWhisperer · Updated on \w+ \d{1,2}, \d{4}/);
   await opt.uncheck('#tg-listAds');

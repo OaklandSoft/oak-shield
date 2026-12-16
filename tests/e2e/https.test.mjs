@@ -81,7 +81,7 @@ test('https: no secure version → warning page → "Continue over HTTP" for thi
 
   // Listed in the settings page as a session exception; removing it upgrades again.
   const opt = await h.context.newPage();
-  await opt.goto(new URL('/options/options.html', h.sw.url()).href);
+  await opt.goto(new URL('/options/options.html#protection', h.sw.url()).href);
   const chip = opt.locator('#prot-network li', { hasText: 'oak-http-only.com' });
   assert.match(await chip.textContent(), /until the browser closes/);
   await chip.locator('button').click();
@@ -105,7 +105,7 @@ test('https: "Go back" on the warning page returns to the previous page, not to 
 
 test('https: permanent exceptions and the switch', { timeout: 40000 }, async () => {
   const opt = await h.context.newPage();
-  await opt.goto(new URL('/options/options.html', h.sw.url()).href);
+  await opt.goto(new URL('/options/options.html#protection', h.sw.url()).href);
   await opt.fill('#https-add-input', 'https://www.oak-http-only.com/x');
   await opt.click('#https-add button');
   await waitFor(async () => (await h.storage(() => chrome.storage.local.get('httpsExceptions'))).httpsExceptions?.['oak-http-only.com'] === true);

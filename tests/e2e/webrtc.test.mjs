@@ -22,7 +22,7 @@ before(async () => {
   manifest.permissions.push('privacy');
   await writeFile(join(dir, 'manifest.json'), JSON.stringify(manifest));
   h = await launch({ extension: dir });
-  optionsUrl = new URL('/options/options.html', h.sw.url()).href;
+  optionsUrl = new URL('/options/options.html#protection', h.sw.url()).href;
 });
 after(async () => {
   await h?.close();

@@ -8,6 +8,17 @@ actualizan solas cada 6 horas, sin versión nueva, así que no aparecen aquí.
 
 ## [Sin publicar]
 
+## [1.3.0] – 2026-12-16
+
+### Añadido
+- Sección **Novedades** en la configuración con los cambios de las últimas versiones, y un aviso
+  en el menú de OakShield tras cada actualización ("Actualizado a la 1.3.0 · Ver novedades"). No
+  se descarga nada: las notas van dentro de la extensión.
+
+### Cambiado
+- La configuración se divide en **pestañas**: cada apartado en su propia página, con el actual
+  marcado en el menú. El **Centro de navegación segura** es una pestaña más en vez de una página aparte.
+
 ## [1.2.0] – 2026-12-16
 
 ### Añadido
@@ -49,7 +60,8 @@ Primera versión publicada en la Chrome Web Store:
 - Mejora los sitios a HTTPS y puede ocultar tu IP local a WebRTC.
 - Tu propia lista de bloqueo, un PIN opcional y copia de seguridad de los ajustes.
 
-[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.2.0...HEAD
+[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.0.0...v1.0.1

@@ -14,6 +14,12 @@
     <button type="button" class="settings" id="open-options">⚙</button>
   </header>
 
+  <!-- After an update (background/news.js): one line, gone once "What's new" is opened. -->
+  <div class="update-note" id="update-note" role="status" hidden>
+    <span id="update-text"></span>
+    <button type="button" class="update-go" id="see-news" data-i18n="popupSeeNews"></button>
+  </div>
+
   <main id="main" hidden>
     <section class="card">
       <div class="host" id="host"></div>

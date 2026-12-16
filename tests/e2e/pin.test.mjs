@@ -20,7 +20,7 @@ beforeEach(async () => {
 
 async function openOptions() {
   const page = await h.context.newPage();
-  await page.goto(optionsUrl);
+  await page.goto(optionsUrl + '#pin');
   await page.waitForSelector('#pin-state');
   return page;
 }
@@ -69,6 +69,7 @@ test('pin: locked settings ask for the PIN in the page, and the background refus
   }
 
   // A change from the page shows the prompt: wrong PIN, then the right one, then it applies.
+  await page.click('#nav a[href="#general"]');
   await page.selectOption('#default-mode', 'strict');
   const dlg = page.locator('dialog.oak-pin');
   await dlg.waitFor({ state: 'visible' });

@@ -189,10 +189,26 @@ function setupSiteCard(tab, state) {
   });
 }
 
+// "Updated to 1.3.0 · See what's new" (background/news.js decides when). The version is in bold.
+function showUpdateNote(version) {
+  const marker = '\u0001';
+  const [before, after = ''] = chrome.i18n.getMessage('popupUpdated', [marker]).split(marker);
+  const strong = document.createElement('b');
+  strong.textContent = version;
+  $('update-text').replaceChildren(before, strong, after);
+  $('update-note').hidden = false;
+  $('see-news').addEventListener('click', async () => {
+    await send({ type: 'oak:newsSeen' }).catch(() => {});
+    await chrome.tabs.create({ url: chrome.runtime.getURL('options/options.html#news') });
+    window.close();
+  });
+}
+
 async function main() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab) return;
   const state = await send({ type: 'oak:getState', tabId: tab.id });
+  if (state.newsPending) showUpdateNote(state.newsPending);
   if (state.supported || (state.isFile && state.fileAccess)) setupUnblock(tab.id);
   if (!state.supported) {
     // Local files: without file access OakShield cannot act there at all, so say how to enable it.

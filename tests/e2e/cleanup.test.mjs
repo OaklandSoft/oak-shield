@@ -96,7 +96,7 @@ test('auto overlays: the popup option removes late walls (and their comebacks) o
 
   // Listed in the settings page, removable there.
   const opt = await h.context.newPage();
-  await opt.goto(new URL('/options/options.html', h.sw.url()).href);
+  await opt.goto(new URL('/options/options.html#protection', h.sw.url()).href);
   await opt.locator('#prot-cleanup li button').click();
   await waitFor(async () => !(await h.allRegistered()).some((s) => s.id === 'oak-auto-overlay'));
   await opt.close();

@@ -53,6 +53,9 @@ body {
 }
 .side a:hover { background: var(--card); }
 .side a:focus-visible { outline: 2px solid var(--green-600); }
+/* One section at a time (tabs.js); the active tab: background and bold, nothing else. */
+.side a.active { background: var(--card); font-weight: 600; }
+main > section.tab-hidden { display: none; }
 main { flex: 1; min-width: 0; }
 
 @media (max-width: 720px) {
@@ -144,6 +147,72 @@ button:disabled { opacity: .5; cursor: default; }
 .about-links, .about-sources { margin: 6px 0; padding-left: 20px; }
 .about-links li, .about-sources li { margin: 3px 0; }
 .about-sources { font-size: 13px; }
+
+.news-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green-600);
+  margin-left: 6px; vertical-align: middle;
+}
+.news-current {
+  padding: 8px 14px; border-radius: 8px; border: 1px solid var(--green-600); background: var(--green-50);
+  margin: 4px 0 8px;
+}
+.release { border-top: 1px solid var(--border); padding: 12px 0 4px; }
+.release:first-child { border-top: 0; }
+.release-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.release-version { font-weight: 700; font-size: 15px; }
+.release-date { color: var(--muted); font-size: 12px; }
+.release-tag {
+  font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; background: var(--green-700); color: #fff;
+}
+.release-intro { margin: 6px 0; }
+.release-kind {
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; color: var(--muted);
+  margin: 8px 0 2px;
+}
+.release ul { margin: 2px 0 6px; padding-left: 20px; }
+.release li { margin: 3px 0; }
+.news-all { margin: 10px 0 0; font-size: 13px; }
+.news-all a { color: var(--green-600); }
+
+/* Safe browsing center tab (was center/center.html) */
+.center .small { font-size: 12px; }
+.center .note {
+  margin: 10px 0; padding: 8px 10px; border: 1px solid rgba(217, 119, 6, .6);
+  background: rgba(217, 119, 6, .1); border-radius: 6px;
+}
+.center .checks, .center .recs { list-style: none; padding: 0; margin: 6px 0; }
+.center .checks li, .center .recs li { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; }
+.center .checks .mark { width: 20px; flex: none; text-align: center; font-weight: 700; }
+.center .checks .ok .mark { color: var(--green-600); }
+.center .checks .warn .mark { color: #d97706; }
+.center .checks .info .mark { color: var(--muted); }
+.browser-tabs { display: flex; gap: 6px; }
+.browser-tabs button, .center button.copy, .center button.open { padding: 6px 14px; border-radius: 8px; background: transparent; }
+.browser-tabs button[aria-selected="true"] {
+  background: var(--green-700); border-color: var(--green-700); color: #fff; font-weight: 600;
+}
+.center button.open { margin: 6px 0; border-color: var(--green-700); }
+.providers { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin: 10px 0; }
+.provider { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.provider.recommended { border-color: var(--green-700); background: var(--green-50); }
+.p-name { font-weight: 600; }
+.center .badge {
+  font-size: 11px; font-weight: 600; background: var(--green-700); color: #fff; padding: 1px 7px;
+  border-radius: 10px; margin-left: 4px;
+}
+.center .badge.alt { background: var(--muted); }
+.copy-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.center code {
+  font: 13px Consolas, "Cascadia Mono", monospace; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 8px; user-select: all; word-break: break-all;
+}
+.center .steps li { margin: 4px 0; }
+.center .r-title { font-weight: 600; }
+.center .foot { text-align: center; }
+.center .toast {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--green-700);
+  color: #fff; padding: 6px 14px; border-radius: 8px; z-index: 3;
+}
 
 .list-update { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px 26px; }
 .list-update progress { flex: 0 1 220px; height: 8px; accent-color: var(--green-600); }

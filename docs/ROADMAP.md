@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 1.2.0)
+## Hecho (versión 1.3.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -141,6 +141,27 @@
   3.0). Son los "avisos legales apropiados" de la sección 5(d) de la GPL; NOTICE.md añade el término
   3 (sección 7(b)): una versión modificada que se distribuya debe seguir mostrándolos y decir
   "Basado en OakShield de OaklandSoft" con enlace al proyecto original.
+- **1.3.0** – sección **Novedades** en la configuración (antes de "Acerca de"): la versión que
+  tienes y las últimas 5 versiones, de la más nueva a la más antigua, con fecha y cambios agrupados
+  en Añadido / Cambiado / Corregido (frases cortas para el usuario; el detalle sigue en
+  `CHANGELOG.md`, enlazado al final). Las notas van dentro de la extensión
+  (`options/news-data.js` + `_locales`): no se descarga nada. Tras una actualización real
+  (`runtime.onInstalled` con `reason: update` y otra versión anterior; no al instalar ni al recargar
+  la misma versión) el popup muestra "Actualizado a la X · Ver novedades" y el menú un punto verde
+  junto a Novedades; se quitan al abrir la sección o a los 7 días (`background/news-core.js`, puro).
+  No es un ajuste: sin PIN, fuera de las copias. Sin pestaña automática ni notificaciones (pedirían
+  un permiso). Una prueba unitaria falla si la versión del manifest no tiene entrada en Novedades
+  ni en los dos changelog.
+  - **Pestañas en la configuración**: cada apartado del menú es una pestaña con su propia dirección
+    (`#general`, `#pin`, `#news`…; sin dirección o con una desconocida, General), así que los enlaces,
+    atrás/adelante y "Ver novedades" del popup llevan a la pestaña correcta. La activa se marca en el
+    menú con fondo y negrita (sin barra lateral), con `aria-current` y en el título de la pestaña del
+    navegador (`options/tabs.js`). El **Centro de navegación segura** pasa a ser una pestaña más
+    (`options/center-section.js`, su estado sale del mismo `oak:getOptions` que el resto);
+    `center/center.html` solo redirige a `options.html#center` y ya no puede enviar mensajes de ajustes.
+    Arreglo en las pruebas: `h.setSiteModes` espera también a las exclusiones del guard por defecto
+    (al apagar un sitio solo cambian sus `excludeMatches`, con el mismo id), que hacía fallar a veces
+    "off mode: the site may open popups".
 
 ## Pendiente, en este orden
 
@@ -511,7 +532,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.2.0**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.3.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -605,7 +626,7 @@ PIN:
   continuar.
 
 Centro de navegación segura:
-- [ ] Configuración → "Centro de navegación segura": detecta tu navegador (Brave/Edge); los botones
+- [ ] Configuración → pestaña "Centro de navegación segura" (1.3.0: ya no abre otra página): detecta tu navegador (Brave/Edge); los botones
   "Abrir brave://…/edge://…" abren la página correcta; "Copiar" copia la dirección DNS.
 - [ ] Sigue la guía de DNS seguro con AdGuard DNS y comprueba que los nombres de los menús
   coinciden con tu versión del navegador (si no, abre un issue).
@@ -615,5 +636,11 @@ General:
 - [ ] (1.2.0) Configuración → **Acerca de** (y el número de versión de arriba): sale la versión
   correcta; "Licencia Pública General GNU" abre el texto completo; los demás enlaces abren GitHub,
   la política de privacidad en tu idioma y el correo.
+- [ ] (1.3.0) Configuración: cada apartado del menú abre su pestaña y solo se ve ese apartado; la
+  pestaña actual sale marcada (fondo y negrita) y en el título; atrás/adelante del navegador cambian
+  de pestaña.
+- [ ] (1.3.0) Configuración → **Novedades**: sale "Tienes la versión 1.3.0", las 5 últimas versiones
+  con fecha y "Ver todos los cambios" abre el changelog en tu idioma. El aviso del popup solo sale
+  tras una actualización real desde la tienda (al recargar la versión desempaquetada no sale).
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

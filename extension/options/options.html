@@ -25,7 +25,8 @@
       <a href="#files" data-i18n="optFiles"></a>
       <a href="#backup" data-i18n="optBackup"></a>
       <a href="#pin" data-i18n="optPinTitle"></a>
-      <a href="../center/center.html" id="open-center" class="center-link" data-i18n="centerTitle"></a>
+      <a href="#center" data-i18n="centerTitle"></a>
+      <a href="#news" id="nav-news"><span data-i18n="optNews"></span><span class="news-dot" id="news-dot" role="img" hidden></span></a>
       <a href="#about" data-i18n="optAbout"></a>
     </nav>
 
@@ -132,6 +133,62 @@
         <div id="pin-body"></div>
       </section>
 
+      <!-- ===== Safe browsing center: OakShield's status and guides for the browser's own settings ===== -->
+      <section id="center" class="center">
+        <div class="card">
+          <h2 data-i18n="centerTitle"></h2>
+          <p class="help" data-i18n="centerSub"></p>
+          <h3 data-i18n="centerStatus"></h3>
+          <ul class="checks" id="checks"></ul>
+        </div>
+
+        <div class="card" id="browser-pick">
+          <h2 data-i18n="centerYourBrowser"></h2>
+          <div class="browser-tabs" role="tablist">
+            <button type="button" role="tab" id="tab-brave" data-browser="brave">Brave</button>
+            <button type="button" role="tab" id="tab-edge" data-browser="edge">Microsoft Edge</button>
+          </div>
+          <p class="help" id="detected"></p>
+        </div>
+
+        <div class="card" id="dns">
+          <h2 data-i18n="centerDnsTitle"></h2>
+          <p class="help" data-i18n="centerDnsWhy"></p>
+          <div class="providers">
+            <div class="provider recommended">
+              <div class="p-name">AdGuard DNS <span class="badge" data-i18n="centerRecommended"></span></div>
+              <p class="help" data-i18n="centerAdguard"></p>
+              <div class="copy-row"><code id="dns-adguard">https://dns.adguard-dns.com/dns-query</code><button type="button" class="copy" data-copy="dns-adguard"></button></div>
+            </div>
+            <div class="provider">
+              <div class="p-name">Quad9 <span class="badge alt" data-i18n="centerAlternative"></span></div>
+              <p class="help" data-i18n="centerQuad9"></p>
+              <div class="copy-row"><code id="dns-quad9">https://dns.quad9.net/dns-query</code><button type="button" class="copy" data-copy="dns-quad9"></button></div>
+            </div>
+          </div>
+          <p class="note" data-i18n="centerDnsPaste"></p>
+          <ol class="steps" id="dns-steps"></ol>
+          <button type="button" class="open" id="dns-open"></button>
+          <p class="help small" data-i18n="centerDnsNote"></p>
+        </div>
+
+        <div class="card" id="recommend">
+          <h2 data-i18n="centerRecTitle"></h2>
+          <ul class="recs" id="recs"></ul>
+        </div>
+
+        <p class="help small foot" data-i18n="centerPrivacy"></p>
+        <p class="toast" id="copied" role="status" hidden></p>
+      </section>
+
+      <!-- ===== What's new: release notes shipped with the extension (news-data.js) ===== -->
+      <section id="news" class="card news">
+        <h2 data-i18n="optNews"></h2>
+        <p class="news-current" id="news-current"></p>
+        <div id="news-list"></div>
+        <p class="news-all"><a id="news-all" href="https://github.com/OaklandSoft/oak-shield/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="newsAll"></a></p>
+      </section>
+
       <!-- ===== About: the legal notices of GNU GPL v3 section 5(d), shown from the menu ===== -->
       <section id="about" class="card about">
         <h2 data-i18n="optAbout"></h2>
@@ -196,5 +253,8 @@
   <script src="options.js" type="module"></script>
   <script src="protection.js" type="module"></script>
   <script src="pin-section.js" type="module"></script>
+  <script src="news-section.js" type="module"></script>
+  <script src="center-section.js" type="module"></script>
+  <script src="tabs.js" type="module"></script>
 </body>
 </html>

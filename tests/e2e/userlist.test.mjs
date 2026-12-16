@@ -74,7 +74,7 @@ test('own list: "Block this site" asks first, then the tab shows the warning pag
 
 test('own list: sites added in the settings page block their subdomains too, and can be removed', { timeout: 40000 }, async () => {
   const opt = await h.context.newPage();
-  await opt.goto(new URL('/options/options.html', h.sw.url()).href);
+  await opt.goto(new URL('/options/options.html#protection', h.sw.url()).href);
   await opt.fill('#user-block-input', 'https://www.evil-example.com/some/page');
   await opt.click('#user-block-add button[type=submit]');
   await opt.waitForSelector('#user-blocked-list li:has-text("evil-example.com")');
@@ -95,7 +95,7 @@ test('own list: sites added in the settings page block their subdomains too, and
 
 test('own list: invalid entries in a backup are dropped, valid ones are applied', { timeout: 30000 }, async () => {
   const opt = await h.context.newPage();
-  await opt.goto(new URL('/options/options.html', h.sw.url()).href);
+  await opt.goto(new URL('/options/options.html#protection', h.sw.url()).href);
   const backup = JSON.stringify({ app: 'OakShield', format: 1, settings: { userBlocked: { 'bad-site.com': true, 'NOT VALID': true, 'x.com': 'yes' } } });
   const res = await opt.evaluate((text) => chrome.runtime.sendMessage({ type: 'oak:importSettings', text }), backup);
   assert.equal(res.dropped, 2);

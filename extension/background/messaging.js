@@ -21,12 +21,13 @@ import { setUserBlocked } from './user-list.js';
 import { checkLists, getListStatus } from './list-update.js';
 import { onPhishCheck } from './phishing.js';
 import { notifyBlock, openBlocked, handleNoticeAction, onOverlayHidden } from './notices.js';
+import { getNewsPending, markNewsSeen } from './news.js';
 
 const { site, policy } = globalThis.__oakShared;
 const EXTENSION_ORIGIN = chrome.runtime.getURL('');
 // Extension pages allowed to change settings. The warning page is web-accessible (a site could
 // load it in a frame), so it only gets its own two messages, and only from a tab's top frame.
-const SETTINGS_PAGES = new Set(['/popup/popup.html', '/options/options.html', '/center/center.html']);
+const SETTINGS_PAGES = new Set(['/popup/popup.html', '/options/options.html']);
 const BLOCKED_PAGE_PATH = '/blocked/blocked.html';
 
 function pagePath(url) {
@@ -94,9 +95,14 @@ async function handleUi(msg) {
         muted,
         allowed: siteKey ? await getAllowedDestinations(siteKey) : [],
         autoOverlay: siteKey ? (await getAutoOverlay()).includes(siteKey) : false,
+        newsPending: await getNewsPending(),
         ...(await getTabBlocks(tab.id)),
       };
     }
+    // "What's new" was opened: not a setting, so no PIN.
+    case 'oak:newsSeen':
+      await markNewsSeen();
+      return { ok: true };
     case 'oak:setMode':
       if (!MODES.includes(msg.mode)) throw new Error('invalid mode');
       await setSiteMode(String(msg.site), msg.mode);
@@ -115,9 +121,10 @@ async function handleUi(msg) {
       return { ok: true };
     // ---- options page ----
     case 'oak:getOptions': {
-      const [all, fileAccess, https, webrtcState, pin, lists] = await Promise.all([
-        getAllSettings(), chrome.extension.isAllowedFileSchemeAccess(), getHttpsState(), getWebRtcState(), pinStatus(), getListStatus()]);
-      return { ...all, fileAccess, version: chrome.runtime.getManifest().version, https, webrtcState, pin, lists };
+      const [all, fileAccess, https, webrtcState, pin, lists, newsPending] = await Promise.all([
+        getAllSettings(), chrome.extension.isAllowedFileSchemeAccess(), getHttpsState(), getWebRtcState(), pinStatus(), getListStatus(),
+        getNewsPending()]);
+      return { ...all, fileAccess, version: chrome.runtime.getManifest().version, https, webrtcState, pin, lists, newsPending };
     }
     case 'oak:clearSiteMode':
       if (!isValidSiteKey(String(msg.site))) throw new Error('invalid site');
