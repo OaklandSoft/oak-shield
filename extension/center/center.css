@@ -12,7 +12,7 @@ main { max-width: 820px; margin: 0 auto; padding: 0 20px 30px; }
 h2 { font-size: 17px; margin: 0 0 8px; }
 .help { color: var(--muted); margin: 6px 0; }
 .small { font-size: 12px; }
-.note { margin: 10px 0; padding: 8px 10px; border-left: 3px solid #d97706; background: rgba(217, 119, 6, .1); border-radius: 4px; }
+.note { margin: 10px 0; padding: 8px 10px; border: 1px solid rgba(217, 119, 6, .6); background: rgba(217, 119, 6, .1); border-radius: 6px; }
 a { color: var(--green); }
 @media (prefers-color-scheme: dark) { a { color: #4ade80; } }
 .checks, .recs { list-style: none; padding: 0; margin: 6px 0; }

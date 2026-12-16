@@ -126,6 +126,54 @@ test('options: web pages cannot use the settings messages', { timeout: 30000 }, 
   await page.close();
 });
 
+test('options: About shows the version, the legal notices and working links', { timeout: 30000 }, async () => {
+  const page = await openOptions();
+  const version = await h.sw.evaluate(() => chrome.runtime.getManifest().version);
+  // Reachable from the menu and from the version in the header.
+  assert.equal(await page.locator('#nav a[href="#about"]').count(), 1);
+  assert.equal(await page.locator('#version').getAttribute('href'), '#about');
+  await page.click('#version');
+  await waitFor(() => page.evaluate(() => location.hash === '#about'));
+  assert.equal(await page.locator('#about').isVisible(), true);
+
+  const text = await page.locator('#about').innerText();
+  assert.ok(text.includes(version), 'version');
+  assert.ok(text.includes('Copyright © 2026 OaklandSoft'));
+  assert.ok(text.includes('OakShield by OaklandSoft'));
+  // What a modified version must keep (NOTICE.md, additional term 3), in plain sight.
+  const fork = await page.locator('#about-fork').innerText();
+  assert.ok(fork.includes('Based on OakShield by OaklandSoft · github.com/OaklandSoft/oak-shield'), fork);
+  assert.equal(await page.locator('#about-fork .phrase').isVisible(), true);
+  for (const src of ['Phishing.Database', 'PhishDestroy', 'ShadowWhisperer', 'EasyList', 'CC BY-SA 3.0']) {
+    assert.ok(text.includes(src), src);
+  }
+  assert.equal(await page.evaluate(() => document.querySelector('#about').innerText.includes('__MSG_')), false);
+  for (const el of await page.locator('#about [data-i18n]').all()) {
+    assert.ok((await el.textContent()).trim(), await el.getAttribute('data-i18n'));
+  }
+
+  // Links: web ones open in a new tab without access back to this page; the license is bundled.
+  const links = await page.locator('#about a[href^="http"]').evaluateAll((as) => as.map((a) => ({
+    href: a.href, target: a.target, rel: a.rel,
+  })));
+  assert.ok(links.length >= 8);
+  for (const l of links) {
+    assert.match(l.href, /^https:\/\//);
+    assert.equal(l.target, '_blank', l.href);
+    assert.match(l.rel, /noopener/, l.href);
+  }
+  assert.equal(await page.locator('#about a[href="mailto:info@oaklandsoft.com"]').count(), 1);
+  const [license] = await Promise.all([
+    h.context.waitForEvent('page'),
+    page.click('#about-license'),
+  ]);
+  await license.waitForLoadState();
+  assert.match(license.url(), /\/legal\/LICENSE\.txt$/);
+  assert.match(await license.evaluate(() => document.body.innerText), /GNU GENERAL PUBLIC LICENSE\s+Version 3/);
+  await license.close();
+  await page.close();
+});
+
 test('options: the toolbar popup has a settings button', { timeout: 30000 }, async () => {
   const page = await h.context.newPage();
   await page.goto(new URL('/popup/popup.html', h.sw.url()).href);

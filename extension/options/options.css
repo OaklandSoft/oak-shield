@@ -42,7 +42,9 @@ body {
 }
 .top h1 { margin: 0; font-size: 20px; }
 .top .sub { font-weight: 400; color: var(--muted); margin-left: 4px; }
-.version { margin-left: auto; color: var(--muted); font-size: 12px; }
+.version { margin-left: auto; color: var(--muted); font-size: 12px; text-decoration: none; }
+.version:hover { text-decoration: underline; }
+.version:focus-visible { outline: 2px solid var(--green-600); outline-offset: 2px; border-radius: 4px; }
 
 .layout { display: flex; gap: 20px; max-width: 1060px; margin: 0 auto; padding: 20px 24px 60px; }
 .side { flex: 0 0 190px; position: sticky; top: 80px; align-self: flex-start; display: flex; flex-direction: column; gap: 2px; }
@@ -120,6 +122,28 @@ button:disabled { opacity: .5; cursor: default; }
 .recovery { border: 2px dashed var(--green-700); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
 .recovery .code { font: 600 20px/1.3 Consolas, "Cascadia Mono", monospace; letter-spacing: 1px; user-select: all; }
 .pin-state { font-weight: 600; }
+
+.about p { margin: 6px 0; }
+.about a { color: var(--green-600); }
+.about-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.about-head p { margin: 0; }
+.about-name { font-weight: 600; font-size: 15px; }
+.copyright { font-weight: 600; }
+.about-fork {
+  border: 1px solid var(--green-600); background: var(--green-50);
+  border-radius: 8px; padding: 10px 16px; margin: 14px 0 6px;
+}
+.about-fork h3 { margin: 0 0 6px; }
+.about-fork ol { margin: 6px 0; padding-left: 22px; }
+.about-fork li { margin: 5px 0; }
+.about-fork .phrase {
+  display: inline-block; margin: 4px 0 2px; padding: 4px 10px; font-weight: 600;
+  background: var(--card); border: 1px dashed var(--green-600); border-radius: 6px;
+}
+.fork-links { font-size: 13px; }
+.about-links, .about-sources { margin: 6px 0; padding-left: 20px; }
+.about-links li, .about-sources li { margin: 3px 0; }
+.about-sources { font-size: 13px; }
 
 .list-update { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px 26px; }
 .list-update progress { flex: 0 1 220px; height: 8px; accent-color: var(--green-600); }

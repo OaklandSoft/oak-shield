@@ -14,6 +14,12 @@ for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el
 $('add-site-input').placeholder = t('optAddSitePlaceholder');
 $('site-filter').placeholder = t('optFilter');
 
+// About: the version comes from the manifest, the privacy policy in the browser's language.
+$('about-version').textContent = t('aboutVersion', [chrome.runtime.getManifest().version]);
+if (/^es\b/i.test(chrome.i18n.getUILanguage())) {
+  $('about-privacy').href = 'https://github.com/OaklandSoft/oak-shield/blob/main/PRIVACY.es.md';
+}
+
 const MODE_LABEL = { smart: 'modeSmart', strict: 'modeStrict', ask: 'modeAsk', off: 'modeOff' };
 const MODE_HELP = { smart: 'helpSmart', strict: 'helpStrict', ask: 'helpAsk', off: 'helpOff' };
 

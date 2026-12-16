@@ -13,7 +13,7 @@
   <header class="top">
     <img src="../icons/icon-48.png" width="32" height="32" alt="">
     <h1>OakShield <span class="sub" data-i18n="optionsTitle"></span></h1>
-    <span class="version" id="version"></span>
+    <a class="version" id="version" href="#about"></a>
   </header>
 
   <div class="layout">
@@ -26,6 +26,7 @@
       <a href="#backup" data-i18n="optBackup"></a>
       <a href="#pin" data-i18n="optPinTitle"></a>
       <a href="../center/center.html" id="open-center" class="center-link" data-i18n="centerTitle"></a>
+      <a href="#about" data-i18n="optAbout"></a>
     </nav>
 
     <main>
@@ -129,6 +130,64 @@
           <button type="button" id="pin-recovery-done" class="primary" data-i18n="optPinRecoveryDone"></button>
         </div>
         <div id="pin-body"></div>
+      </section>
+
+      <!-- ===== About: the legal notices of GNU GPL v3 section 5(d), shown from the menu ===== -->
+      <section id="about" class="card about">
+        <h2 data-i18n="optAbout"></h2>
+        <div class="about-head">
+          <img src="../icons/icon-48.png" width="40" height="40" alt="">
+          <div>
+            <p class="about-name">OakShield by OaklandSoft</p>
+            <p class="help" id="about-version"></p>
+          </div>
+        </div>
+        <p data-i18n="aboutWhat"></p>
+        <p class="copyright">Copyright © 2026 OaklandSoft</p>
+        <p id="about-attribution"><span data-i18n="aboutOrigin"></span>
+          <a href="https://github.com/OaklandSoft/oak-shield" target="_blank" rel="noopener noreferrer">github.com/OaklandSoft/oak-shield</a></p>
+
+        <div class="about-fork" id="about-fork">
+          <h3 data-i18n="aboutForkTitle"></h3>
+          <p data-i18n="aboutForkLead"></p>
+          <ol>
+            <li data-i18n="aboutForkName"></li>
+            <li><span data-i18n="aboutForkKeep"></span>
+              <span class="phrase"><span data-i18n="aboutForkPhrase"></span> · github.com/OaklandSoft/oak-shield</span></li>
+            <li data-i18n="aboutForkLicense"></li>
+          </ol>
+          <p class="fork-links">
+            <a href="https://github.com/OaklandSoft/oak-shield/blob/main/TRADEMARKS.md" target="_blank" rel="noopener noreferrer" data-i18n="aboutTrademarks"></a>
+            ·
+            <a href="https://github.com/OaklandSoft/oak-shield/blob/main/NOTICE.md" target="_blank" rel="noopener noreferrer" data-i18n="aboutNotice"></a>
+          </p>
+        </div>
+
+        <h3 data-i18n="aboutLicenseTitle"></h3>
+        <p data-i18n="aboutLicense"></p>
+        <p data-i18n="aboutWarranty"></p>
+        <ul class="about-links">
+          <li><a id="about-license" href="../legal/LICENSE.txt" target="_blank" data-i18n="aboutLicenseText"></a></li>
+          <li><a href="https://github.com/OaklandSoft/oak-shield" target="_blank" rel="noopener noreferrer" data-i18n="aboutSource"></a></li>
+        </ul>
+
+        <h3 data-i18n="aboutPrivacyTitle"></h3>
+        <p data-i18n="aboutPrivacy"></p>
+        <ul class="about-links">
+          <li><a id="about-privacy" href="https://github.com/OaklandSoft/oak-shield/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" data-i18n="aboutPrivacyPolicy"></a></li>
+          <li><a href="https://github.com/OaklandSoft/oak-shield/issues" target="_blank" rel="noopener noreferrer" data-i18n="aboutReport"></a></li>
+          <li><span data-i18n="aboutContact"></span> <a href="mailto:info@oaklandsoft.com">info@oaklandsoft.com</a></li>
+        </ul>
+
+        <h3 data-i18n="aboutListsTitle"></h3>
+        <p data-i18n="aboutLists"></p>
+        <ul class="about-sources">
+          <li data-source="phishing-database"><a href="https://github.com/Phishing-Database/Phishing.Database" target="_blank" rel="noopener noreferrer">Phishing.Database</a>, Copyright (c) Mitchell Krog. <span data-i18n="aboutLicenseLabel"></span> MIT</li>
+          <li data-source="phishdestroy"><a href="https://github.com/phishdestroy/destroylist" target="_blank" rel="noopener noreferrer">PhishDestroy destroylist</a>, Copyright (c) 2019 PhishDestroy. <span data-i18n="aboutLicenseLabel"></span> MIT</li>
+          <li data-source="shadowwhisperer-malware"><a href="https://github.com/ShadowWhisperer/BlockLists" target="_blank" rel="noopener noreferrer">ShadowWhisperer BlockLists</a>. <span data-i18n="aboutLicenseLabel"></span> The Unlicense</li>
+          <li data-source="easylist-popup"><a href="https://easylist.to/" target="_blank" rel="noopener noreferrer">EasyList</a>, The EasyList authors. <span data-i18n="aboutLicenseLabel"></span>
+            <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. <span data-i18n="aboutEasyListChange"></span></li>
+        </ul>
       </section>
     </main>
   </div>

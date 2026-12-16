@@ -33,6 +33,9 @@ Before you distribute your version:
 2. Replace the icons and logos (`assets/logo/`, `extension/icons/`).
 3. Remove "OaklandSoft" as the author or publisher, keeping the copyright notices that the license
    requires.
+4. In the "About" section, replace "Original project:" with the attribution "Based on OakShield by
+   OaklandSoft" and keep the link to <https://github.com/OaklandSoft/oak-shield> (see
+   [NOTICE.md](NOTICE.md), additional term 3).
 
 ## Contact and enforcement
 

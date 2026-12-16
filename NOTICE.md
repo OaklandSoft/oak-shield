@@ -15,6 +15,12 @@ or <https://www.gnu.org/licenses/>.
 2. **Origin (section 7(c)).** A modified version must not be presented as the official OakShield,
    nor as made or endorsed by OaklandSoft. It may say that it is "based on OakShield by
    OaklandSoft".
+3. **Author attribution (section 7(b)).** The extension shows its Appropriate Legal Notices in the
+   "About" section of its settings page. A modified version that is distributed must keep showing
+   them in its interface, in a place that is just as easy to find, and must include there the
+   attribution "Based on OakShield by OaklandSoft" with a link to
+   <https://github.com/OaklandSoft/oak-shield>. It may translate the attribution and add its own
+   name and notices next to it.
 
 ## Our commitment, and no warranty
 

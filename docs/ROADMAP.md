@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 1.1.0)
+## Hecho (versión 1.2.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -131,6 +131,16 @@
   - **Robustez**: al cambiar un modo o un ajuste, las protecciones se actualizan sin quitarlas antes
     (`updateContentScripts`; primero las nuevas, al final las que sobran). Antes había unos
     milisegundos sin protección de página; una prueba e2e lo comprueba sondeando el registro.
+- **1.2.0** – sección **Acerca de** en la configuración (último elemento del menú; el número de
+  versión de arriba también lleva a ella): nombre, versión, © OaklandSoft, proyecto original, un
+  recuadro "¿Vas a publicar tu propia versión?" con los tres requisitos (otro nombre y logo,
+  conservar "Basado en OakShield de OaklandSoft" con el enlace, copyright y misma licencia), aviso
+  de licencia GPL y de ausencia de garantía, texto completo de la licencia incluido en la extensión
+  (`extension/legal/LICENSE.txt`, copia exacta de `LICENSE`), enlaces al código, NOTICE, marcas,
+  privacidad, reportes y contacto, y créditos de las listas con sus licencias (EasyList, CC BY-SA
+  3.0). Son los "avisos legales apropiados" de la sección 5(d) de la GPL; NOTICE.md añade el término
+  3 (sección 7(b)): una versión modificada que se distribuya debe seguir mostrándolos y decir
+  "Basado en OakShield de OaklandSoft" con enlace al proyecto original.
 
 ## Pendiente, en este orden
 
@@ -501,7 +511,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.1.0**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.2.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -602,5 +612,8 @@ Centro de navegación segura:
 
 General:
 - [ ] Popup y configuración en español (idioma del navegador en español) y en inglés.
+- [ ] (1.2.0) Configuración → **Acerca de** (y el número de versión de arriba): sale la versión
+  correcta; "Licencia Pública General GNU" abre el texto completo; los demás enlaces abren GitHub,
+  la política de privacidad en tu idioma y el correo.
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.
