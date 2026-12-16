@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/oakshield-by-oaklandsoft/bhliikmfhaoickfdhfldafkohcfimncm?hl=es"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-instalar-4285F4?logo=chromewebstore&logoColor=white" alt="Chrome Web Store"></a>
   <a href="https://github.com/OaklandSoft/oak-shield/actions/workflows/tests.yml"><img src="https://github.com/OaklandSoft/oak-shield/actions/workflows/tests.yml/badge.svg" alt="Pruebas"></a>
-  <img src="https://img.shields.io/github/manifest-json/v/OaklandSoft/oak-shield?filename=extension%2Fmanifest.json&label=versión&color=16a34a" alt="Versión">
+  <img src="https://img.shields.io/github/manifest-json/v/OaklandSoft/oak-shield?filename=extension%2Fmanifest.json&label=versi%C3%B3n&color=16a34a" alt="Versión">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-GPL--3.0--or--later-blue" alt="Licencia: GPL-3.0-or-later"></a>
   <img src="https://img.shields.io/badge/telemetría-ninguna-16a34a" alt="Sin telemetría">
   <img src="https://img.shields.io/badge/manifest-v3-64748b" alt="Manifest V3">
