@@ -20,7 +20,7 @@ import { getBlockedInfo, continueBlocked, unblockUserSite, getExceptions, remove
 import { setUserBlocked } from './user-list.js';
 import { checkLists, getListStatus } from './list-update.js';
 import { onPhishCheck } from './phishing.js';
-import { notifyBlock, openBlocked, handleNoticeAction } from './notices.js';
+import { notifyBlock, openBlocked, handleNoticeAction, onOverlayHidden } from './notices.js';
 
 const { site, policy } = globalThis.__oakShared;
 const EXTENSION_ORIGIN = chrome.runtime.getURL('');
@@ -243,6 +243,10 @@ export function installMessaging() {
         onPhishCheck(tab, sender.frameId, String(sender.url || ''), msg.trigger).catch((e) => console.error('OakShield:', e));
       } else if (msg.type === 'oak:noticeAction' && sender.frameId === 0 && NOTICE_ACTIONS.has(msg.action)) {
         handleNoticeAction(tab.id, msg.action, msg.id).catch((e) => console.error('OakShield:', e));
+      } else if (msg.type === 'oak:overlayHidden' && sender.frameId === 0 && Number.isInteger(msg.token) && msg.token > 0) {
+        // Automatic overlay removal (content/unblock.js) took a layer away; checked against the
+        // user's list of sites in notices.js.
+        onOverlayHidden(tab, msg.token).catch((e) => console.error('OakShield:', e));
       }
       return false;
     }

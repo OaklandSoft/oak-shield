@@ -169,9 +169,11 @@ Everything is local: the address is compared with a built-in list of ~75 frequen
 - **Aggressive ad boxes** (ExoClick, A-ADS, JuicyAds, MGID, Adsterra…) are hidden on every site
   except those switched **Off**. Google ads and the usual "bait" elements are left alone on purpose,
   so sites don't throw "disable your ad blocker" walls.
-- **Remove overlays automatically on this site** (checkbox in the toolbar popup): after each page
-  load, screen-covering layers and scroll locks (anti-adblock walls…) are removed for 30 s, until
-  your first click or key press, so layers you open yourself stay.
+- **Remove overlays automatically on this site** (checkbox in the toolbar popup): while the page is
+  open, screen-covering layers and scroll locks (anti-adblock walls, floating popups…) are removed,
+  also the ones you open yourself. Each one shows the on-page notice "Floating layer removed" with
+  **Show it** (the layer comes back and is left alone on that page) and **Allow on this site**
+  (turns the option off for the site and brings back what was removed).
 
 ### Connections
 

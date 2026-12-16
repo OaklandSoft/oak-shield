@@ -10,8 +10,10 @@
  *   2. One notice per tab; new blocks update it (count, latest destination) instead of stacking.
  *   3. Closing it silences the rest of that page; closing it on 3 page loads mutes the site.
  */
-import { getNoticePrefs, noteDismissal, siteKeyOf, allowDestination, setPhishingTrusted } from './settings.js';
-import { getEntry } from './badge.js';
+import {
+  getNoticePrefs, noteDismissal, siteKeyOf, allowDestination, setPhishingTrusted, getAutoOverlay, setAutoOverlay,
+} from './settings.js';
+import { getEntry, recordBlocked } from './badge.js';
 import { expectNavigation } from './nav-state.js';
 import { sessionMap } from './session-map.js';
 import { isPinSet } from './pin.js';
@@ -76,6 +78,52 @@ async function notifySafety(tabId, entry) {
     danger: true,
   };
   chrome.tabs.sendMessage(tabId, { type: 'oak:notice', notice }, { frameId: 0 }).catch(() => {});
+}
+
+// ---- automatic overlay removal (content/unblock.js) ---------------------------------------------
+// The automatic-removal entries in the user's list that cover this page (a site's subdomains too).
+async function autoOverlayKeysFor(url) {
+  const host = site.isWebUrl(url) ? site.hostOf(url).toLowerCase() : '';
+  if (!host) return [];
+  return (await getAutoOverlay()).filter((k) => host === k || host.endsWith('.' + k));
+}
+
+/** unblock.js took a layer away on a site with automatic removal: log it and offer "Show it". */
+export async function onOverlayHidden(tab, token) {
+  const url = tab.url || '';
+  if (!(await autoOverlayKeysFor(url)).length) return; // only where the user turned it on
+  const entry = await recordBlocked(tab.id, { url, reason: 'overlay-hidden', src: 'browser', kind: 'overlay', token });
+  const siteKey = siteKeyOf(url);
+  const { noticeMode } = await getNoticePrefs(siteKey);
+  if (noticeMode === 'none') return; // logged and counted only
+  const notice = {
+    id: entry.id,
+    kind: 'overlay',
+    title: chrome.i18n.getMessage('noticeOverlayTitle'),
+    url,
+    display: display(url),
+    reasonLabel: chrome.i18n.getMessage('noticeOverlayDetail'),
+    count: 1,
+    others: 0,
+    canAllow: true,
+    actionLabel: chrome.i18n.getMessage('noticeOverlayShow'),
+    // Turning the option off for the site is a permanent change: with a PIN, settings page only.
+    allowAlways: !(await isPinSet()),
+    alwaysLabel: chrome.i18n.getMessage('noticeOverlayAllowSite'),
+    alwaysTitle: chrome.i18n.getMessage('noticeOverlayAllowSiteTitle', [siteKey || site.hostOf(url)]),
+  };
+  chrome.tabs.sendMessage(tab.id, { type: 'oak:notice', notice }, { frameId: 0 }).catch(() => {});
+}
+
+// "Show it": that layer comes back. "Allow on this site": automatic removal off for the site, and
+// every layer it took away on this page comes back. Closing the notice changes nothing.
+async function overlayAction(tabId, tab, action, entry) {
+  if (action === 'once') {
+    chrome.tabs.sendMessage(tabId, { type: 'oak:overlayShow', token: entry.token }, { frameId: 0 }).catch(() => {});
+  } else if (action === 'always' && !(await isPinSet())) {
+    for (const k of await autoOverlayKeysFor(tab.url || '')) await setAutoOverlay(k, false);
+    chrome.tabs.sendMessage(tabId, { type: 'oak:overlayShow', token: entry.token, stop: true }, { frameId: 0 }).catch(() => {});
+  }
 }
 
 /** Decide whether a block deserves a notice, and show/update it in the tab's top frame. */
@@ -153,6 +201,7 @@ export async function handleNoticeAction(tabId, action, id) {
   const tab = await chrome.tabs.get(tabId);
   const siteKey = siteKeyOf(tab.url || '');
 
+  if (entry.kind === 'overlay') { await overlayAction(tabId, tab, action, entry); return; }
   if (action === 'trust') {
     // "I trust this site" on a look-alike warning: remembered for the site (settings page undoes it).
     if (await isPinSet()) return; // a permanent change: settings page only (behind the PIN)

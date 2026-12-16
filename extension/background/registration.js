@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 // OakShield — registers the main-world guard per site mode (the default mode everywhere, the other
-// modes where chosen, nothing on sites switched off). Changes apply to pages loaded after the change.
+// modes where chosen, nothing on sites switched off). Changes apply to pages loaded after the change,
+// and are made without taking the guards away first (see doSync).
 import { getSettings, getToggles, getPushAllowed, getAutoOverlay } from './settings.js';
 
 // One bundled file (see scripts/build.mjs): Chrome would skip shared files already injected in the isolated world.
@@ -73,15 +74,44 @@ async function doSync() {
   }
 
   for (const w of wanted) if (w.excludeMatches && !w.excludeMatches.length) delete w.excludeMatches;
-  const existing = await chrome.scripting.getRegisteredContentScripts();
-  const ids = existing.map((s) => s.id).filter((id) => OUR_IDS.has(id));
-  if (ids.length) await chrome.scripting.unregisterContentScripts({ ids });
+  const existing = (await chrome.scripting.getRegisteredContentScripts()).filter((s) => OUR_IDS.has(s.id));
+  const have = new Map(existing.map((s) => [s.id, s]));
+  const add = wanted.filter((w) => !have.has(w.id));
+  const change = wanted.filter((w) => have.has(w.id) && !sameScript(have.get(w.id), w));
+  const drop = existing.map((s) => s.id).filter((id) => !wanted.some((w) => w.id === id));
 
+  // New and changed scripts first, the ones no longer wanted last, so a page that loads meanwhile
+  // is never left without its guard. If two registrations overlap for a moment (the default mode
+  // just changed), Chrome injects the shared guard file only once per frame: one mode applies.
+  if (add.length) await register(add);
+  if (change.length) await update(change);
+  if (drop.length) await chrome.scripting.unregisterContentScripts({ ids: drop });
+}
+
+const list = (v) => JSON.stringify(v || []);
+function sameScript(cur, w) {
+  return list(cur.js) === list(w.js) && list(cur.css) === list(w.css) && list(cur.matches) === list(w.matches) &&
+    list(cur.excludeMatches) === list(w.excludeMatches);
+}
+
+async function register(scripts) {
   try {
-    await chrome.scripting.registerContentScripts(wanted.map((w) => ({ ...w, matchOriginAsFallback: true })));
+    await chrome.scripting.registerContentScripts(scripts.map((w) => ({ ...w, matchOriginAsFallback: true })));
   } catch (err) {
     // Older Chromium builds without matchOriginAsFallback for dynamic scripts.
     console.warn('OakShield: registering without matchOriginAsFallback:', err);
-    await chrome.scripting.registerContentScripts(wanted);
+    await chrome.scripting.registerContentScripts(scripts);
+  }
+}
+
+// An update keeps what it is not given, so an exclusion list that is now empty is passed as [].
+async function update(scripts) {
+  try {
+    await chrome.scripting.updateContentScripts(scripts.map((w) => ({ ...w, excludeMatches: w.excludeMatches || [] })));
+  } catch (err) {
+    // Not possible on this browser: replace those scripts instead (the old way, a short gap).
+    console.warn('OakShield: replacing content scripts instead of updating them:', err);
+    await chrome.scripting.unregisterContentScripts({ ids: scripts.map((w) => w.id) });
+    await register(scripts);
   }
 }

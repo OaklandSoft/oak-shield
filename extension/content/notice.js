@@ -229,9 +229,9 @@
       once.dataset.action = 'once';
       acts.append(once);
       if (n.allowAlways !== false) {
-        const always = el('button', 'btn', t('noticeAllowAlways'));
+        const always = el('button', 'btn', n.alwaysLabel || t('noticeAllowAlways'));
         always.type = 'button';
-        always.title = t('noticeAllowAlwaysTitle', [n.destSite, n.site]);
+        always.title = n.alwaysTitle || t('noticeAllowAlwaysTitle', [n.destSite, n.site]);
         always.dataset.action = 'always';
         acts.append(always);
       }
@@ -319,9 +319,11 @@
       const n = msg.notice;
       current = {
         id: String(n.id || ''),
-        kind: ['redirect', 'download', 'clipboard', 'protocol'].includes(n.kind) ? n.kind : 'popup',
+        kind: ['redirect', 'download', 'clipboard', 'protocol', 'overlay'].includes(n.kind) ? n.kind : 'popup',
         title: String(n.title || ''),
         actionLabel: String(n.actionLabel || ''),
+        alwaysLabel: String(n.alwaysLabel || ''),
+        alwaysTitle: String(n.alwaysTitle || ''),
         allowAlways: n.allowAlways !== false,
         danger: n.danger === true,
         url: String(n.url || ''),

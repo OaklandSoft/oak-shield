@@ -6,9 +6,16 @@
   .tall { height: 3000px; background: linear-gradient(#fff, #9c9); }
   #wall, #lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); color: #fff;
     display: flex; align-items: center; justify-content: center; font-size: 24px; z-index: 99; }
+  /* A floating popup shown and hidden with the `hidden` attribute (as on popupcheck.com). */
+  #float { position: fixed; inset: 0; background: rgba(20,36,56,.45); display: flex;
+    align-items: center; justify-content: center; z-index: 60; }
+  #float[hidden] { display: none !important; }
+  #float div { background: #fffbe8; padding: 20px; border: 2px solid #c9a227; }
 </style>
 <h1>Chapter with an anti-adblock wall</h1>
 <button id="open-lightbox">Open gallery</button>
+<button id="open-float">Show a floating popup</button>
+<div id="float" hidden><div>A floating popup. <button id="close-float">Close it</button></div></div>
 <div class="tall">Page content</div>
 <script>
   // A wall that appears late and locks scrolling (as on many ad-funded sites).
@@ -22,7 +29,13 @@
     // ...and that is put back once.
     setTimeout(() => { if (getComputedStyle(w).display === 'none') w.style.display = 'flex'; }, 1500);
   }, Number(new URLSearchParams(location.search).get('delay') || 1000));
-  // A layer the user opens on purpose must stay.
+  // The floating popup: on the user's click, or by itself after ?float=<ms>.
+  const float = document.getElementById('float');
+  document.getElementById('open-float').addEventListener('click', () => { float.hidden = false; });
+  document.getElementById('close-float').addEventListener('click', () => { float.hidden = true; });
+  const floatDelay = new URLSearchParams(location.search).get('float');
+  if (floatDelay) setTimeout(() => { float.hidden = false; }, Number(floatDelay));
+  // A layer the user opens on purpose (the automatic removal takes it away and offers "Show it").
   document.getElementById('open-lightbox').addEventListener('click', () => {
     const l = document.createElement('div');
     l.id = 'lightbox';

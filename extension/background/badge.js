@@ -24,9 +24,9 @@ function paint(tabId) {
 
 let seq = 0;
 
-const KINDS = new Set(['popup', 'redirect', 'download', 'clipboard', 'protocol', 'scam', 'push', 'phishing']);
+const KINDS = new Set(['popup', 'redirect', 'download', 'clipboard', 'protocol', 'scam', 'push', 'phishing', 'overlay']);
 
-export async function recordBlocked(tabId, { url, reason, src, kind, file }) {
+export async function recordBlocked(tabId, { url, reason, src, kind, file, token }) {
   await state.ready;
   const entry = {
     id: Date.now().toString(36) + '-' + (++seq).toString(36),
@@ -37,6 +37,7 @@ export async function recordBlocked(tabId, { url, reason, src, kind, file }) {
     t: Date.now(),
   };
   if (file) entry.file = String(file).slice(0, 200);
+  if (Number.isInteger(token) && token > 0) entry.token = token; // a layer taken away by unblock.js
   const cur = state.map.get(tabId) || { count: 0, log: [] };
   const log = [entry, ...cur.log].slice(0, LOG_LIMIT);
   state.map.set(tabId, { count: cur.count + 1, log });

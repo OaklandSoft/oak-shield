@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 1.0.1)
+## Hecho (versión 1.1.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -118,6 +118,19 @@
   abierta, pide abrir una. Si sale protegido con el interruptor apagado, dice "✓ Protegido por tu
   navegador" (el ajuste propio de Brave, por ejemplo). browserleaks no servía para verlo: el navegador ya disfraza las IP locales
   como `…local`.
+- **1.1.0** – desde esta versión, las novedades suben el segundo número y los arreglos el tercero.
+  - **Quitar capas automáticamente avisa y deja deshacer**: en los sitios elegidos vigila mientras la
+    página está abierta (ya no se detiene en el primer clic) y cada capa que quita sale en el aviso
+    de la página, "Capa flotante quitada", con **Mostrarla** (vuelve como estaba y no se toca más en
+    esa página; su bloqueo del scroll también se respeta) y **Permitir en este sitio** (desactiva la
+    opción para el sitio y devuelve todas las capas quitadas en la página; con PIN no se ofrece).
+    Cerrar el aviso no silencia nada; con "Avisos en la página: ninguno" se quita igual y queda en
+    el registro. Como mucho 20 avisos por página y un barrido cada 200 ms.
+  - **Arreglo**: las capas que la página muestra quitando el atributo `hidden` (popupcheck.com) no
+    se detectaban; ahora la vigilancia también mira ese atributo (también tras el botón manual).
+  - **Robustez**: al cambiar un modo o un ajuste, las protecciones se actualizan sin quitarlas antes
+    (`updateContentScripts`; primero las nuevas, al final las que sobran). Antes había unos
+    milisegundos sin protección de página; una prueba e2e lo comprueba sondeando el registro.
 
 ## Pendiente, en este orden
 
@@ -349,10 +362,11 @@ requiere.
 - La limpieza cosmética respeta el modo **Apagado** del sitio (es una molestia, no seguridad: si
   rompe algo, Apagado lo quita), a diferencia de los guards anti-malware.
 - **Quitar capas automáticamente** reutiliza el botón del popup (`content/unblock.js`) como content
-  script en los sitios elegidos: tras cargar, vigila 30 s (los muros suelen llegar tarde y volver),
-  pero **se detiene en el primer clic o tecla real** para no cerrar galerías, menús o inicios de
-  sesión que abres tú. Solo el marco principal. No se activa en ningún sitio por defecto ni hay
-  lista incluida de sitios: lo decides tú desde el popup.
+  script en los sitios elegidos: vigila mientras la página está abierta (los muros suelen llegar
+  tarde y volver). Desde 1.1.0 ya no se detiene en el primer clic: quita también lo que abres tú,
+  pero cada capa sale en el aviso con **Mostrarla** y **Permitir en este sitio**, así que una
+  galería, un menú o un inicio de sesión se recupera con un clic. Solo el marco principal. No se
+  activa en ningún sitio por defecto ni hay lista incluida de sitios: lo decides tú desde el popup.
 - Los muros que no son capas fijas (p. ej. que sustituyen el contenido de la página) no se quitan.
 - **Fase 6 – HTTPS activado por defecto** (opción más segura), solo para la página principal
   (`main_frame`): mejorar marcos o recursos rompería páginas http antiguas sin ganar mucho. Nunca se
@@ -487,7 +501,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.0.1**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.1.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -550,7 +564,12 @@ Limpieza:
 - [ ] `cosmetic.html`: los recuadros "should be hidden" no se ven; los "must stay visible" sí.
 - [ ] `adblock-wall.html` en localhost: activa en el popup "Quitar capas automáticamente en este
   sitio", recarga: el muro desaparece solo y vuelve el scroll. Pulsa "Open gallery": la galería
-  se queda. Pruébalo también en un sitio real con muro anti-bloqueador.
+  también se quita y sale el aviso "Capa flotante quitada"; pulsa **Mostrarla** y la galería vuelve
+  y se queda. Pruébalo también en un sitio real con muro anti-bloqueador.
+- [ ] (1.1.0) En https://www.popupcheck.com/ con "Quitar capas automáticamente" activado: pulsa
+  "Show a floating popup": se quita y sale el aviso. **Mostrarla** la devuelve; vuelve a abrirla y
+  cerrarla con su botón "Close it" y comprueba que ya no se quita. Recarga y prueba **Permitir en
+  este sitio**: la capa vuelve y la casilla del popup aparece desmarcada.
 
 Conexiones:
 - [ ] Escribe `http://example.com`: debe acabar en `https://`.
