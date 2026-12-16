@@ -31,6 +31,7 @@
   <a href="#instalación">Instalación</a> ·
   <a href="#privacidad">Privacidad</a> ·
   <a href="docs/HOW-IT-WORKS.md">Cómo funciona</a> ·
+  <a href="CHANGELOG.es.md">Cambios</a> ·
   <a href="CONTRIBUTING.md">Contribuir</a>
 </p>
 

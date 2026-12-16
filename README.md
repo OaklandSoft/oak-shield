@@ -31,6 +31,7 @@
   <a href="#install">Install</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="docs/HOW-IT-WORKS.md">How it works</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
