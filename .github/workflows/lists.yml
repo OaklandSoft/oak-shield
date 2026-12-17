@@ -45,12 +45,29 @@ jobs:
         with:
           node-version: 22
 
+      # The GitHub API sometimes fails for a moment ("release not found" for a release that exists),
+      # so each call is tried 3 times. If the release exists but cannot be downloaded, the run stops:
+      # publishing without the previous lists would lose the patches and the size checks.
       - name: Download the published lists
         run: |
           mkdir -p prev
-          if gh release view lists >/dev/null 2>&1; then
-            gh release download lists --dir prev
-          fi
+          release=unknown
+          for try in 1 2 3; do
+            if gh release view lists >/dev/null 2>&1; then release=yes; break; fi
+            if gh api "repos/$GITHUB_REPOSITORY/releases/tags/lists" --silent 2>&1 | grep -q 'HTTP 404'; then release=no; break; fi
+            echo "Could not check the release (try $try of 3)"
+            if [ "$try" -lt 3 ]; then sleep $((try * 20)); fi
+          done
+          if [ "$release" = no ]; then echo "No published lists yet: building from scratch."; exit 0; fi
+          if [ "$release" = unknown ]; then echo "GitHub did not answer: nothing is published this time."; exit 1; fi
+          for try in 1 2 3; do
+            rm -rf prev && mkdir -p prev
+            if gh release download lists --dir prev; then exit 0; fi
+            echo "Download failed (try $try of 3)"
+            if [ "$try" -lt 3 ]; then sleep $((try * 20)); fi
+          done
+          echo "The published lists could not be downloaded: nothing is published this time."
+          exit 1
 
       - name: Build, compare and sign
         id: build
