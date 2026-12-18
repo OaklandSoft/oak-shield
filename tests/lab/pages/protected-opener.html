@@ -6,9 +6,20 @@ without a click (the case the exemption is about; needs a browser without its ow
 <button id="go">Open</button>
 <script>
 const q = new URLSearchParams(location.search);
-const to = q.get('to');
+// Only the protected pages the tests map to this machine; anything else does nothing.
+const PROTECTED_HOSTS = ['chromewebstore.google.com', 'chrome.google.com', 'microsoftedge.microsoft.com', 'ntp.msn.com'];
+function protectedUrl(raw) {
+  let u;
+  try { u = new URL(raw); } catch (_) { return null; }
+  const host = PROTECTED_HOSTS.find((h) => h === u.hostname);
+  if (u.protocol !== 'https:' || !host) return null;
+  const port = Number(u.port) || 443;
+  return `https://${host}:${port}/` + (u.pathname + u.search).slice(1);
+}
+const to = protectedUrl(q.get('to'));
 const ad = '{{CROSS}}/ad.html';
 function trick() {
+  if (!to) return;
   switch (q.get('how')) {
     case 'navigate': // open the ad, then send this tab to the protected page
       window.open(ad, '_blank');
@@ -24,7 +35,7 @@ function trick() {
       break;
     case 'blank': { // an empty popup pointed at the ad later, by itself, after this tab has left
       const w = window.open('', '_blank');
-      w.document.write(`<script>setTimeout(() => { location.href = ${JSON.stringify(ad)}; }, 1500);<\/script>`);
+      w.document.write('<script>setTimeout(() => { location.href = \'{{CROSS}}/ad.html\'; }, 1500);<\/script>');
       w.document.close();
       location.href = to;
       break;
