@@ -8,6 +8,12 @@ every 6 hours, without a new version, so they are not listed here.
 
 ## [Unreleased]
 
+## [1.4.1] – 2026-12-18
+
+### Fixed
+- In rare cases, a tab could keep reloading over and over after OakShield blocked
+  something. It now stays stable.
+
 ## [1.4.0] – 2026-12-18
 
 ### Added
@@ -17,10 +23,8 @@ every 6 hours, without a new version, so they are not listed here.
   general steps instead of the Brave guide.
 
 ### Fixed
-- On **Microsoft Edge**, the shortcuts of the new tab page were closed as pop-ups. Edge lets no
-  extension into that page, so OakShield could not see the click. Tabs opened from it, and from
-  the extension stores (same reason), now open normally; only from those exact pages, and only
-  when the browser confirms that OakShield cannot see into them.
+- On **Microsoft Edge**, the shortcuts on the new tab page were closed as if they were
+  pop-ups. They now open normally, as do links in the extension stores.
 
 ## [1.3.0] – 2026-12-16
 
@@ -73,7 +77,8 @@ First version published in the Chrome Web Store:
 - Upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 - Your own block list, an optional PIN and backup of the settings.
 
-[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.1.0...v1.2.0

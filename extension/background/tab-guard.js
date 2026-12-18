@@ -48,6 +48,11 @@ const isReverting = (tabId) => {
   reverting.delete(tabId);
   return false;
 };
+// The last page each tab was sent back to. A page that repeats the trick by itself as soon as it
+// loads again would otherwise be sent back, reload and repeat it in an endless loop: within
+// REVERT_REPEAT_MS the same page is sent back only once, unless the user clicked in it since.
+const lastRevert = new Map();    // tabId -> { url, t }
+const REVERT_REPEAT_MS = 10000;
 const urls = sessionMap('oakTabUrls'); // tabId -> last committed top-frame URL
 const commits = sessionMap('oakTabCommits'); // tabId -> browser time of that commit (webNavigation timeStamp)
 
@@ -256,8 +261,13 @@ async function revertNavigation(tabId, url, prev, reason) {
   const mode = await modeForUrl(prev);
   if (mode === 'off') return false;
   if (await isAllowedDestination(prev, url)) return false;
+  const now = Date.now();
+  const last = lastRevert.get(tabId);
+  const clickedSince = (getClick(tabId)?.t ?? -Infinity) > last?.t;
+  if (last && now - last.t < REVERT_REPEAT_MS && policy.urlMatches(prev, last.url) && !clickedSince) return false;
+  lastRevert.set(tabId, { url: prev, t: now });
   recentPopup.delete(tabId);
-  reverting.set(tabId, Date.now());
+  reverting.set(tabId, now);
   try {
     // Starting a new navigation cancels the unwanted one (before it loads, when caught early).
     await chrome.tabs.update(tabId, { url: prev });
@@ -343,6 +353,7 @@ export function installTabGuard() {
     navStart.delete(tabId);
     watched.delete(tabId);
     reverting.delete(tabId);
+    lastRevert.delete(tabId);
     forgetExpected(tabId);
     forgetPhishingTab(tabId);
     resetNotices(tabId);

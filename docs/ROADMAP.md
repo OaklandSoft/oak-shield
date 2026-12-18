@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 1.4.0)
+## Hecho (versión 1.4.1)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -169,25 +169,13 @@
   `options/browser-detect.js` (pura, `browser-detect.test.mjs`): Brave por `navigator.brave`, Edge,
   Opera (guía general) y Chrome por las marcas de `userAgentData`; si no lo sabe (Chromium, Vivaldi,
   que se hace pasar por Chromium) muestra la guía general en vez de la de Brave.
-  **Arreglo en Microsoft Edge**: los accesos de la página de nueva pestaña se cerraban
-  como pop-ups "sin clic". Esa página es `https://ntp.msn.com/edge/ntp` y Edge no deja entrar a
-  ninguna extensión ("The extensions gallery cannot be scripted"), así que OakShield no veía el clic
-  y el guard de fondo cerraba la pestaña. Lo mismo pasaba con las tiendas de extensiones. Ahora una
-  pestaña "sin clic" (o en blanco) se deja abrir solo si se cumple todo: la abrió el marco
-  principal; la última página confirmada de esa pestaña, de antes de abrirse la nueva (marcas de
-  tiempo del navegador, `oakTabCommits`), está en la lista fija de `background/protected-pages.js`
-  (Edge NTP, Chrome Web Store, Edge Add-ons; solo https y host exacto); el navegador confirma que
-  OakShield no puede inyectar ahí (`scripting.executeScript` falla); y la pestaña no ha cambiado de
-  página mientras tanto. Nunca se perdonan esquemas peligrosos ni enlaces cambiados.
-  Probado en Edge 159 (perfil temporal): antes se cerraban Wikipedia y Facebook, ahora se abren.
-  Pruebas: `protected-pages.test.mjs` (unitaria, 30 direcciones trampa) y
-  `protected-opener.test.mjs` (e2e, solo el guard de fondo; Chromium trata un servidor https local
-  como su tienda con `--apps-gallery-url`): pestaña desde la tienda (también con el worker dormido),
-  página de la lista que sí se puede inyectar, marco dentro de la tienda y 5 trucos (abrir el
-  anuncio y saltar a la tienda con `location`, `replace`, `history.back`, ventana en blanco y
-  temporizador), con el worker despierto y dormido. Cada condición se comprobó quitándola: siempre
-  falla alguna prueba. Además `update.test.mjs`: una actualización (↻ con otra versión) conserva
-  todos los ajustes.
+  **Arreglo en Microsoft Edge**: las pestañas que abren la página de nueva pestaña y las tiendas
+  de extensiones ya no se cierran. Lógica en `background/protected-pages.js` y `tab-guard.js`;
+  pruebas en `protected-pages.test.mjs` y `protected-opener.test.mjs`. Además `update.test.mjs`:
+  una actualización conserva todos los ajustes.
+- **1.4.1** – Arreglo: en casos poco frecuentes una pestaña podía recargarse en bucle tras un
+  bloqueo. Prueba: `revert-loop.test.mjs`. La página `protected-opener.html` del laboratorio solo
+  acepta destinos de su lista (avisos de CodeQL).
 
 ## Pendiente, en este orden
 
@@ -464,7 +452,8 @@ requiere.
   Navegación segura o SmartScreen, así que el centro explica y abre la página de ajustes
   (`chrome://settings/...`, que Brave y Edge redirigen a `brave://`/`edge://`); no pide permisos
   nuevos. Detecta Brave con `navigator.brave.isBrave()` y Edge por la marca del navegador; si no lo
-  sabe, muestra la guía de Brave y deja elegir. (Desde 1.4.0 también Chrome, y una guía general para`n  el resto de navegadores Chromium, que es la que sale si no lo sabe.)
+  sabe, muestra la guía de Brave y deja elegir. (Desde 1.4.0 también Chrome, y una guía general para
+  el resto de navegadores Chromium, que es la que sale si no lo sabe.)
 - Recomendaciones elegidas: AdGuard DNS (bloquea anuncios, rastreadores y malware) y Quad9 (solo
   malware, sin filtrar anuncios); Shields en Estándar, Navegación segura estándar y política WebRTC
   en Brave; SmartScreen + aplicaciones no deseadas + protección contra errores tipográficos +
@@ -558,7 +547,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.4.0**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.4.1**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
