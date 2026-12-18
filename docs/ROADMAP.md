@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 1.3.0)
+## Hecho (versión 1.4.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -162,6 +162,32 @@
     Arreglo en las pruebas: `h.setSiteModes` espera también a las exclusiones del guard por defecto
     (al apagar un sitio solo cambian sus `excludeMatches`, con el mismo id), que hacía fallar a veces
     "off mode: the site may open popups".
+- **1.4.0** – **Centro: Google Chrome y otros navegadores Chromium**. Guía propia de Chrome (DNS
+  seguro en `chrome://settings/security`, Navegación segura mejorada o estándar, "Usar siempre
+  conexiones seguras", actualizaciones) y una guía general para el resto (Opera, Vivaldi…) sin rutas
+  de menú exactas: buscar "DNS" o "seguridad" en la configuración. La detección pasa a
+  `options/browser-detect.js` (pura, `browser-detect.test.mjs`): Brave por `navigator.brave`, Edge,
+  Opera (guía general) y Chrome por las marcas de `userAgentData`; si no lo sabe (Chromium, Vivaldi,
+  que se hace pasar por Chromium) muestra la guía general en vez de la de Brave.
+  **Arreglo en Microsoft Edge**: los accesos de la página de nueva pestaña se cerraban
+  como pop-ups "sin clic". Esa página es `https://ntp.msn.com/edge/ntp` y Edge no deja entrar a
+  ninguna extensión ("The extensions gallery cannot be scripted"), así que OakShield no veía el clic
+  y el guard de fondo cerraba la pestaña. Lo mismo pasaba con las tiendas de extensiones. Ahora una
+  pestaña "sin clic" (o en blanco) se deja abrir solo si se cumple todo: la abrió el marco
+  principal; la última página confirmada de esa pestaña, de antes de abrirse la nueva (marcas de
+  tiempo del navegador, `oakTabCommits`), está en la lista fija de `background/protected-pages.js`
+  (Edge NTP, Chrome Web Store, Edge Add-ons; solo https y host exacto); el navegador confirma que
+  OakShield no puede inyectar ahí (`scripting.executeScript` falla); y la pestaña no ha cambiado de
+  página mientras tanto. Nunca se perdonan esquemas peligrosos ni enlaces cambiados.
+  Probado en Edge 159 (perfil temporal): antes se cerraban Wikipedia y Facebook, ahora se abren.
+  Pruebas: `protected-pages.test.mjs` (unitaria, 30 direcciones trampa) y
+  `protected-opener.test.mjs` (e2e, solo el guard de fondo; Chromium trata un servidor https local
+  como su tienda con `--apps-gallery-url`): pestaña desde la tienda (también con el worker dormido),
+  página de la lista que sí se puede inyectar, marco dentro de la tienda y 5 trucos (abrir el
+  anuncio y saltar a la tienda con `location`, `replace`, `history.back`, ventana en blanco y
+  temporizador), con el worker despierto y dormido. Cada condición se comprobó quitándola: siempre
+  falla alguna prueba. Además `update.test.mjs`: una actualización (↻ con otra versión) conserva
+  todos los ajustes.
 
 ## Pendiente, en este orden
 
@@ -438,7 +464,7 @@ requiere.
   Navegación segura o SmartScreen, así que el centro explica y abre la página de ajustes
   (`chrome://settings/...`, que Brave y Edge redirigen a `brave://`/`edge://`); no pide permisos
   nuevos. Detecta Brave con `navigator.brave.isBrave()` y Edge por la marca del navegador; si no lo
-  sabe, muestra la guía de Brave y deja elegir.
+  sabe, muestra la guía de Brave y deja elegir. (Desde 1.4.0 también Chrome, y una guía general para`n  el resto de navegadores Chromium, que es la que sale si no lo sabe.)
 - Recomendaciones elegidas: AdGuard DNS (bloquea anuncios, rastreadores y malware) y Quad9 (solo
   malware, sin filtrar anuncios); Shields en Estándar, Navegación segura estándar y política WebRTC
   en Brave; SmartScreen + aplicaciones no deseadas + protección contra errores tipográficos +
@@ -532,7 +558,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.3.0**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.4.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -626,10 +652,12 @@ PIN:
   continuar.
 
 Centro de navegación segura:
-- [ ] Configuración → pestaña "Centro de navegación segura" (1.3.0: ya no abre otra página): detecta tu navegador (Brave/Edge); los botones
-  "Abrir brave://…/edge://…" abren la página correcta; "Copiar" copia la dirección DNS.
+- [ ] Configuración → pestaña "Centro de navegación segura" (1.3.0: ya no abre otra página): detecta tu navegador (Brave/Edge/Chrome; Opera y el resto → "Otro navegador Chromium"); los botones
+  "Abrir brave://…/edge://…/chrome://…" abren la página correcta; "Copiar" copia la dirección DNS.
 - [ ] Sigue la guía de DNS seguro con AdGuard DNS y comprueba que los nombres de los menús
   coinciden con tu versión del navegador (si no, abre un issue).
+- [ ] (1.4.0) En el Centro, pulsa "Google Chrome" y "Otro navegador Chromium": cada uno muestra
+  sus pasos y sus botones; en Brave y en Edge sigue saliendo "Detectado: …" con tu navegador.
 
 General:
 - [ ] Popup y configuración en español (idioma del navegador en español) y en inglés.
@@ -642,5 +670,7 @@ General:
 - [ ] (1.3.0) Configuración → **Novedades**: sale "Tienes la versión 1.3.0", las 5 últimas versiones
   con fecha y "Ver todos los cambios" abre el changelog en tu idioma. El aviso del popup solo sale
   tras una actualización real desde la tienda (al recargar la versión desempaquetada no sale).
+- [ ] (1.4.0) En **Edge**, en la página de nueva pestaña, pulsa varios accesos (y uno de MSN): se
+  abren todos. En Chrome Web Store / Edge Add-ons, los enlaces que abren pestaña nueva también.
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

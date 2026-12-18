@@ -17,6 +17,7 @@ import { sessionMap } from './session-map.js';
 import { notifyBlock, resetNotices } from './notices.js';
 import { consumeExpected, isExpected, forgetExpected } from './nav-state.js';
 import { forgetPhishingTab } from './phishing.js';
+import { isBrowserProtectedPage } from './protected-pages.js';
 
 const { site, policy } = globalThis.__oakShared;
 
@@ -48,6 +49,7 @@ const isReverting = (tabId) => {
   return false;
 };
 const urls = sessionMap('oakTabUrls'); // tabId -> last committed top-frame URL
+const commits = sessionMap('oakTabCommits'); // tabId -> browser time of that commit (webNavigation timeStamp)
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -138,6 +140,30 @@ async function onWatchedCommitted(d) {
   await blocked(w.sourceTabId, w.sourceUrl, { url, reason: 'popup-redirect', kind: 'popup' }, w.click, w.created);
 }
 
+/*
+ * Edge's new tab page and the extension stores do not let any extension script them, so OakShield
+ * never sees a click there and every tab they open would look "opened without a click". Such a tab
+ * is let through only when all of this holds, so that a web page cannot borrow the exemption:
+ *   - it was opened by the top frame of the tab (not by a frame inside it);
+ *   - that tab's last committed page, from before the new tab was created (browser timestamps, so
+ *     a page that opens a tab and at once navigates itself to a store does not count), is one of
+ *     protected-pages.js;
+ *   - the browser refuses to let OakShield script that tab;
+ *   - and the tab committed nothing new while this was checked.
+ */
+async function openedByProtectedPage(d) {
+  if (d.sourceFrameId !== 0) return false;
+  await Promise.all([urls.ready, commits.ready]);
+  const url = urls.map.get(d.sourceTabId);
+  const committed = commits.map.get(d.sourceTabId);
+  if (!isBrowserProtectedPage(url) || !Number.isFinite(committed) || !(committed < d.timeStamp)) return false;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: d.sourceTabId, frameIds: [0] }, func: () => true });
+    return false; // OakShield can script it after all: judge it like any page
+  } catch (_) { /* the browser does not let extensions in: OakShield cannot see clicks there */ }
+  return urls.map.get(d.sourceTabId) === url && commits.map.get(d.sourceTabId) === committed;
+}
+
 async function onNewTarget(d) {
   const created = Date.now();
   const { sourceTabId, tabId } = d;
@@ -153,6 +179,9 @@ async function onNewTarget(d) {
     await sleep(LATE_CLICK_WAIT_MS);
     v = evaluate(ctx());
   }
+  // Only "no click seen" is excused, never a dangerous scheme or a swapped link.
+  if ((v.verdict === 'defer' || (v.verdict === 'block' && v.reason === 'no-user-gesture')) &&
+      await openedByProtectedPage(d)) return;
 
   if (v.verdict === 'defer') {
     const c = clicks.get(sourceTabId) || {};
@@ -277,6 +306,8 @@ async function onTopCommitted(d) {
 
   urls.map.set(tabId, url);
   urls.save();
+  commits.map.set(tabId, d.timeStamp);
+  commits.save();
   await resetTab(tabId);
   resetNotices(tabId);
   refreshTabIcon(tabId, url);
@@ -316,6 +347,7 @@ export function installTabGuard() {
     forgetPhishingTab(tabId);
     resetNotices(tabId);
     if (urls.map.delete(tabId)) urls.save();
+    if (commits.map.delete(tabId)) commits.save();
     forgetTab(tabId);
   });
 

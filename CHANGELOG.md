@@ -8,6 +8,20 @@ every 6 hours, without a new version, so they are not listed here.
 
 ## [Unreleased]
 
+## [1.4.0] – 2026-12-18
+
+### Added
+- The **Safe browsing center** has a guide for **Google Chrome** (secure DNS, Safe Browsing,
+  secure connections) and one with general steps for the **other Chromium browsers** (Opera,
+  Vivaldi…). It recognizes Chrome and Opera, and when it cannot tell the browser it shows the
+  general steps instead of the Brave guide.
+
+### Fixed
+- On **Microsoft Edge**, the shortcuts of the new tab page were closed as pop-ups. Edge lets no
+  extension into that page, so OakShield could not see the click. Tabs opened from it, and from
+  the extension stores (same reason), now open normally; only from those exact pages, and only
+  when the browser confirms that OakShield cannot see into them.
+
 ## [1.3.0] – 2026-12-16
 
 ### Added
@@ -59,7 +73,8 @@ First version published in the Chrome Web Store:
 - Upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 - Your own block list, an optional PIN and backup of the settings.
 
-[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.0.1...v1.1.0

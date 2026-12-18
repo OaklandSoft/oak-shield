@@ -8,6 +8,20 @@ actualizan solas cada 6 horas, sin versión nueva, así que no aparecen aquí.
 
 ## [Sin publicar]
 
+## [1.4.0] – 2026-12-18
+
+### Añadido
+- El **Centro de navegación segura** tiene guía para **Google Chrome** (DNS seguro, Navegación segura,
+  conexiones seguras) y otra con pasos generales para los **demás navegadores Chromium** (Opera,
+  Vivaldi…). Reconoce Chrome y Opera, y cuando no sabe qué navegador es muestra los pasos generales
+  en vez de la guía de Brave.
+
+### Corregido
+- En **Microsoft Edge**, los accesos de la página de nueva pestaña se cerraban como pop-ups. Edge no
+  deja entrar a ninguna extensión en esa página, así que OakShield no veía el clic. Las pestañas que
+  se abren desde ella, y desde las tiendas de extensiones (por lo mismo), ya se abren con normalidad;
+  solo desde esas páginas exactas y solo cuando el navegador confirma que OakShield no puede verlas.
+
 ## [1.3.0] – 2026-12-16
 
 ### Añadido
@@ -60,7 +74,8 @@ Primera versión publicada en la Chrome Web Store:
 - Mejora los sitios a HTTPS y puede ocultar tu IP local a WebRTC.
 - Tu propia lista de bloqueo, un PIN opcional y copia de seguridad de los ajustes.
 
-[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.3.0...HEAD
+[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.0.1...v1.1.0

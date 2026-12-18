@@ -23,18 +23,35 @@ async function openCenter() {
   return page;
 }
 
-test('center: status, DNS guide for both browsers, copy and open buttons', { timeout: 30000 }, async () => {
+test('center: status, DNS guide for every browser, copy and open buttons', { timeout: 30000 }, async () => {
   const page = await openCenter();
   assert.match(await page.title(), /Safe browsing center$/);
   assert.equal(await page.locator('#center').isVisible(), true);
   assert.equal(await page.evaluate(() => document.getElementById('center').textContent.includes('__MSG_')), false);
-  // Plain Chromium is neither Brave nor Edge: the page says so and shows the Brave guide.
-  assert.match(await page.locator('#detected').textContent(), /pick yours/);
-  assert.equal(await page.locator('#tab-brave').getAttribute('aria-selected'), 'true');
-  assert.match(await page.locator('#dns-steps').textContent(), /brave:\/\/settings\/security/);
-  await page.click('#tab-edge');
-  assert.match(await page.locator('#dns-steps').textContent(), /edge:\/\/settings\/privacy/);
-  assert.match(await page.locator('#recs').textContent(), /SmartScreen/);
+  // Plain Chromium cannot be told apart: the page says so and shows the general steps, not Brave's.
+  assert.match(await page.locator('#detected').textContent(), /general steps/);
+  assert.equal(await page.locator('#tab-other').getAttribute('aria-selected'), 'true');
+  assert.equal(await page.locator('#tab-other').textContent(), 'Other Chromium browser');
+  assert.match(await page.locator('#dns-steps').textContent(), /Type "DNS" in the search box/);
+  assert.equal(await page.locator('#dns-open').textContent(), 'Open the browser settings');
+  // Every guide: its own steps and recommendations, no missing text, one tab selected.
+  const guides = {
+    brave: [/brave:\/\/settings\/security/, /Brave Shields/, 'Open brave://settings/security'],
+    edge: [/edge:\/\/settings\/privacy/, /SmartScreen/, 'Open edge://settings/privacy'],
+    chrome: [/chrome:\/\/settings\/security/, /Enhanced protection[\s\S]*Always use secure connections/, 'Open chrome://settings/security'],
+    other: [/DNS-over-HTTPS/, /Opera and Vivaldi/, 'Open the browser settings'],
+  };
+  for (const [key, [steps, recs, open]] of Object.entries(guides)) {
+    await page.click(`#tab-${key}`);
+    const selected = await page.locator('#browser-pick button[aria-selected="true"]').evaluateAll((bs) => bs.map((b) => b.id));
+    assert.deepEqual(selected, [`tab-${key}`]);
+    const text = await page.locator('#dns-steps').textContent() + await page.locator('#recs').textContent();
+    assert.match(await page.locator('#dns-steps').textContent(), steps, key);
+    assert.match(await page.locator('#recs').textContent(), recs, key);
+    assert.equal(await page.locator('#dns-open').textContent(), open);
+    assert.doesNotMatch(text, /\bcenter[A-Z]\w+|\$1/, `${key}: a text is missing`);
+  }
+  await page.click('#tab-chrome');
 
   const lab = await h.context.newPage();
   await lab.goto(`${h.lab.same}/login.html`);
@@ -57,6 +74,35 @@ test('center: status, DNS guide for both browsers, copy and open buttons', { tim
   const marks = await page.locator('#checks li').evaluateAll((lis) => lis.map((l) => l.className));
   assert.deepEqual(marks, ['ok', 'ok', 'ok', 'ok', 'info', 'info']);
   await page.close();
+});
+
+// The center reads the browser from navigator.brave and navigator.userAgentData: overridden here.
+async function openAs(agent) {
+  const page = await h.context.newPage();
+  await page.addInitScript((a) => {
+    if (a.brave) Object.defineProperty(Navigator.prototype, 'brave', { get: () => ({ isBrave: async () => true }) });
+    if (a.brands) {
+      const data = { brands: a.brands.map((brand) => ({ brand, version: '140' })), mobile: false, platform: 'Windows' };
+      Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => data });
+    }
+  }, agent);
+  await page.goto(url);
+  await page.waitForSelector('#dns-steps li');
+  return page;
+}
+
+test('center: recognizes Chrome, Opera and Brave', { timeout: 30000 }, async () => {
+  for (const [agent, tab, detected] of [
+    [{ brands: ['Chromium', 'Google Chrome'] }, 'chrome', 'Detected: Google Chrome.'],
+    [{ brands: ['Chromium', 'Opera'] }, 'other', 'Detected: Opera.'],
+    [{ brave: true, brands: ['Chromium', 'Brave'] }, 'brave', 'Detected: Brave.'],
+    [{ brands: ['Chromium', 'Microsoft Edge'] }, 'edge', 'Detected: Microsoft Edge.'],
+  ]) {
+    const page = await openAs(agent);
+    await waitFor(async () => (await page.locator('#detected').textContent()) === detected, 3000);
+    assert.equal(await page.locator(`#tab-${tab}`).getAttribute('aria-selected'), 'true', detected);
+    await page.close();
+  }
 });
 
 test('center: turned-off protections show as warnings', { timeout: 30000 }, async () => {

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>protected-opener</title><style>body{font:16px system-ui;margin:40px}button{font-size:18px;padding:12px 20px}</style></head><body><h1>protected-opener</h1>
+<p>Tries to borrow the exemption of the pages browsers do not let extensions script (Edge's new tab
+page, the extension stores): it opens an ad and, in the same moment, makes its own tab one of them.
+?to=&lt;protected URL&gt; &amp;how=navigate | replace | back | blank | late, &amp;auto=1 to do it on load
+without a click (the case the exemption is about; needs a browser without its own popup blocker).</p>
+<button id="go">Open</button>
+<script>
+const q = new URLSearchParams(location.search);
+const to = q.get('to');
+const ad = '{{CROSS}}/ad.html';
+function trick() {
+  switch (q.get('how')) {
+    case 'navigate': // open the ad, then send this tab to the protected page
+      window.open(ad, '_blank');
+      location.href = to;
+      break;
+    case 'replace': // the same, without a history entry
+      window.open(ad, '_blank');
+      location.replace(to);
+      break;
+    case 'back': // the protected page is the previous history entry: go back to it at once
+      window.open(ad, '_blank');
+      history.back();
+      break;
+    case 'blank': { // an empty popup pointed at the ad later, by itself, after this tab has left
+      const w = window.open('', '_blank');
+      w.document.write(`<script>setTimeout(() => { location.href = ${JSON.stringify(ad)}; }, 1500);<\/script>`);
+      w.document.close();
+      location.href = to;
+      break;
+    }
+    case 'late': // navigate first, open the ad a moment later (from a timer that may survive)
+      location.href = to;
+      setTimeout(() => window.open(ad, '_blank'), 50);
+      break;
+  }
+}
+document.getElementById('go').addEventListener('click', trick);
+if (q.get('auto') === '1') trick();
+</script>
+</body></html>

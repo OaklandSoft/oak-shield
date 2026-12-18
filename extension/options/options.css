@@ -186,7 +186,7 @@ button:disabled { opacity: .5; cursor: default; }
 .center .checks .ok .mark { color: var(--green-600); }
 .center .checks .warn .mark { color: #d97706; }
 .center .checks .info .mark { color: var(--muted); }
-.browser-tabs { display: flex; gap: 6px; }
+.browser-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .browser-tabs button, .center button.copy, .center button.open { padding: 6px 14px; border-radius: 8px; background: transparent; }
 .browser-tabs button[aria-selected="true"] {
   background: var(--green-700); border-color: var(--green-700); color: #fff; font-weight: 600;

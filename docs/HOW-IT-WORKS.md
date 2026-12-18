@@ -200,9 +200,10 @@ once removes a forgotten PIN. It cannot stop anyone from disabling or removing t
 ### Safe browsing center
 
 Linked from the settings page: OakShield's protection status, a step-by-step guide to turn on
-secure DNS in Brave and Edge (AdGuard DNS recommended, Quad9 as an alternative, with copy buttons
-and a button that opens the right settings page), and the browser settings worth turning on
-(Brave Shields, Safe Browsing, SmartScreen, typo protection…). Extensions cannot change those
+secure DNS in Brave, Edge and Chrome, with general steps for the other Chromium browsers
+(AdGuard DNS recommended, Quad9 as an alternative, with copy buttons and a button that opens the
+right settings page), and the browser settings worth turning on (Brave Shields, Safe Browsing,
+SmartScreen, typo protection…). Extensions cannot change those
 settings, so the page only explains them.
 
 ### Settings page
@@ -274,3 +275,10 @@ sites: `localhost` (the page) and `127.0.0.1` (the "ad" site).
   iframes inside it keep their own protection.
 - A page-level guard can always be raced in exotic cases; the background guard then closes the tab
   a moment after it opens.
+- Some pages let no extension in: Microsoft Edge's new tab page (`ntp.msn.com/edge/ntp`) and the
+  extension stores. OakShield cannot see clicks there, so tabs they open are not judged "opened
+  without a click" (`background/protected-pages.js`). Only from those exact https pages, only from
+  their main frame, only if that page was already shown before the new tab opened, and only when the
+  browser confirms that OakShield cannot script it: a site that opens an ad and jumps to a store at
+  the same moment is still blocked. Nothing inside those pages is watched; the block lists still
+  stop dangerous sites they link to.
