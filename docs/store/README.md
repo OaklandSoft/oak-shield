@@ -186,7 +186,7 @@ popup blocker, malware, phishing, ClickFix, ad blocker, security, privacy
 
 ## 8. Lista antes de enviar
 
-- [ ] Pruebas manuales en Brave y Edge (lista en [ROADMAP.md](../ROADMAP.md)).
+- [ ] Pruebas manuales en Brave y Edge (lista en [MANUAL-TESTS.md](../MANUAL-TESTS.md)).
 - [ ] `npm test` y `npm run test:e2e` en verde.
 - [ ] `npm run package` sin errores; guardar el SHA-256 que imprime.
 - [ ] Cuenta de desarrollador de Chrome (pago único) y de Microsoft Partner Center a nombre de
