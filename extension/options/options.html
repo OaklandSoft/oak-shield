@@ -53,6 +53,7 @@
             <option value="all" data-i18n="noticeModeAll"></option>
             <option value="none" data-i18n="noticeModeNone"></option>
           </select>
+          <p class="help" data-i18n="noticeModeHelp"></p>
         </div>
         <p class="help" data-i18n="optReloadPages"></p>
       </section>
@@ -79,6 +80,7 @@
         <p class="empty" id="sites-empty" data-i18n="optNoSites"></p>
 
         <h3 data-i18n="optMutedSites"></h3>
+        <p class="help" data-i18n="optMutedHelp"></p>
         <ul class="chips" id="muted-list"></ul>
         <p class="empty" id="muted-empty" data-i18n="optNoMuted"></p>
       </section>
@@ -91,11 +93,10 @@
         <p class="empty" id="dest-empty" data-i18n="optNoDestinations"></p>
       </section>
 
-      <!-- ===== Protection (later phases fill this) ===== -->
+      <!-- ===== Protection (options/protection.js draws the switches) ===== -->
       <section id="protection" class="card">
         <h2 data-i18n="optProtection"></h2>
         <div id="protection-body"></div>
-        <p class="help" data-i18n="optComingSoon"></p>
       </section>
 
       <!-- ===== Local files ===== -->
@@ -123,8 +124,12 @@
       <!-- ===== PIN (phase 7) ===== -->
       <section id="pin" class="card">
         <h2 data-i18n="optPinTitle"></h2>
-        <p class="help" data-i18n="optPinHelp"></p>
-        <p class="help" data-i18n="optPinLimits"></p>
+        <p class="help" data-i18n="optPinShort"></p>
+        <details class="t-more">
+          <summary data-i18n="moreDetails"></summary>
+          <p class="help" data-i18n="optPinHelp"></p>
+          <p class="help" data-i18n="optPinLimits"></p>
+        </details>
         <div class="recovery" id="pin-recovery" role="status" hidden>
           <p data-i18n="optPinRecoveryLead"></p>
           <p class="code" id="pin-recovery-code"></p>

@@ -149,7 +149,7 @@ test('notice modes: "none" shows nothing, "all" also reports tricks', { timeout:
   r = await h.run('overlay-anchor.html', (p) => clickCenter(p, '#go'), { wait: 300 });
   assert.equal(r.alive, 0);
   const n = await waitNotice(r.page);
-  assert.match(n.text, /Invisible layer/);
+  assert.match(n.text, /Invisible box over the page/);
   await n.cdp.detach();
   await r.page.close();
 });

@@ -56,7 +56,7 @@ test('unblock: removes a dark overlay plus the invisible trap above it and unloc
   assert.equal(await canScroll(page), false, 'precondition: scrolling is locked');
   const r = await pressUnblock(page);
   assert.equal(r.error, false);
-  assert.match(r.status, /Layers removed: 2\. Scrolling unlocked\./);
+  assert.match(r.status, /Items removed: 2\. You can scroll the page again\./);
   assert.equal(await visible(page, '#ov'), false);
   assert.equal(await visible(page, '#trap'), false);
   assert.equal(await canScroll(page), true);
@@ -67,7 +67,7 @@ test('unblock: undoes the body position:fixed lock and keeps the reading positio
   const page = await open('body-fixed-lock.html');
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).position), 'fixed');
   const r = await pressUnblock(page);
-  assert.match(r.status, /Layers removed: 1\. Scrolling unlocked\./);
+  assert.match(r.status, /Items removed: 1\. You can scroll the page again\./);
   assert.equal(await page.evaluate(() => getComputedStyle(document.body).position), 'static');
   assert.equal(await page.evaluate(() => scrollY), 300);
   assert.equal(await canScroll(page), true);
@@ -78,7 +78,7 @@ test('unblock: closes a modal dialog', { timeout: 30000 }, async () => {
   const page = await open('modal-dialog.html');
   assert.equal(await page.evaluate(() => document.getElementById('dlg').open), true);
   const r = await pressUnblock(page);
-  assert.match(r.status, /Layers removed: 1\./);
+  assert.match(r.status, /Items removed: 1\./);
   assert.equal(await page.evaluate(() => document.getElementById('dlg').open), false);
   await page.close();
 });
@@ -102,7 +102,7 @@ test('unblock: the same layer shown again is removed again (during the watch and
   const page = await open('scroll-lock.html');
   await clickCenter(page, '#go');
   let r = await pressUnblock(page);
-  assert.match(r.status, /Layers removed: 2\./);
+  assert.match(r.status, /Items removed: 2\./);
 
   // The page shows the very same overlay again within the 10 s watch: hidden again automatically.
   await clickCenter(page, '#go');
@@ -119,7 +119,7 @@ test('unblock: the same layer shown again is removed again (during the watch and
   assert.equal(await visible(page, '#ov'), true, 'precondition: overlay is back');
   assert.equal(await canScroll(page), false, 'precondition: scrolling locked again');
   r = await pressUnblock(page);
-  assert.match(r.status, /Layers removed: 2\. Scrolling unlocked\./);
+  assert.match(r.status, /Items removed: 2\. You can scroll the page again\./);
   assert.equal(await visible(page, '#ov'), false);
   assert.equal(await canScroll(page), true);
   await page.close();

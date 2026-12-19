@@ -4,7 +4,7 @@ Qué se hizo en cada versión y en cada fase, con los detalles técnicos (archiv
 cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); lo pendiente, en
 [ROADMAP.md](ROADMAP.md).
 
-## Hecho (versión 1.6.1)
+## Hecho (versión 1.7.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -220,6 +220,21 @@ cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); 
     cada texto usado existe en los dos idiomas con los mismos `$1`, `$2`…
   - La hoja de ruta se separó en ROADMAP, HISTORY, DECISIONS y MANUAL-TESTS.
   - Las tres comprobaciones corren en GitHub (workflow Tests) antes de las pruebas.
+- **1.7.0** – Textos más claros (revisión de toda la interfaz, sin cambios en la protección):
+  - Protección: cada interruptor tiene título llano, una línea corta (`opt…Short`), marca
+    "Recomendado" (`rec` en `GROUPS` de `options/protection.js`; WebRTC: "si usas VPN") y el texto
+    largo de antes en un `<details>` "Más detalles" fuera de la etiqueta (abrirlo no cambia el
+    interruptor; se mantiene abierto al redibujar).
+  - Las excepciones de HTTPS van debajo de su interruptor (`after: httpsExceptionsBox`, ocultas si
+    está apagado) con el título "Sitios que se abren siempre sin HTTPS" y una línea de ayuda.
+  - Quitado `optComingSoon` (decía que listas, malware y phishing llegaban en próximas versiones).
+  - `optResetConfirm` enumera todo lo que borra `RESET_KEYS` (también la lista propia).
+  - "Apagado" aclara que malware, phishing y listas siguen activos; el popup dice que los avisos son
+    para todos los sitios (`noticesLabelAll`); ayuda nueva para el modo de avisos
+    (`noticeModeHelp`, "Ninguno" oculta también los de seguridad) y para los sitios silenciados.
+  - Palabras: "capa" → "lo que tapa la página", "destinos permitidos" → "pop-ups permitidos",
+    "Permitir siempre este destino" → "Permitir siempre este sitio"; en español siempre "equipo"
+    (antes se mezclaban "ordenador" y "computadora"). PIN: una línea y el resto en "Más detalles".
 
 ## Fases del plan inicial (todas hechas)
 

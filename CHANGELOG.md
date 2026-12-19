@@ -8,6 +8,22 @@ every 6 hours, without a new version, so they are not listed here.
 
 ## [Unreleased]
 
+## [1.7.0] – 2026-12-19
+
+### Changed
+- Settings are easier to understand: each protection has a plain title, one short line, a
+  "Recommended" mark and its details under "More details". Technical words such as "overlay" or
+  "destination" are replaced by everyday ones.
+- The exceptions of "Open websites in their secure version (HTTPS)" now sit right under that switch,
+  with a line that says when to use them.
+- "Off" now says that protection against malware, phishing and dangerous sites stays on, and the
+  notices setting in the toolbar menu says that it applies to all sites.
+
+### Fixed
+- "Reset every setting" now lists everything it deletes, including your own block list.
+- The Protection tab no longer says that block lists, malware and phishing protection are coming
+  in future versions: they are already there.
+
 ## [1.6.1] – 2026-12-19
 
 ### Changed
@@ -102,7 +118,8 @@ First version published in the Chrome Web Store:
 - Upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 - Your own block list, an optional PIN and backup of the settings.
 
-[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.1...v1.5.0

@@ -5,7 +5,7 @@ prueba a mano en los navegadores reales.
 
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.6.1**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.7.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -130,5 +130,14 @@ General:
   código con "Entendido" (no escribas ningún código). Con Anti-phishing apagado no sale.
 - [ ] (1.6.1) Sin cambios visibles: repaso rápido de que el popup (modos, "Reportar…"), la configuración
   (cada pestaña, PIN si lo usas) y los avisos de pop-ups siguen igual que en la 1.6.0.
+- [ ] (1.7.0) Configuración → Protección: cada opción tiene título claro, una línea, la marca
+  "Recomendado" (WebRTC: "Recomendado si usas VPN") y "Más detalles" que se abre sin cambiar el
+  interruptor. Ya no aparece la frase de "próximas versiones".
+- [ ] (1.7.0) "Sitios que se abren siempre sin HTTPS" sale justo debajo de "Abrir las webs en su versión
+  segura (HTTPS)" y desaparece al apagar ese interruptor. Añadir un sitio sigue funcionando.
+- [ ] (1.7.0) Popup: en Apagado se lee que malware y phishing siguen activos; el desplegable dice
+  "Avisos en la página (en todos los sitios)"; el botón dice "Quitar lo que tapa la página".
+- [ ] (1.7.0) Copia de seguridad → "Restablecer toda la configuración": el mensaje enumera también tu
+  lista de bloqueo (pulsa Cancelar si no quieres borrar nada).
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

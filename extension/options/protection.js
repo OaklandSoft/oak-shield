@@ -214,8 +214,16 @@ function renderAutoOverlay(box, state) {
   box.append(form);
 }
 
+// Shown right under the HTTPS switch, and only while it is on: these are its exceptions.
+function httpsExceptionsBox(state) {
+  const box = el('div', { class: 'sub', id: 'https-exceptions' });
+  box.hidden = !state.toggles.httpsUpgrade;
+  renderHttpsExceptions(box, state);
+  return box;
+}
+
 function renderHttpsExceptions(box, state) {
-  box.replaceChildren(el('h3', {}, t('optHttpsExceptions')));
+  box.replaceChildren(el('h4', {}, t('optHttpsExceptions')), el('p', { class: 'help' }, t('optHttpsExceptionsHelp')));
   const permanent = Object.keys(state.httpsExceptions || {}).sort();
   const session = ((state.https && state.https.session) || []).filter((h) => !permanent.includes(h)).sort();
   if (!permanent.length && !session.length) box.append(el('p', { class: 'empty' }, t('optNoHttpsExceptions')));
@@ -289,14 +297,15 @@ function webrtcInfo(state) {
   return c === 'controlled_by_other_extensions' || c === 'not_controllable' ? t('optWebrtcOther') : '';
 }
 
-// Later phases append groups here.
+// Each switch: a plain title, one short line (short), the details folded under "More details"
+// (help) and, when it applies, a "Recommended" badge (rec: 'on' or 'vpn').
 export const GROUPS = [
   {
     id: 'lists', title: 'optListsTitle', help: 'optListsHelp',
     toggles: [
-      { key: 'listMalware', title: 'optListMalware', help: 'optListMalwareHelp', info: (state) => listCount(state, 'malware') },
-      { key: 'listAds', title: 'optListAds', help: 'optListAdsHelp', info: (state) => listCount(state, 'ads') },
-      { key: 'listAutoUpdate', title: 'optListAuto', help: 'optListAutoHelp', info: lastCheckInfo },
+      { key: 'listMalware', title: 'optListMalware', short: 'optListMalwareShort', help: 'optListMalwareHelp', rec: 'on', info: (state) => listCount(state, 'malware') },
+      { key: 'listAds', title: 'optListAds', short: 'optListAdsShort', help: 'optListAdsHelp', rec: 'on', info: (state) => listCount(state, 'ads') },
+      { key: 'listAutoUpdate', title: 'optListAuto', short: 'optListAutoShort', help: 'optListAutoHelp', rec: 'on', info: lastCheckInfo },
     ],
     extra: (box, state) => {
       const updates = el('div');
@@ -311,34 +320,35 @@ export const GROUPS = [
   {
     id: 'malware', title: 'optMalwareTitle', help: 'optMalwareHelp',
     toggles: [
-      { key: 'clickfix', title: 'optClickfix', help: 'optClickfixHelp' },
-      { key: 'downloads', title: 'optDownloads', help: 'optDownloadsHelp' },
-      { key: 'fakeUpdate', title: 'optFakeUpdate', help: 'optFakeUpdateHelp' },
-      { key: 'protocols', title: 'optProtocols', help: 'optProtocolsHelp' },
-      { key: 'techScam', title: 'optTechScam', help: 'optTechScamHelp' },
-      { key: 'blockPush', title: 'optBlockPush', help: 'optBlockPushHelp' },
+      { key: 'clickfix', title: 'optClickfix', short: 'optClickfixShort', help: 'optClickfixHelp', rec: 'on' },
+      { key: 'downloads', title: 'optDownloads', short: 'optDownloadsShort', help: 'optDownloadsHelp', rec: 'on' },
+      { key: 'fakeUpdate', title: 'optFakeUpdate', short: 'optFakeUpdateShort', help: 'optFakeUpdateHelp', rec: 'on' },
+      { key: 'protocols', title: 'optProtocols', short: 'optProtocolsShort', help: 'optProtocolsHelp', rec: 'on' },
+      { key: 'techScam', title: 'optTechScam', short: 'optTechScamShort', help: 'optTechScamHelp', rec: 'on' },
+      { key: 'blockPush', title: 'optBlockPush', short: 'optBlockPushShort', help: 'optBlockPushHelp', rec: 'on' },
     ],
     extra: (box, state) => renderPushAllowed(box, state),
   },
   {
     id: 'phishing', title: 'optPhishingTitle', help: 'optPhishingHelp',
-    toggles: [{ key: 'phishing', title: 'optPhishing', help: 'optPhishingToggleHelp' }],
+    toggles: [{ key: 'phishing', title: 'optPhishing', short: 'optPhishingShort', help: 'optPhishingToggleHelp', rec: 'on' }],
     extra: (box, state) => renderTrusted(box, state),
   },
   {
     id: 'cleanup', title: 'optCleanupTitle', help: 'optCleanupHelp',
-    toggles: [{ key: 'cosmetic', title: 'optCosmetic', help: 'optCosmeticHelp' }],
+    toggles: [{ key: 'cosmetic', title: 'optCosmetic', short: 'optCosmeticShort', help: 'optCosmeticHelp', rec: 'on' }],
     extra: (box, state) => renderAutoOverlay(box, state),
   },
   {
     id: 'network', title: 'optNetworkTitle', help: 'optNetworkHelp',
     toggles: [
-      { key: 'httpsUpgrade', title: 'optHttps', help: 'optHttpsHelp' },
-      { key: 'webrtc', title: 'optWebrtc', help: 'optWebrtcHelp', permission: 'privacy', info: webrtcInfo, after: renderWebRtcCheck },
+      { key: 'httpsUpgrade', title: 'optHttps', short: 'optHttpsShort', help: 'optHttpsHelp', rec: 'on', after: httpsExceptionsBox },
+      { key: 'webrtc', title: 'optWebrtc', short: 'optWebrtcShort', help: 'optWebrtcHelp', rec: 'vpn', permission: 'privacy', info: webrtcInfo, after: renderWebRtcCheck },
     ],
-    extra: (box, state) => renderHttpsExceptions(box, state),
   },
 ];
+
+const REC_TEXT = { on: 'optRecommended', vpn: 'optRecommendedVpn' };
 
 function toggleRow(def, state) {
   const id = 'tg-' + def.key;
@@ -349,16 +359,26 @@ function toggleRow(def, state) {
     if (def.permission) changeWithPermission(def, input);
     else change({ type: 'oak:setToggle', key: def.key, value: input.checked }, t('optSaved'));
   });
-  const text = el('label', { for: id });
-  text.append(el('div', { class: 't-title' }, t(def.title)), el('div', { class: 't-help' }, t(def.help)));
+  // The label holds what a click on it should switch; "More details" sits outside it, so opening
+  // the details never flips the switch.
+  const body = el('div', { class: 't-body' });
+  const label = el('label', { for: id });
+  const title = el('div', { class: 't-title' }, t(def.title));
+  if (def.rec) title.append(el('span', { class: 'rec' }, t(REC_TEXT[def.rec])));
+  label.append(title, el('div', { class: 't-help' }, t(def.short)));
+  const details = el('details', { class: 't-more', 'data-key': def.key });
+  details.append(el('summary', {}, t('moreDetails')), el('div', { class: 't-help' }, t(def.help)));
+  body.append(label, details);
   const info = def.info && def.info(state);
-  if (info) text.append(el('div', { class: 't-help' }, info));
-  row.append(input, text);
+  if (info) body.append(el('div', { class: 't-help' }, info));
+  row.append(input, body);
   return row;
 }
 
 function render(state) {
   const body = document.getElementById('protection-body');
+  // Every change draws the section again: keep open the "More details" the user had opened.
+  const open = new Set([...body.querySelectorAll('details[open]')].map((d) => /** @type {HTMLElement} */ (d).dataset.key));
   body.replaceChildren();
   for (const g of GROUPS) {
     const sec = el('div', { class: 'group', id: 'prot-' + g.id });
@@ -375,6 +395,7 @@ function render(state) {
     }
     body.append(sec);
   }
+  for (const d of body.querySelectorAll('details')) if (open.has(/** @type {HTMLElement} */ (d).dataset.key)) /** @type {HTMLDetailsElement} */ (d).open = true;
 }
 
 addRenderer(render);

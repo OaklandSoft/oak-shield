@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-Versión actual: **1.6.1**. Todas las fases del plan inicial están hechas.
+Versión actual: **1.7.0**. Todas las fases del plan inicial están hechas.
 
 | Documento | Qué tiene |
 |---|---|

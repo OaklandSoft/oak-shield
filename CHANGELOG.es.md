@@ -8,6 +8,23 @@ actualizan solas cada 6 horas, sin versión nueva, así que no aparecen aquí.
 
 ## [Sin publicar]
 
+## [1.7.0] – 2026-12-19
+
+### Cambiado
+- La configuración se entiende mejor: cada protección tiene un título claro, una línea corta, una
+  marca "Recomendado" y sus detalles en "Más detalles". Palabras técnicas como "capa" o "destino"
+  se cambian por otras de uso diario.
+- Las excepciones de "Abrir las webs en su versión segura (HTTPS)" están ahora justo debajo de ese
+  interruptor, con una línea que explica cuándo usarlas.
+- "Apagado" dice ahora que la protección contra malware, phishing y sitios peligrosos sigue activa,
+  y el ajuste de avisos del menú de la barra dice que se aplica a todos los sitios.
+
+### Corregido
+- "Restablecer toda la configuración" enumera ahora todo lo que borra, también tu propia lista de
+  bloqueo.
+- La pestaña Protección ya no dice que las listas de bloqueo y la protección contra malware y
+  phishing llegarán en próximas versiones: ya están.
+
 ## [1.6.1] – 2026-12-19
 
 ### Cambiado
@@ -103,7 +120,8 @@ Primera versión publicada en la Chrome Web Store:
 - Mejora los sitios a HTTPS y puede ocultar tu IP local a WebRTC.
 - Tu propia lista de bloqueo, un PIN opcional y copia de seguridad de los ajustes.
 
-[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...HEAD
+[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.1...v1.5.0
