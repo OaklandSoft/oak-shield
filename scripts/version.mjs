@@ -7,7 +7,7 @@
 //   npm run set-version -- --check         only checks that every place shows the same version
 //
 // It writes the version in the manifest, package.json and package-lock.json, the header of
-// docs/HISTORY.md and the check in docs/MANUAL-TESTS.md; turns "Unreleased" of both changelogs into
+// docs/HISTORY.md, the current version in docs/ROADMAP.md and the check in docs/MANUAL-TESTS.md; turns "Unreleased" of both changelogs into
 // the new version (heading and compare links); and adds the version to What's new
 // (extension/options/news-data.js) with one message key per kind of change found in the English
 // changelog. The texts themselves are written by hand: the What's new texts in both _locales
@@ -24,6 +24,7 @@ export const FILES = Object.freeze({
   manifest: 'extension/manifest.json',
   package: 'package.json',
   lock: 'package-lock.json',
+  roadmap: 'docs/ROADMAP.md',
   history: 'docs/HISTORY.md',
   manualTests: 'docs/MANUAL-TESTS.md',
   changelog: 'CHANGELOG.md',
@@ -50,6 +51,7 @@ export function setLockVersion(text, v) {
   return JSON.stringify(data, null, 2) + '\n';
 }
 
+export const setRoadmapVersion = (text, v) => replaceOnce(text, /(Versión actual: \*\*)[\d.]+(\*\*)/, `$1${v}$2`, 'ROADMAP version');
 export const setHistoryVersion = (text, v) => replaceOnce(text, /^(## Hecho \(versión )[\d.]+(\))/m, `$1${v}$2`, 'HISTORY header');
 export const setManualTestsVersion = (text, v) => replaceOnce(text, /(comprueba que pone \*\*)[\d.]+(\*\*)/, `$1${v}$2`, 'MANUAL-TESTS check');
 
@@ -120,6 +122,7 @@ export function versionsIn(texts) {
     package: JSON.parse(texts.package).version,
     lock: lock.version,
     lockRoot: lock.packages && lock.packages[''] ? lock.packages[''].version : null,
+    roadmap: m(texts.roadmap, /Versión actual: \*\*([\d.]+)\*\*/),
     history: m(texts.history, /^## Hecho \(versión ([\d.]+)\)/m),
     manualTests: m(texts.manualTests, /comprueba que pone \*\*([\d.]+)\*\*/),
     changelog: m(texts.changelog, /^## \[(\d+\.\d+\.\d+)\]/m),
@@ -167,6 +170,7 @@ async function main(argv) {
     manifest: setJsonVersion(texts.manifest, v),
     package: setJsonVersion(texts.package, v),
     lock: setLockVersion(texts.lock, v),
+    roadmap: setRoadmapVersion(texts.roadmap, v),
     history: setHistoryVersion(texts.history, v),
     manualTests: setManualTestsVersion(texts.manualTests, v),
     changelog: releaseChangelog(texts.changelog, v, date, UNRELEASED.changelog),

@@ -4,7 +4,7 @@ Qué se hizo en cada versión y en cada fase, con los detalles técnicos (archiv
 cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); lo pendiente, en
 [ROADMAP.md](ROADMAP.md).
 
-## Hecho (versión 1.6.0)
+## Hecho (versión 1.6.1)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -203,6 +203,23 @@ cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); 
   (`certpl` en `build-lists.mjs`, después de ShadowWhisperer). Política de uso: cualquier propósito,
   también comercial; atribución opcional, sin sugerir respaldo. Quien tenga la 1.5.0 ve "certpl" en
   Ajustes y su "¿Es un error?" va a Phishing.Database hasta actualizar a la 1.6.0.
+- **1.6.1** – Mantenimiento, sin cambios visibles (decisión en [DECISIONS.md](DECISIONS.md)):
+  - `npm run lint` (ESLint 10, `eslint.config.mjs`): errores comunes en todo el proyecto y, en la
+    extensión, nada de `eval`, `new Function`, `setTimeout` con texto, `innerHTML`/`outerHTML`/`srcdoc`,
+    `insertAdjacentHTML`, `document.write` ni atributos de eventos.
+  - `npm run typecheck` (TypeScript 7 sobre JavaScript, `tsconfig.json`, modo básico): toda la
+    extensión, 0 avisos. Tipos en JSDoc donde hacía falta; `types/browser.d.ts` para `navigator.brave`,
+    `userAgentData` y `keyboard`. Corregidas las descripciones desactualizadas de `decidePopup`,
+    `decideNavigation` (`shared/policy.js`, con los campos reales del clic: `mod`, `button`),
+    `decideDownload` e `isTechScam` (`shared/safety.js`).
+  - `background/message-types.js`: los 51 mensajes con remitente, destinatario, datos y PIN;
+    `messaging.js` toma de ahí la lista del PIN. `messages.test.mjs` compara el código con la lista.
+    Quitado `oak:noticeHide`, que nada enviaba.
+  - `npm run set-version X.Y.Z` (`scripts/version.mjs`) para lo mecánico de cada versión;
+    `version.test.mjs` comprueba que todos los sitios dicen la misma versión e `i18n.test.mjs` que
+    cada texto usado existe en los dos idiomas con los mismos `$1`, `$2`…
+  - La hoja de ruta se separó en ROADMAP, HISTORY, DECISIONS y MANUAL-TESTS.
+  - Las tres comprobaciones corren en GitHub (workflow Tests) antes de las pruebas.
 
 ## Fases del plan inicial (todas hechas)
 

@@ -423,6 +423,7 @@
   "popupUpdated": { "message": "Actualizado a la $1" },
   "popupSeeNews": { "message": "Ver novedades" },
   "news130Added1": { "message": "Esta sección de Novedades, y un aviso en el menú de OakShield cuando se actualiza." },
+  "news161Changed1": { "message": "Por dentro: el código de OakShield se comprueba ahora automáticamente en busca de errores y de código inseguro antes de cada versión. No cambia nada en cómo funciona." },
   "news160Added1": { "message": "Nuevo aviso ante páginas de verificación falsas que te piden ejecutar un comando en tu equipo." },
   "news160Added2": { "message": "Más protección contra comandos peligrosos en Mac." },
   "news160Added3": { "message": "Aviso en las páginas de Microsoft, Google y GitHub donde se escribe un código para conectar un dispositivo." },

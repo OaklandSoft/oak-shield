@@ -8,6 +8,13 @@ every 6 hours, without a new version, so they are not listed here.
 
 ## [Unreleased]
 
+## [1.6.1] – 2026-12-19
+
+### Changed
+- Behind the scenes: OakShield's code is now checked automatically for type mistakes, for unsafe
+  ways of handling a page's text, and for messages between its parts that do not match. Nothing
+  changes in how it works.
+
 ## [1.6.0] – 2026-12-19
 
 ### Added
@@ -95,7 +102,8 @@ First version published in the Chrome Web Store:
 - Upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 - Your own block list, an optional PIN and backup of the settings.
 
-[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.0...v1.4.1

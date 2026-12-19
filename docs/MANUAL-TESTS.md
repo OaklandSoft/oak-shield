@@ -5,7 +5,7 @@ prueba a mano en los navegadores reales.
 
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.6.0**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.6.1**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -128,5 +128,7 @@ General:
   "Copy" copia `cmd`.
 - [ ] (1.6.0) Abre https://microsoft.com/devicelogin y https://www.google.com/device: sale el aviso del
   código con "Entendido" (no escribas ningún código). Con Anti-phishing apagado no sale.
+- [ ] (1.6.1) Sin cambios visibles: repaso rápido de que el popup (modos, "Reportar…"), la configuración
+  (cada pestaña, PIN si lo usas) y los avisos de pop-ups siguen igual que en la 1.6.0.
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

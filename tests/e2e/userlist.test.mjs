@@ -27,6 +27,13 @@ const userRules = () => h.storage(() => chrome.declarativeNetRequest.getDynamicR
 const userBlocked = () => h.storage(async () => (await chrome.storage.local.get('userBlocked')).userBlocked || {});
 const isUserBlockedPage = (u) => /^chrome-extension:\/\/[^/]+\/blocked\/blocked\.html\?list=user$/.test(u);
 const tabUrls = () => h.storage(async () => (await chrome.tabs.query({})).map((t) => t.url || t.pendingUrl));
+// The addresses of the tabs that match, kept as soon as one appears: these tests never reach the
+// internet, so a moment later the tab shows the browser's error page and its address is gone.
+async function waitForTabs(match) {
+  let found = [];
+  await waitFor(async () => (found = (await tabUrls()).filter((u) => u && match(u))).length > 0);
+  return found;
+}
 
 // The popup acts on the active tab: open it, bring the site to the front, reload the popup.
 async function openPopupFor(page) {
@@ -129,9 +136,8 @@ test('report: "Report…" opens its own screen; Google opens the official form (
   await popup.locator('label.choice:has(input[value="google-phish"])').click();
   assert.equal(await popup.locator('#report-next').isEnabled(), true);
   await popup.click('#report-next');
-  await waitFor(async () => (await tabUrls()).some((u) => u && u.startsWith('https://safebrowsing.google.com/safebrowsing/report_phish/')));
-  const formUrls = (await tabUrls()).filter((u) => u && new URL(u).hostname === 'safebrowsing.google.com');
-  assert.ok(formUrls.length && formUrls.every((u) => !decodeURIComponent(u).includes(SITE)), 'the address is never put in the form URL');
+  const formUrls = await waitForTabs((u) => u.startsWith('https://safebrowsing.google.com/safebrowsing/report_phish/'));
+  assert.ok(formUrls.every((u) => !decodeURIComponent(u).includes(SITE)), 'the address is never put in the form URL');
   await popup.close();
   await page.close();
 });
@@ -160,8 +166,7 @@ test('report: to OakShield, the GitHub form gets only the site name (with [.]), 
   await popup.locator('label.choice:has(input[value="dangerous"])').click();
   await popup.click('#report-open');
   const isForm = (u) => u && u.startsWith('https://github.com/OaklandSoft/oak-shield/issues/new');
-  await waitFor(async () => (await tabUrls()).some(isForm));
-  const u = new URL((await tabUrls()).find(isForm));
+  const u = new URL((await waitForTabs(isForm))[0]);
   assert.deepEqual([...u.searchParams.keys()].sort(), ['domain', 'template', 'title', 'version']);
   assert.equal(u.searchParams.get('template'), '5-report-dangerous.yml');
   assert.equal(u.searchParams.get('domain'), SITE.replace(/\./g, '[.]'));
@@ -197,8 +202,7 @@ test('report: "Is this a mistake?" on a site blocked by OakShield\'s review open
     assert.match(await page.locator('#report').innerText(), /Is this a mistake\?\s*Tell OakShield/);
     await page.click('#report-link');
     const isForm = (u) => u && u.startsWith('https://github.com/OaklandSoft/oak-shield/issues/new') && u.includes('6-report-safe');
-    await waitFor(async () => (await tabUrls()).some(isForm));
-    const u = new URL((await tabUrls()).find(isForm));
+    const u = new URL((await waitForTabs(isForm))[0]);
     assert.equal(u.searchParams.get('domain'), 'oak-reviewed-site[.]com');
     assert.ok(!u.href.includes('ana'), 'never the exact page');
     await page.waitForSelector('#report-status:not([hidden])');

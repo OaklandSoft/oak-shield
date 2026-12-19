@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
-  FILES, versionMismatches, setJsonVersion, setLockVersion, setHistoryVersion, setManualTestsVersion,
+  FILES, versionMismatches, setJsonVersion, setLockVersion, setRoadmapVersion, setHistoryVersion, setManualTestsVersion,
   releaseChangelog, changelogKinds, addNews, newsKey,
 } from '../../scripts/version.mjs';
 
@@ -19,13 +19,14 @@ test('version: every place shows the version of the manifest', async () => {
   assert.deepEqual(versionMismatches(texts), [], 'run "npm run set-version X.Y.Z" or fix these by hand');
 });
 
-test('version: manifest, package, lock, history and manual tests get the new version', () => {
+test('version: manifest, package, lock, roadmap, history and manual tests get the new version', () => {
   assert.equal(setJsonVersion('{\n  "name": "x",\n  "version": "1.0.0",\n  "dependencies": { "a": { "version": "2.0.0" } }\n}', '1.1.0'),
     '{\n  "name": "x",\n  "version": "1.1.0",\n  "dependencies": { "a": { "version": "2.0.0" } }\n}');
   const lock = JSON.parse(setLockVersion(JSON.stringify({ version: '1.0.0', packages: { '': { version: '1.0.0' }, 'node_modules/a': { version: '2.0.0' } } }), '1.1.0'));
   assert.deepEqual([lock.version, lock.packages[''].version, lock.packages['node_modules/a'].version], ['1.1.0', '1.1.0', '2.0.0']);
   assert.equal(setHistoryVersion('# H\n\n## Hecho (versión 1.0.0)\n- a', '1.1.0'), '# H\n\n## Hecho (versión 1.1.0)\n- a');
   assert.equal(setManualTestsVersion('1. ↻ → comprueba que pone **1.0.0**.', '1.1.0'), '1. ↻ → comprueba que pone **1.1.0**.');
+  assert.equal(setRoadmapVersion('Versión actual: **1.0.0**. Todo hecho.', '1.1.0'), 'Versión actual: **1.1.0**. Todo hecho.');
   assert.throws(() => setHistoryVersion('nothing here', '1.1.0'));
 });
 
