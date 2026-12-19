@@ -56,6 +56,15 @@ export const SOURCES = [
     license: 'Unlicense (public domain)', home: 'https://github.com/ShadowWhisperer/BlockLists',
   },
   {
+    // Data usage policy (https://cert.pl/en/warning-list/): any use, including commercial; attribution
+    // optional and must not suggest cooperation with or endorsement by NASK-PIB / CERT Polska.
+    id: 'certpl', ruleset: 'malware', format: 'domains',
+    name: 'CERT Polska Warning List – active domains (phishing and fraud)',
+    url: 'https://hole.cert.pl/domains/v2/domains.txt',
+    license: 'CERT Polska data usage policy (any purpose, including commercial; no endorsement implied)',
+    home: 'https://cert.pl/en/warning-list/',
+  },
+  {
     id: 'easylist-popup', ruleset: 'ads', format: 'abp-popup',
     name: 'EasyList – pop-up ad servers (easylist_adservers_popup.txt)',
     url: 'https://raw.githubusercontent.com/easylist/easylist/master/easylist/easylist_adservers_popup.txt',
@@ -407,6 +416,9 @@ async function main(argv) {
     '(https://creativecommons.org/licenses/by-sa/3.0/), attribution: The EasyList authors (https://easylist.to/).',
     'Phishing.Database: MIT License, Copyright (c) Mitchell Krog. PhishDestroy destroylist: MIT License,',
     'Copyright (c) 2019 PhishDestroy. ShadowWhisperer BlockLists: The Unlicense (public domain).',
+    'CERT Polska Warning List: used under its data usage policy (https://cert.pl/en/warning-list/), which',
+    'allows any use including commercial; this does not imply any cooperation with or endorsement by',
+    'NASK-PIB or the CERT Polska team.',
     '',
     'URLhaus (abuse.ch) is no longer used: its terms of use reserve the data to registered users and do',
     'not allow redistributing derived lists without abuse.ch\'s consent.',

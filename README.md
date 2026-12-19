@@ -172,7 +172,8 @@ Bug reports, wrong blocks, translations and code are welcome. Read
 The network block lists are built from
 [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database),
 [PhishDestroy](https://github.com/phishdestroy/destroylist),
-[ShadowWhisperer BlockLists](https://github.com/ShadowWhisperer/BlockLists) and
+[ShadowWhisperer BlockLists](https://github.com/ShadowWhisperer/BlockLists),
+[CERT Polska](https://cert.pl/en/warning-list/) and
 [EasyList](https://easylist.to/). Thank you to their authors. Licenses and attributions are in
 [extension/rules/SOURCES.md](extension/rules/SOURCES.md).
 

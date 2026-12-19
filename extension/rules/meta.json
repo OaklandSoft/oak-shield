@@ -1,24 +1,26 @@
 {
-  "generated": "2026-12-16",
+  "generated": "2026-12-19",
   "rulesets": {
     "malware": {
-      "domains": 521822,
-      "rules": 54,
-      "excluded": 354,
+      "domains": 622611,
+      "rules": 65,
+      "excluded": 794,
       "truncated": 0,
       "sources": [
         "phishing-database",
         "phishdestroy",
-        "shadowwhisperer-malware"
+        "shadowwhisperer-malware",
+        "certpl"
       ],
       "bySource": {
-        "phishing-database": 372540,
-        "phishdestroy": 122269,
-        "shadowwhisperer-malware": 27013
+        "phishing-database": 372644,
+        "phishdestroy": 122225,
+        "shadowwhisperer-malware": 27012,
+        "certpl": 100730
       },
       "reviewedAllow": 585,
-      "reviewedBlock": 905,
-      "popularUnreviewed": 3
+      "reviewedBlock": 883,
+      "popularUnreviewed": 30
     },
     "ads": {
       "domains": 2215,

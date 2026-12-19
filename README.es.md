@@ -174,7 +174,8 @@ y no abras un issue público.
 Las listas de bloqueo se construyen con
 [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database),
 [PhishDestroy](https://github.com/phishdestroy/destroylist),
-[ShadowWhisperer BlockLists](https://github.com/ShadowWhisperer/BlockLists) y
+[ShadowWhisperer BlockLists](https://github.com/ShadowWhisperer/BlockLists),
+[CERT Polska](https://cert.pl/en/warning-list/) y
 [EasyList](https://easylist.to/). Gracias a sus autores. Licencias y atribuciones en
 [extension/rules/SOURCES.md](extension/rules/SOURCES.md).
 

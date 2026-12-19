@@ -195,8 +195,10 @@
   y Acerca de, y su "¿Es un error?" lleva al formulario de OakShield. Pruebas: `safety.test.mjs`,
   `lookalike.test.mjs`, `report.test.mjs`, e2e en `malware.test.mjs` y `devicecode.test.mjs`;
   laboratorio `clickfix-lure.html` y `run-guide.html`.
-- **Siguiente (tras publicar la 1.6.0)**: añadir CERT Polska a las listas en `build-lists.mjs`
-  (política de uso: cualquier propósito, también comercial; atribución opcional, sin sugerir respaldo).
+- **CERT Polska en las listas** (19/12/2026, antes de publicar la 1.6.0): ~100 000 dominios nuevos
+  (`certpl` en `build-lists.mjs`, después de ShadowWhisperer). Política de uso: cualquier propósito,
+  también comercial; atribución opcional, sin sugerir respaldo. Quien tenga la 1.5.0 ve "certpl" en
+  Ajustes y su "¿Es un error?" va a Phishing.Database hasta actualizar a la 1.6.0.
 
 ## Pendiente, en este orden
 
@@ -549,6 +551,11 @@ requiere.
     restrictivas o poco claras), Phishing Army (deriva de esas), Hagezi y jarelllama (GPL), Maltrail
     (licencia restrictiva), The Block List Project (archivado), DigitalSide (sin actualizar desde
     2024), GlobalAntiScamOrg (derechos de los datos sin verificar).
+  - **CERT Polska (diciembre de 2026)**: su política de uso permite cualquier uso, también comercial;
+    no tiene formulario para quitar un dominio, así que su "¿Es un error?" va al de OakShield.
+    Revisadas y descartadas en diciembre de 2026: Hagezi TIF (GPL y en parte de PhishTank),
+    PhishIndex (en parte de PhishTank), ScamSniffer (GPL), Dandelion Sprout (licencia propia, fuentes
+    sin indicar), Big List of Hacked Malware Sites (sin actualizar desde 2021).
 - **Filtro de popularidad (0.2.22)**: las listas bloquean también imágenes,
   vídeos y scripts, así que un falso positivo rompe sitios sin aviso (la 0.2.21 bloqueaba
   `nflxvideo.net` de Netflix, gravatar.com, mercadolibre.*, `cdn.ampproject.org`…). Al generar, se

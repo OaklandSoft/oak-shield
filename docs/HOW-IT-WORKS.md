@@ -93,7 +93,8 @@ browser closes), scripts and images from it fail. This also stops automatic redi
 click. Each list can be turned off in the settings page.
 
 Sources (only licences that allow redistribution): Phishing.Database and PhishDestroy (MIT),
-ShadowWhisperer Malware (public domain) and EasyList's pop-up servers (CC BY-SA 3.0). To avoid
+ShadowWhisperer Malware (public domain), the CERT Polska Warning List (its data usage policy allows
+any use) and EasyList's pop-up servers (CC BY-SA 3.0). To avoid
 breaking popular sites, a listed domain that is among the 100,000 most visited (Tranco ranking, used
 only when building the lists) is left out unless it was reviewed by hand as malicious
 (`scripts/list-review.json`). When popular domains wait for review, the list workflow opens an

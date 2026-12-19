@@ -120,7 +120,7 @@ test('lists: turning a list off in the settings disables its ruleset', { timeout
   const opt = await h.context.newPage();
   await opt.goto(new URL('/options/options.html#protection', h.sw.url()).href);
   await opt.waitForSelector('#tg-listAds');
-  assert.match(await opt.locator('#prot-lists').innerText(), /domains · Sources: Phishing\.Database, PhishDestroy, ShadowWhisperer · Updated on \w+ \d{1,2}, \d{4}/);
+  assert.match(await opt.locator('#prot-lists').innerText(), /domains · Sources: Phishing\.Database, PhishDestroy, ShadowWhisperer, CERT Polska · Updated on \w+ \d{1,2}, \d{4}/);
   await opt.uncheck('#tg-listAds');
   await waitFor(async () => JSON.stringify(await h.storage(() => chrome.declarativeNetRequest.getEnabledRulesets())) === '["malware"]');
   const page = await h.context.newPage();
@@ -153,3 +153,19 @@ for (const [src, label, form] of [
     await page.close();
   });
 }
+
+// CERT Polska has no public form for wrongly listed sites: OakShield's own form, with the site's name.
+test('lists: a site blocked by certpl is reported to OakShield', { timeout: 30000 }, async () => {
+  const domain = await sourceDomain('malware.json', 'certpl');
+  const page = await h.context.newPage();
+  await page.goto(`http://${domain}/x`).catch(() => {});
+  await waitFor(() => isBlockedPage(page.url()));
+  assert.ok(page.url().endsWith('&src=certpl'));
+  await boxText(page);
+  assert.match(await page.locator('#report-link').innerText(), /Tell OakShield/);
+  await page.click('#report-link');
+  const isForm = (u) => u && u.startsWith('https://github.com/OaklandSoft/oak-shield/issues/new') && u.includes('6-report-safe');
+  await waitFor(async () => (await h.storage(async () => (await chrome.tabs.query({})).map((t) => t.pendingUrl || t.url))).some(isForm));
+  await h.storage(async () => { for (const t of await chrome.tabs.query({})) if ((t.pendingUrl || t.url || '').startsWith('https://github.com/OaklandSoft/')) await chrome.tabs.remove(t.id); });
+  await page.close();
+});
