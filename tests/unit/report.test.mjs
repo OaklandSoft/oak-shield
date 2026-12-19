@@ -50,5 +50,7 @@ test('report: each form exists with the fields the address fills in', async () =
 
 test('report: a site blocked by OakShield\'s own review is reported to OakShield', () => {
   assert.deepEqual(mistakeReport('malware', REVIEW_SOURCE.id), { label: 'reportMistakeOakShield', oak: true });
+  // CERT Polska has no public form for wrongly listed sites: OakShield reviews them.
+  assert.deepEqual(mistakeReport('malware', 'certpl'), { label: 'reportMistakeOakShield', oak: true });
   assert.equal(mistakeReport('malware', 'unknown-source'), REPORT_MISTAKE.malware);
 });

@@ -7,7 +7,7 @@ import { addRenderer, change, send, el, t, showError, siteKeyFrom } from './opti
 // Display names of the list sources (ids from scripts/build-lists.mjs).
 const SOURCE_NAMES = {
   'phishing-database': 'Phishing.Database', phishdestroy: 'PhishDestroy', 'shadowwhisperer-malware': 'ShadowWhisperer',
-  'easylist-popup': 'EasyList',
+  'easylist-popup': 'EasyList', certpl: 'CERT Polska',
 };
 // Domains reported by users and reviewed by hand (scripts/list-review.json, "reported").
 const sourceName = (s) => (s === 'oakshield-review' ? t('sourceOakShieldReview') : SOURCE_NAMES[s] || s);

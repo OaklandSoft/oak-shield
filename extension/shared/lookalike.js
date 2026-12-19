@@ -237,5 +237,27 @@
     return SAFE;
   }
 
-  ns.lookalike = Object.freeze({ check, toUnicode, skeleton, distance, BRANDS });
+  // Official pages where a code is typed to sign a device in (OAuth device flow). Phishing kits send
+  // victims to these real pages with a code of their own, which signs the attacker's device in, so
+  // block lists and look-alike checks cannot help: OakShield only reminds the user what the code is
+  // for. https only; the background checks the origin the browser reports, never what the page says.
+  const DEVICE_CODE_PAGES = [
+    { hosts: ['login.microsoftonline.com', 'login.microsoftonline.us', 'login.microsoft.com'], path: /^\/[^/]+\/oauth2\/(?:v2\.0\/)?deviceauth\b/i },
+    { hosts: ['login.live.com'], path: /^\/oauth20_remoteconnect\.srf\b/i },
+    { hosts: ['www.microsoft.com', 'microsoft.com'], path: /^\/(?:[a-z]{2}-[a-z]{2}\/)?(?:devicelogin|link)\/?$/i },
+    { hosts: ['accounts.google.com'], path: /^\/o\/oauth2\/(?:device\/usercode|device)\b/i },
+    { hosts: ['www.google.com', 'google.com'], path: /^\/device\/?$/i },
+    { hosts: ['github.com'], path: /^\/login\/device\b/i },
+  ];
+
+  /** True for the official "enter the code shown on your device" pages. */
+  function isDeviceCodePage(url) {
+    let u;
+    try { u = new URL(String(url)); } catch (_) { return false; }
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    return DEVICE_CODE_PAGES.some((p) => p.hosts.includes(host) && p.path.test(u.pathname));
+  }
+
+  ns.lookalike = Object.freeze({ check, toUnicode, skeleton, distance, isDeviceCodePage, BRANDS });
 })();

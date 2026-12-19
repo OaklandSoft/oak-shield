@@ -147,6 +147,9 @@ Works on every site, whatever its popup mode; each part can be turned off in the
 - **ClickFix** (fake CAPTCHAs that make you paste a command into Win+R / PowerShell): when a page
   script copies a dangerous command (`clipboard.writeText/write`, `execCommand('copy')`,
   `setData`), a warning is copied instead and a notice explains it. Your own Ctrl+C is never touched.
+  This covers Windows and macOS Terminal commands. Pages that show fake verification steps asking you
+  to run a command get a warning dialog, and from then on anything they copy, in any frame of the
+  tab, is replaced by the warning.
 - **Dangerous downloads**: programs/scripts that start without a click, files built inside the page
   (`blob:`/`data:`, HTML smuggling) and disguised types (`invoice.pdf.exe`) are cancelled before
   anything is saved; the notice offers **Download anyway** (http/https downloads).
@@ -170,6 +173,9 @@ Everything is local: the address is compared with a built-in list of ~75 frequen
   you are about to type a password there.
 - The page is not blocked: **Leave this page**, **Close** or **I trust this site** (remembered;
   editable in the settings page).
+- **Device sign-in codes**: on the official Microsoft, Google and GitHub pages where you type a code
+  to connect a TV, a console or an app, a reminder says to enter a code only if you started that
+  sign-in yourself (scammers send real codes from these pages). Nothing is blocked or logged.
 
 ### Cleanup
 
@@ -270,6 +276,8 @@ sites: `localhost` (the page) and `127.0.0.1` (the "ad" site).
 
 - The HTTPS upgrade covers the page itself, not the resources inside an http:// page.
 - Ad hiding uses a short built-in list of ad networks; it is not a full cosmetic filter list.
+- The fake-verification warning reads the page's visible text: steps shown only as a picture are
+  not recognised (dangerous commands copied by the page are still replaced).
 - Anti-phishing only knows the brands on its built-in list, and a site with a confusingly similar
   but legitimate name may get a password warning (use **I trust this site**).
 - Automatic redirects without any click (e.g. a timer) are only blocked when the destination is on

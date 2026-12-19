@@ -361,14 +361,14 @@
     'strict-same-site', 'cross-site-popup', 'unsafe-scheme', 'blank-popup', 'tab-under',
     'click-hijack', 'script-redirect', 'popup-redirect', 'ask-popup',
     // phase 3 (anti-malware): reported by the safety guard or the downloads module
-    'clickfix', 'unsafe-protocol', 'tech-scam', 'push-blocked',
+    'clickfix', 'clickfix-lure', 'unsafe-protocol', 'tech-scam', 'push-blocked',
     'download-no-click', 'html-smuggling', 'double-extension', 'fake-update',
     'lookalike-domain', // phase 4
   ]);
 
   // Anti-malware blocks: what kind of thing was stopped.
   const SAFETY_KINDS = Object.freeze({
-    'clickfix': 'clipboard', 'unsafe-protocol': 'protocol', 'tech-scam': 'scam', 'push-blocked': 'push',
+    'clickfix': 'clipboard', 'clickfix-lure': 'scam', 'unsafe-protocol': 'protocol', 'tech-scam': 'scam', 'push-blocked': 'push',
     'download-no-click': 'download', 'html-smuggling': 'download', 'double-extension': 'download', 'fake-update': 'download',
     'lookalike-domain': 'phishing',
   });

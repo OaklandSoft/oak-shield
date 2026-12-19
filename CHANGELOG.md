@@ -8,6 +8,14 @@ every 6 hours, without a new version, so they are not listed here.
 
 ## [Unreleased]
 
+## [1.6.0] – 2026-12-19
+
+### Added
+- New warning on fake verification pages that ask you to run a command on your computer.
+- More protection against dangerous commands on Mac.
+- A notice on the Microsoft, Google and GitHub pages where you enter a code to connect a device.
+- New source in the malware and phishing list: CERT Polska.
+
 ## [1.5.0] – 2026-12-19
 
 ### Added
@@ -87,7 +95,8 @@ First version published in the Chrome Web Store:
 - Upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 - Your own block list, an optional PIN and backup of the settings.
 
-[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.3.0...v1.4.0

@@ -6,7 +6,7 @@
  * browser reports for the sender, never from the page. Strong imitations (homoglyphs, the brand's
  * real domain inside another one) warn on load; weaker ones (typos, brand + "login") only when a
  * password is about to be typed. Each warning is shown once per page; "I trust this site" is
- * remembered.
+ * remembered. Also a reminder on the official pages where a device sign-in code is typed.
  */
 import { getToggles, getPhishingTrusted, getNoticePrefs, siteKeyOf } from './settings.js';
 import { recordBlocked } from './badge.js';
@@ -21,6 +21,24 @@ function unicodeHost(host) {
 
 export function forgetPhishingTab(tabId) {
   shown.delete(tabId);
+  deviceShown.delete(tabId);
+}
+
+// Official "enter the code shown on your device" pages: a reminder of what the code is for, once
+// per page. The browser reports the top frame's address as it was loaded; after history.pushState
+// (single-page sites) the content script's current address is used, but only on the same origin
+// as the one the browser reports, which a page cannot change.
+const deviceShown = new Map(); // tabId -> url
+function sameOrigin(a, b) {
+  try { return new URL(a).origin === new URL(b).origin; } catch (_) { return false; }
+}
+export async function onDeviceCodeCheck(tab, senderUrl, pageUrl) {
+  const frameUrl = sameOrigin(senderUrl, pageUrl) ? pageUrl : senderUrl;
+  if (!lookalike.isDeviceCodePage(frameUrl) || !(await getToggles()).phishing) return;
+  if (deviceShown.get(tab.id) === frameUrl) return;
+  deviceShown.set(tab.id, frameUrl);
+  if ((await getNoticePrefs(siteKeyOf(frameUrl))).noticeMode === 'none') return;
+  chrome.tabs.sendMessage(tab.id, { type: 'oak:deviceCodeNotice' }, { frameId: 0 }).catch(() => {});
 }
 
 export async function onPhishCheck(tab, frameId, frameUrl, trigger) {

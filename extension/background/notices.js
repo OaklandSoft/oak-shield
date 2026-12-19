@@ -57,7 +57,9 @@ async function notifySafety(tabId, entry) {
   const { noticeMode } = await getNoticePrefs(siteKeyOf(''));
   if (noticeMode === 'none') return;
   if (entry.kind === 'scam') {
-    chrome.tabs.sendMessage(tabId, { type: 'oak:scamWarning', id: entry.id }, { frameId: 0 }).catch(() => {});
+    // Fake tech-support page, or fake "verify you are human" steps to run a command.
+    const variant = entry.reason === 'clickfix-lure' ? 'lure' : 'scam';
+    chrome.tabs.sendMessage(tabId, { type: 'oak:scamWarning', id: entry.id, variant }, { frameId: 0 }).catch(() => {});
     return;
   }
   const cfg = SAFETY_NOTICE[entry.kind];
@@ -209,8 +211,8 @@ export async function handleNoticeAction(tabId, action, id) {
     return;
   }
   if (action === 'leave') {
-    // Fake tech-support page / look-alike site: take the tab somewhere safe.
-    if (entry.reason !== 'tech-scam' && entry.reason !== 'lookalike-domain') return;
+    // Fake tech-support page / fake verification steps / look-alike site: take the tab somewhere safe.
+    if (!['tech-scam', 'clickfix-lure', 'lookalike-domain'].includes(entry.reason)) return;
     await chrome.tabs.update(tabId, { url: 'chrome://newtab/' }).catch(() => chrome.tabs.update(tabId, { url: 'about:blank' }));
     return;
   }

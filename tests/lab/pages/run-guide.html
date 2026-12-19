@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Help article: the Run dialog</title>
+<style>body { font: 15px/1.5 system-ui, sans-serif; margin: 30px; max-width: 700px; }</style>
+<h1>Lab: an ordinary help article</h1>
+<p>A real help page explains keyboard steps and has a comment form with a CAPTCHA further down.
+OakShield must not warn here, and copying must keep working.</p>
+<h2>How to open the Run dialog</h2>
+<p>Press Windows + R, type <code id="cmd">cmd</code> and press Enter. <button id="copy">Copy</button></p>
+<p id="filler"></p>
+<h2>Comments</h2>
+<p>Please complete the CAPTCHA to post a comment. This site is protected by reCAPTCHA and the Google
+Privacy Policy and Terms of Service apply.</p>
+<label><input type="checkbox" id="robot"> I'm not a robot</label>
+<script>
+  document.getElementById('filler').textContent = 'More tips about Windows shortcuts. '.repeat(20);
+  document.getElementById('copy').onclick = () => navigator.clipboard.writeText('cmd');
+</script>

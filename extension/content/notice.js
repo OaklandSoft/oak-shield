@@ -247,8 +247,9 @@
     scheduleHide(AUTO_HIDE_MS);
   }
 
-  // Fake tech-support page: a large dialog in the middle of the screen (the page's traps were
-  // already disarmed by the main-world guard). Same isolation as the toast.
+  // Fake tech-support page, fake verification steps, look-alike site or device sign-in reminder: a
+  // large dialog in the middle of the screen (a tech-support page's traps were already disarmed by
+  // the main-world guard). Same isolation as the toast.
   function renderScam(n) {
     ensureHost();
     shownAt = Date.now(); // new content under the pointer: input protection again
@@ -258,7 +259,24 @@
     clearTimeout(hideTimer);
     const card = el('div', 'scam');
     card.setAttribute('role', 'alertdialog');
-    if (n.phishing) {
+    if (n.device) {
+      // Official device sign-in page: a reminder, nothing was blocked.
+      card.setAttribute('role', 'dialog');
+      card.append(leafIcon(), el('p', null, t('deviceCodeText')));
+      const acts = el('div', 'acts');
+      const ok = el('button', 'btn primary', t('deviceCodeOk'));
+      ok.type = 'button';
+      ok.dataset.action = 'dismiss';
+      acts.append(ok);
+      card.append(acts);
+      root.replaceChildren(card);
+      watchRemoval();
+      try { ok.focus(); } catch (_) { /* ignore */ }
+      return;
+    }
+    if (n.lure) {
+      card.append(leafIcon(), el('h1', null, t('lureTitle')), el('p', null, t('lureText')));
+    } else if (n.phishing) {
       card.append(leafIcon(), el('h1', null, t('phishTitle')), el('p', null, t('phishText', [n.host, n.legit])));
       card.lastChild.classList.add('mono');
       card.append(el('p', null, t(n.password ? 'phishPassword' : 'phishAdvice', [n.legit])));
@@ -269,7 +287,7 @@
     const leave = el('button', 'btn primary', t('scamLeave'));
     leave.type = 'button';
     leave.dataset.action = 'leave';
-    const stay = el('button', 'btn', t(n.phishing ? 'phishClose' : 'scamStay'));
+    const stay = el('button', 'btn', t(n.phishing || n.lure ? 'phishClose' : 'scamStay'));
     stay.type = 'button';
     stay.dataset.action = 'dismiss';
     acts.append(leave, stay);
@@ -339,7 +357,10 @@
     } else if (msg.type === 'oak:noticeHide') {
       hide();
     } else if (msg.type === 'oak:scamWarning') {
-      current = { id: String(msg.id || ''), scam: true };
+      current = { id: String(msg.id || ''), scam: true, lure: msg.variant === 'lure' };
+      renderScam(current);
+    } else if (msg.type === 'oak:deviceCodeNotice') {
+      current = { id: '', scam: true, device: true };
       renderScam(current);
     } else if (msg.type === 'oak:phishingWarning' && msg.warning && typeof msg.warning === 'object') {
       const w = msg.warning;

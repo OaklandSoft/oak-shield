@@ -65,8 +65,13 @@ export function oakReportUrl(kind, domain, version) {
 }
 
 /** Where to report a wrongly blocked site: the list's own maintainers, or null. */
+// CERT Polska's warning list has no public form for wrongly listed sites: OakShield reviews those
+// reports itself (a reviewed "allow" takes a site out of every source).
+export const CERTPL_SOURCE = 'certpl';
+const OAK_MISTAKE_SOURCES = new Set([OAK_REVIEW_SOURCE, CERTPL_SOURCE]);
+
 export function mistakeReport(kind, src) {
-  if (src === OAK_REVIEW_SOURCE) return { label: 'reportMistakeOakShield', oak: true };
+  if (OAK_MISTAKE_SOURCES.has(src)) return { label: 'reportMistakeOakShield', oak: true };
   return REPORT_MISTAKE_BY_SOURCE[src] || REPORT_MISTAKE[kind] || null;
 }
 

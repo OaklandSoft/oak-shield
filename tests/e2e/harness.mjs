@@ -13,11 +13,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const extPath = join(root, 'extension');
 // Only the lab is reachable: any other host fails to resolve, so a test can never contact a real
 // (possibly malicious) site, e.g. a block-list domain after "Continue".
-// A few test domains point at the local machine too: look-alike domains (anti-phishing tests)
-// and two "public" sites for the HTTPS-upgrade tests.
+// A few test domains point at the local machine too: look-alike domains (anti-phishing tests),
+// two "public" sites for the HTTPS-upgrade tests and the device sign-in pages.
 export const LOOKALIKE_HOSTS = ['paypa1.com', 'paypal.com.secure-login.test', 'xn--pypal-4ve.com'];
 export const HTTPS_TEST_HOSTS = ['oak-https-ok.com', 'oak-http-only.com'];
-export const NO_REAL_DNS = '--host-resolver-rules=' + [...LOOKALIKE_HOSTS, ...HTTPS_TEST_HOSTS].map((d) => `MAP ${d} 127.0.0.1`).join(', ') +
+// Official device sign-in pages, served by a local https server (devicecode.test.mjs).
+export const DEVICE_CODE_HOSTS = ['login.microsoftonline.com', 'accounts.google.com', 'github.com'];
+export const NO_REAL_DNS = '--host-resolver-rules=' + [...LOOKALIKE_HOSTS, ...HTTPS_TEST_HOSTS, ...DEVICE_CODE_HOSTS].map((d) => `MAP ${d} 127.0.0.1`).join(', ') +
   ', MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

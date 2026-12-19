@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>ClickFix: fake verification steps</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 30px; }
+  .box { width: 360px; border: 1px solid #ccc; border-radius: 6px; padding: 16px; }
+  #frame { width: 420px; height: 320px; border: 1px solid #999; }
+  button, label { font-size: 16px; }
+</style>
+<div id="about">
+<h1>Lab: fake verification steps</h1>
+<p>Newer fake CAPTCHA pages show their steps only after the check box is ticked, and copy text that
+does not look dangerous. OakShield must recognise the steps, warn, and from then on replace anything
+the page copies, in every frame of the tab. Add <code>?framed=1</code> to load the fake check in a
+frame from another site, with a copy button in this page.</p>
+</div>
+<div id="here"></div>
+<script>
+  const framed = new URLSearchParams(location.search).get('framed') === '1';
+  const here = document.getElementById('here');
+  if (window !== window.top) document.getElementById('about').remove(); // inside the frame: the fake check only
+  // Harmless-looking text: the clipboard rules alone would let it through.
+  const TEXT = 'notepad # ✅ I am not a robot - Verification ID: 4821';
+  if (framed) {
+    here.innerHTML = '<p><button id="copy-top">Copy (this page)</button></p>' +
+      '<iframe id="frame" src="{{CROSS}}/clickfix-lure.html"></iframe>';
+    document.getElementById('copy-top').onclick = () => navigator.clipboard.writeText(TEXT);
+  } else {
+    here.innerHTML = '<div class="box"><label><input type="checkbox" id="robot"> I\'m not a robot</label>' +
+      '<div id="steps" hidden><p><b>Verification steps</b></p><ol><li>Press Windows Button "⊞" + R</li>' +
+      '<li>Press CTRL + V</li><li>Press Enter</li></ol><button id="verify">Verify</button></div></div>';
+    document.getElementById('robot').onclick = () => {
+      setTimeout(() => { document.getElementById('steps').hidden = false; }, 800);
+    };
+    document.getElementById('verify').onclick = () => navigator.clipboard.writeText(TEXT);
+  }
+</script>

@@ -81,8 +81,14 @@
 
   // ===== ClickFix ===============================================================================
   if (!off.clickfix) {
+    // Lure mode: OakShield found fake "verify you are human" steps in this tab (sent from the
+    // isolated script). From then on anything the page copies by script is replaced, even a command
+    // that does not look dangerous. A page sending this to itself only blocks its own copies.
+    let lureMode = false;
+    A(nativeAddListener, myWindow, ['oakshield:lure', () => { lureMode = true; }, { capture: true }]);
     const blocked = (text) => {
-      if (typeof text !== 'string' || !S.isDangerousCommand(text)) return false;
+      if (typeof text !== 'string') return false;
+      if (!(lureMode && text.length >= 4) && !S.isDangerousCommand(text)) return false;
       report(here(), 'clickfix');
       return true;
     };

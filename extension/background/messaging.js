@@ -9,7 +9,7 @@ import {
   getSettings, modeForUrl, setSiteMode, setDefaultMode, siteKeyOf, MODES, isAllowedDestination,
   getNoticePrefs, setNoticeMode, setSiteMuted, getAllowedDestinations, removeAllowedDestination,
   clearSiteMode, getAllSettings, exportSettings, importSettings, resetSettings, setToggle, isValidSiteKey,
-  setPushAllowed, setPhishingTrusted, getAutoOverlay, setAutoOverlay,
+  setPushAllowed, setPhishingTrusted, getAutoOverlay, setAutoOverlay, getToggles,
 } from './settings.js';
 import { MAX_BACKUP_BYTES } from './schema.js';
 import { getHttpsState, setHttpsException, removeSessionException } from './https.js';
@@ -19,7 +19,7 @@ import { requireUnlocked, pinStatus, unlock, lock, setPin, removePin, recoverPin
 import { getBlockedInfo, continueBlocked, unblockUserSite, getExceptions, removeException } from './lists.js';
 import { setUserBlocked } from './user-list.js';
 import { checkLists, getListStatus } from './list-update.js';
-import { onPhishCheck } from './phishing.js';
+import { onPhishCheck, onDeviceCodeCheck } from './phishing.js';
 import { notifyBlock, openBlocked, handleNoticeAction, onOverlayHidden } from './notices.js';
 import { getNewsPending, markNewsSeen } from './news.js';
 
@@ -205,6 +205,9 @@ async function handleUi(msg) {
   }
 }
 
+// Tabs (and the page) where fake verification steps were already reported.
+const lureTabs = new Map(); // tabId -> top-frame URL
+
 // A block performed by the page-level guard (reported through our isolated content script).
 async function onPageBlocked(tab, msg) {
   const reason = policy.REASONS.includes(msg.reason) ? msg.reason : 'other';
@@ -217,6 +220,14 @@ async function onPageBlocked(tab, msg) {
   const safetyKind = policy.SAFETY_KINDS[reason];
   if (msg.kind === 'safety' || safetyKind) {
     if (!PAGE_SAFETY_KINDS.has(safetyKind)) return;
+    // Fake "verify you are human" steps: reported by the isolated script, which runs whatever the
+    // switches say, so the ClickFix switch is checked here. Once per page.
+    if (reason === 'clickfix-lure') {
+      if (!(await getToggles()).clickfix || lureTabs.get(tab.id) === sourceUrl) return;
+      lureTabs.set(tab.id, sourceUrl);
+      // Every frame of the tab stops page scripts from copying anything, from now on.
+      chrome.tabs.sendMessage(tab.id, { type: 'oak:lureMode' }).catch(() => {});
+    }
     const entry = await recordBlocked(tab.id, { url, reason, src: 'page', kind: safetyKind });
     await notifyBlock(tab.id, sourceUrl, entry, click);
     return;
@@ -233,6 +244,7 @@ async function onPageBlocked(tab, msg) {
 }
 
 export function installMessaging() {
+  chrome.tabs.onRemoved.addListener((tabId) => lureTabs.delete(tabId));
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return false;
     if (sender.id !== chrome.runtime.id) return false;
@@ -248,6 +260,8 @@ export function installMessaging() {
         onPageBlocked(tab, msg).catch((e) => console.error('OakShield:', e));
       } else if (msg.type === 'oak:phishCheck' && (msg.trigger === 'load' || msg.trigger === 'password')) {
         onPhishCheck(tab, sender.frameId, String(sender.url || ''), msg.trigger).catch((e) => console.error('OakShield:', e));
+      } else if (msg.type === 'oak:deviceCodeCheck' && sender.frameId === 0 && typeof msg.url === 'string') {
+        onDeviceCodeCheck(tab, String(sender.url || ''), msg.url.slice(0, 2048)).catch((e) => console.error('OakShield:', e));
       } else if (msg.type === 'oak:noticeAction' && sender.frameId === 0 && NOTICE_ACTIONS.has(msg.action)) {
         handleNoticeAction(tab.id, msg.action, msg.id).catch((e) => console.error('OakShield:', e));
       } else if (msg.type === 'oak:overlayHidden' && sender.frameId === 0 && Number.isInteger(msg.token) && msg.token > 0) {

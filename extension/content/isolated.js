@@ -101,6 +101,81 @@
     }
   }, { capture: true, passive: true });
 
+  // Official "enter the code shown on your device" pages: the background checks the address against
+  // the one the browser reports and shows a reminder. Also after in-page navigations (single-page sites).
+  if (window === window.top) {
+    let lastDeviceUrl = '';
+    const deviceCheck = () => {
+      const url = location.href;
+      if (url === lastDeviceUrl) return;
+      lastDeviceUrl = url;
+      try { if (shared.lookalike.isDeviceCodePage(url)) send({ type: 'oak:deviceCodeCheck', url: url.slice(0, 2048) }); } catch (_) { /* ignore */ }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', deviceCheck, { once: true });
+    else deviceCheck();
+    // history.pushState (how single-page sites change pages) only fires currententrychange.
+    try { globalThis.navigation.addEventListener('currententrychange', deviceCheck); } catch (_) { /* no Navigation API */ }
+  }
+
+  // ClickFix lures (fake "verify you are human" steps to run a command). The visible text of this
+  // frame is checked after it loads, when it changes and after each real click, for a while; the
+  // background decides (the ClickFix switch) and puts the whole tab in "lure mode".
+  const safety = globalThis.__oakSafety;
+  if (safety && safety.looksLikeCommandLure) {
+    let lureFound = false;
+    let lastScan = 0;
+    let scanTimer = 0;
+    const WATCH_MS = 120000;     // DOM changes are followed this long after load…
+    const CLICK_WATCH_MS = 30000; // …and this long after each real click
+    let watchUntil = Date.now() + WATCH_MS;
+    // Cheap first pass on the raw text: most pages never mention any kind of human check.
+    const HINT = /robot|human|humano|verif/i;
+    const scan = () => {
+      scanTimer = 0;
+      if (lureFound || !document.body) return;
+      lastScan = Date.now();
+      let text = '';
+      try {
+        if (!HINT.test(document.body.textContent || '')) return;
+        text = document.title + ' ' + document.body.innerText;
+      } catch (_) { return; }
+      if (!safety.looksLikeCommandLure(text)) return;
+      lureFound = true;
+      lureObserver.disconnect();
+      send({ type: 'oak:blocked', url: location.href.slice(0, 2048), reason: 'clickfix-lure', kind: 'safety' });
+    };
+    // At most one scan every 1.5 s (innerText lays the page out).
+    const schedule = (delay = 0) => {
+      if (lureFound || scanTimer) return;
+      if (Date.now() > watchUntil) { lureObserver.disconnect(); return; }
+      scanTimer = setTimeout(scan, Math.max(delay, 1500 - (Date.now() - lastScan)));
+    };
+    // Steps are often in the page from the start, hidden until the check box is ticked.
+    const WATCH_OPTS = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'style', 'class', 'open'] };
+    const lureObserver = new MutationObserver(() => schedule(300));
+    const startWatching = () => {
+      if (!document.documentElement) return;
+      lureObserver.observe(document.documentElement, WATCH_OPTS);
+      schedule();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWatching, { once: true });
+    else startWatching();
+    addEventListener('click', (ev) => {
+      if (!ev.isTrusted || lureFound) return;
+      watchUntil = Math.max(watchUntil, Date.now() + CLICK_WATCH_MS);
+      if (document.documentElement) lureObserver.observe(document.documentElement, WATCH_OPTS);
+      schedule(500);
+    }, opts);
+  }
+
+  // Lure mode for this tab (sent by the background to every frame): the main-world guard then
+  // replaces whatever the page copies by script. Dispatched on window: the guard's listener there was
+  // added before any page script. A page can only send this to itself, which blocks its own copies.
+  chrome.runtime.onMessage.addListener((msg, sender) => {
+    if (!msg || sender.id !== chrome.runtime.id || msg.type !== 'oak:lureMode') return;
+    try { dispatchEvent(new CustomEvent('oakshield:lure')); } catch (_) { /* ignore */ }
+  });
+
   // Blocks performed by the main-world guard. The page could forge these events, so they
   // only ever feed the counter/log (rate-limited), never any allow decision.
   const REPORT_LIMIT = 20;

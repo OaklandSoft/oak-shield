@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 1.5.0)
+## Hecho (versión 1.6.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -187,6 +187,16 @@
   de OakShield si el sitio lo bloqueó la revisión (`src=oakshield-review`). "Revisión de OakShield" en
   Ajustes → Protección y en Acerca de. `review-domains.mjs` acepta los nombres con `[.]`. Pruebas:
   `report.test.mjs`, `review-domains.test.mjs`, e2e en `userlist.test.mjs` y `lists.test.mjs`.
+- **1.6.0** – Aviso ante páginas de verificación falsas que piden ejecutar un comando (lógica en
+  `shared/safety.js` y `content/isolated.js`; desde ese momento se sustituye lo que copie la página en
+  toda la pestaña). Más comandos peligrosos reconocidos en Mac. Aviso en las páginas oficiales de
+  Microsoft, Google y GitHub donde se escribe un código para conectar un dispositivo
+  (`shared/lookalike.js`, `background/phishing.js`). La fuente CERT Polska ya tiene nombre en Ajustes
+  y Acerca de, y su "¿Es un error?" lleva al formulario de OakShield. Pruebas: `safety.test.mjs`,
+  `lookalike.test.mjs`, `report.test.mjs`, e2e en `malware.test.mjs` y `devicecode.test.mjs`;
+  laboratorio `clickfix-lure.html` y `run-guide.html`.
+- **Siguiente (tras publicar la 1.6.0)**: añadir CERT Polska a las listas en `build-lists.mjs`
+  (política de uso: cualquier propósito, también comercial; atribución opcional, sin sugerir respaldo).
 
 ## Pendiente, en este orden
 
@@ -569,7 +579,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.5.0**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.6.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -686,5 +696,11 @@ General:
 - [ ] (1.5.0) Popup → "Reportar…": se abre otra pantalla sin nada marcado y "Reportar" desactivado;
   "← Volver" devuelve al menú. Google/Microsoft abren su formulario. OakShield → "¿Qué pasa con este
   sitio?" → "Abrir el aviso en GitHub" abre el formulario con el sitio escrito con [.] (no lo envíes).
+- [ ] (1.6.0) Laboratorio `clickfix-lure.html`: marca "I'm not a robot" → aparece el aviso "Esta página te
+  pide ejecutar un comando"; luego "Verify" copia el aviso de OakShield, no el texto. También con
+  `?framed=1` (casilla dentro del marco, botón de copiar fuera). `run-guide.html`: ningún aviso y
+  "Copy" copia `cmd`.
+- [ ] (1.6.0) Abre https://microsoft.com/devicelogin y https://www.google.com/device: sale el aviso del
+  código con "Entendido" (no escribas ningún código). Con Anti-phishing apagado no sale.
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

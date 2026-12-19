@@ -76,3 +76,32 @@ test('lookalike: distance', () => {
   assert.equal(lookalike.distance('pypal', 'paypal'), 1);
   assert.ok(lookalike.distance('abcdefgh', 'paypal') > 2);
 });
+
+test('device code pages: the official pages only, over https', () => {
+  const yes = [
+    'https://login.microsoftonline.com/common/oauth2/deviceauth',
+    'https://login.microsoftonline.com/contoso.onmicrosoft.com/oauth2/deviceauth?x=1',
+    'https://login.microsoftonline.com/organizations/oauth2/v2.0/deviceauth',
+    'https://login.live.com/oauth20_remoteconnect.srf',
+    'https://www.microsoft.com/devicelogin',
+    'https://www.microsoft.com/en-us/link',
+    'https://accounts.google.com/o/oauth2/device/usercode',
+    'https://www.google.com/device',
+    'https://github.com/login/device',
+    'https://github.com/login/device/select_account',
+    'https://login.microsoftonline.com:8443/common/oauth2/deviceauth', // port: still the same host
+  ];
+  const no = [
+    'http://login.microsoftonline.com/common/oauth2/deviceauth', // not https
+    'https://login.microsoftonline.com/common/oauth2/authorize',
+    'https://login.microsoftonline.com.evil.example/common/oauth2/deviceauth',
+    'https://evil.example/common/oauth2/deviceauth',
+    'https://www.microsoft.com/en-us/windows',
+    'https://www.google.com/search?q=device',
+    'https://github.com/login',
+    'https://github.com/someone/device',
+    'not a url', '',
+  ];
+  for (const u of yes) assert.ok(lookalike.isDeviceCodePage(u), u);
+  for (const u of no) assert.ok(!lookalike.isDeviceCodePage(u), u);
+});

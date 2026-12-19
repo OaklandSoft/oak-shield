@@ -39,8 +39,18 @@
   // Unix-style one-liners are common on legitimate docs ("curl … | sh"), so they only count with
   // decoding tricks or the "I am not a robot" bait that ClickFix pages add as a comment.
   const UNIX_PIPE = /\b(curl|wget)\b[^\n|]*\|\s*(ba|z)?sh\b/;
-  const DECODE_RUN = /\bbase64\s+(-d|-D|--decode)\b[^\n]*\|\s*(ba|z)?sh\b|echo\s+[a-z0-9+/=]{40,}\s*\|\s*base64/;
+  // `bash -c "$(curl …)"`: how Homebrew installs, and how fake macOS installers imitate it.
+  const UNIX_SUBST = /\b(ba|z)?sh\s+-c\s+["']?\$\(\s*(curl|wget)\b/;
+  const DECODE_RUN = /\bbase64\s+(-d|-D|--decode)\b[^\n]*\|\s*(ba|z)?sh\b|echo\s+[a-z0-9+/=]{40,}\s*\|\s*base64|\beval\b[^\n]*\bbase64\s+(-d|--decode)\b/;
   const BAIT = /(#|rem\s|::).{0,80}(recaptcha|captcha|i am not a robot|i'm not a robot|no soy un robot|verification|verificaci[oó]n|cloudflare|human check|ray id)/;
+  // A script fetched from a bare IP address: legitimate install guides use a domain.
+  const IP_URL = /https?:\/\/\d{1,3}(\.\d{1,3}){3}(:\d+)?\//;
+  // macOS: AppleScript running shell commands, and a download into a temporary folder that is then
+  // made executable, stripped of its quarantine flag or opened.
+  const MAC = [
+    /\bosascript\b[^\n]*(do shell script|\bcurl\b|\bwget\b|https?:\/\/)/,
+    /\b(curl|wget)\b[^\n]*(\/tmp\/|\/private\/tmp\/|\$tmpdir|\/users\/shared\/)[^\n]*(&&|;)\s*(chmod\s+\+?[0-7x]+|xattr\s+-[cdr]|open\s|\.\/|\/tmp\/|\/private\/tmp\/|\/users\/shared\/)/,
+  ];
 
   /** True when `text` looks like a command meant to be pasted into Win+R, PowerShell or a terminal. */
   function isDangerousCommand(text) {
@@ -48,9 +58,64 @@
     if (s.length < 4) return false;
     if (PS.test(s) && PS_BAD.test(s)) return true;
     for (const re of ALWAYS) if (re.test(s)) return true;
+    for (const re of MAC) if (re.test(s)) return true;
     if (DECODE_RUN.test(s)) return true;
-    if (UNIX_PIPE.test(s) && BAIT.test(s)) return true;
+    if ((UNIX_PIPE.test(s) || UNIX_SUBST.test(s)) && (BAIT.test(s) || IP_URL.test(s))) return true;
     if (BAIT.test(s) && (PS.test(s) || /\bcmd(\.exe)?\b|\bstart\s+\S|\bcurl\b|\bwget\b|https?:\/\//.test(s))) return true;
+    return false;
+  }
+
+  // ---- ClickFix lures: pages that tell the user to run a command themselves ---------------------
+  // Some pages no longer copy the command (which the clipboard guard catches): they show a fake
+  // "verify you are human" check with keyboard steps to open Run / a terminal, paste and press
+  // Enter. Instructions alone are ordinary help pages, a fake check alone is ordinary too: only the
+  // combination counts.
+  const KEY = '(?:\\+|and|y|&|plus|m[aá]s)';
+  const OPEN_SURFACE = [
+    new RegExp(`(?:\\bwin(?:dows)?|⊞|❖)\\s*(?:logo\\s*)?(?:key|tecla|button|bot[oó]n)?\\s*["'“”]?\\s*[⊞❖]?\\s*["'“”]?\\s*${KEY}\\s*["'“”‘’]?\\s*[rx]\\b`),
+    new RegExp(`\\b(?:tecla\\s+(?:de\\s+)?windows|windows\\s+key)\\s*${KEY}\\s*["'“”‘’]?\\s*[rx]\\b`),
+    new RegExp(`(?:\\b(?:cmd|command|comando)|⌘)\\s*${KEY}\\s*(?:space|espacio|barra espaciadora)\\b`),
+    /\b(?:open|launch|start|abr[ae]|abre|abrir|inicia|ejecuta)\b[^.!?\n]{0,40}\b(?:terminal|powershell|command prompt|s[ií]mbolo del sistema|run dialog|cuadro (?:de di[aá]logo )?ejecutar|ventana ejecutar)\b/,
+    /\b(?:file explorer|explorador de archivos)\b[^.!?\n]{0,80}\b(?:address bar|barra de (?:direcciones|direcci[oó]n))\b/,
+  ];
+  const PASTE_STEP = new RegExp(`(?:\\b(?:ctrl|control|cmd|command)|⌘)\\s*${KEY}\\s*["'“”‘’]?\\s*v\\b|\\b(?:paste|pega|pegar|pegue|pegarlo|p[eé]galo)\\b`);
+  const ENTER_STEP = /\b(?:press|hit|tap|pulsa|pulse|presiona|presione|oprime|oprima|toca)\b[^.!?\n]{0,20}\b(?:enter|intro|return|entrar)\b/;
+  // Phrases of the fake check itself, addressed to the user. Not the bare words "CAPTCHA" or
+  // "Cloudflare": help articles about those mention keyboard steps too.
+  const FAKE_CHECK = /i(?: am|'m|’m) not a robot|no soy un robot|verify (?:that )?you(?: are|'re|’re) (?:a )?human|verifica(?:r)? que (?:eres|es) (?:un )?humano|human verification|verificaci[oó]n humana|verification (?:steps|id)\b|pasos de verificaci[oó]n|id de verificaci[oó]n|complete (?:the )?verification|completa(?:r)? la verificaci[oó]n|bot verification/;
+
+  // The fake check and the steps sit together in one small box; a help article that happens to have
+  // a CAPTCHA form somewhere else on the page does not count. reCAPTCHA's required legal line
+  // ("protected by reCAPTCHA") is not a check at all.
+  const NEAR = 400;
+  const STEP_SPAN = 300;
+  const LEGAL = /(?:protected by|protegido por|usa) (?:google )?(?:re)?captcha/g;
+  function positions(re, s) {
+    const g = new RegExp(re.source, 'g');
+    const out = [];
+    let m;
+    while ((m = g.exec(s)) && out.length < 50) {
+      out.push(m.index);
+      if (m.index === g.lastIndex) g.lastIndex++;
+    }
+    return out;
+  }
+
+  /** True when visible page text walks the user through running a command to "verify" them. */
+  function looksLikeCommandLure(text) {
+    const s = String(text || '').slice(0, 50000).toLowerCase()
+      .replace(/[＋﹢➕]/g, '+')
+      .replace(/\s+/g, ' ')
+      .replace(LEGAL, ' ');
+    const checks = positions(FAKE_CHECK, s);
+    if (!checks.length) return false;
+    for (const re of OPEN_SURFACE) {
+      for (const p of positions(re, s)) {
+        if (!checks.some((c) => Math.abs(c - p) <= NEAR)) continue;
+        const steps = s.slice(p, p + STEP_SPAN);
+        if (PASTE_STEP.test(steps) || ENTER_STEP.test(steps)) return true;
+      }
+    }
     return false;
   }
 
@@ -178,7 +243,7 @@
   }
 
   G.__oakSafety = Object.freeze({
-    normalizeCommand, isDangerousCommand, isDangerousScheme, schemeOf, scamTextScore, isTechScam,
+    normalizeCommand, isDangerousCommand, looksLikeCommandLure, isDangerousScheme, schemeOf, scamTextScore, isTechScam,
     looksLikeFakeUpdate, classifyFile, decideDownload, baseName, DANGEROUS_SCHEMES, DANGEROUS_EXT,
   });
 })();
