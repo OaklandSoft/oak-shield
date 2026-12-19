@@ -4,13 +4,14 @@
 // through it (it validates). User-provided text is inserted with textContent only.
 import { withPin } from '../ui/pin.js';
 
-const $ = (id) => document.getElementById(id);
+// Elements by id: each page knows which kind of element each id is (input, button…).
+const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 const t = (key, subs) => chrome.i18n.getMessage(key, subs) || key;
 const { site } = globalThis.__oakShared;
 
 document.documentElement.lang = chrome.i18n.getUILanguage();
 document.title = 'OakShield – ' + t('optionsTitle');
-for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-i18n]'))) el.textContent = t(el.dataset.i18n);
 $('add-site-input').placeholder = t('optAddSitePlaceholder');
 $('site-filter').placeholder = t('optFilter');
 

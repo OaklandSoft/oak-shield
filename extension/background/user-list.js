@@ -11,6 +11,7 @@ import { getSiteSet, setInSiteSet } from './settings.js';
 
 export const USER_RULE_ID = 1;
 const USER_PRIORITY = 2; // same as the static lists: above the HTTPS upgrade, below "continue" exceptions
+/** @type {`${chrome.declarativeNetRequest.ResourceType}`[]} */
 const ALL_TYPES = ['main_frame', 'sub_frame', 'script', 'xmlhttprequest', 'image', 'media', 'object', 'websocket',
   'stylesheet', 'font', 'ping', 'other'];
 

@@ -41,6 +41,7 @@ async function probe(timeoutMs) {
     pc.addEventListener('icecandidate', (e) => {
       if (e.candidate && e.candidate.candidate) candidates.push(e.candidate.candidate);
     });
+    /** @type {Promise<void>} */
     const done = new Promise((resolve) => {
       const timer = setTimeout(resolve, timeoutMs);
       pc.addEventListener('icegatheringstatechange', () => {

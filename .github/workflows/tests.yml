@@ -24,6 +24,8 @@ jobs:
       - run: npm ci
       - name: Lint (mistakes and unsafe code)
         run: npm run lint
+      - name: Type check
+        run: npm run typecheck
       - name: Install Chromium for the tests
         run: npx playwright-core install --with-deps chromium
       - name: Unit tests

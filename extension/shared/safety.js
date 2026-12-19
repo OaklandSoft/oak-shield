@@ -162,7 +162,8 @@
    * Fake tech-support verdict. Text alone is never enough (legitimate support articles have phone
    * numbers and the word "virus"): the page must also be trapping the user.
    * @param {string} text  visible page text
-   * @param {object} sig   { fullscreen, keyboardLock, pointerLock, beforeunload, alertLoop, historySpam, audio }
+   * @param {{ fullscreen?: boolean, keyboardLock?: boolean, pointerLock?: boolean, beforeunload?: boolean,
+   *   alertLoop?: boolean, historySpam?: boolean, audio?: boolean }} [sig]  what the page is doing to trap the user
    */
   function isTechScam(text, sig = {}) {
     const { score, phone } = scamTextScore(text);
@@ -231,6 +232,8 @@
    * @param {boolean} p.fromPage the download came from a web page (not typed / a bookmark)
    * @param {boolean} p.clicked  the user clicked in that page shortly before
    * @param {boolean} p.fakeUpdatePage that page looks like a fake "update your browser" page
+   * @param {boolean} [p.downloads]  "Dangerous downloads" is on (default true)
+   * @param {boolean} [p.fakeUpdate] "Fake browser updates" is on (default true)
    */
   function decideDownload({ name, url, fromPage, clicked, fakeUpdatePage, downloads = true, fakeUpdate = true }) {
     const f = classifyFile(name);

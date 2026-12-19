@@ -123,7 +123,7 @@ async function fetchIndex() {
 }
 
 export async function getListMeta() {
-  const { listUpdate } = await chrome.storage.local.get('listUpdate');
+  const { listUpdate } = /** @type {Record<string, any>} */ (await chrome.storage.local.get('listUpdate'));
   return listUpdate && typeof listUpdate === 'object' ? listUpdate : { lists: {} };
 }
 

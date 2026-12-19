@@ -25,13 +25,13 @@ function serial(fn) {
 }
 
 async function getPin() {
-  const r = await chrome.storage.local.get(PIN_KEY);
+  const r = /** @type {Record<string, any>} */ (await chrome.storage.local.get(PIN_KEY)); // checked below
   const p = r[PIN_KEY];
   return p && typeof p === 'object' && p.pin ? p : null;
 }
 
 async function getLock() {
-  const r = await chrome.storage.local.get(LOCK_KEY);
+  const r = /** @type {Record<string, any>} */ (await chrome.storage.local.get(LOCK_KEY)); // checked below
   const l = r[LOCK_KEY];
   return { failures: Number(l && l.failures) || 0, until: Number(l && l.until) || 0 };
 }

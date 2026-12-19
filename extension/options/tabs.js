@@ -6,7 +6,7 @@
 import { t } from './options.js';
 
 const nav = document.getElementById('nav');
-const links = [...nav.querySelectorAll('a[href^="#"]')];
+const links = [.../** @type {NodeListOf<HTMLAnchorElement>} */ (nav.querySelectorAll('a[href^="#"]'))];
 const ids = links.map((a) => a.hash.slice(1));
 const DEFAULT_TAB = 'general';
 const baseTitle = 'OakShield – ' + t('optionsTitle');

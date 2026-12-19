@@ -169,7 +169,7 @@
     while (n && guard++ < 20) {
       const hit = A(closest, n, [sel]);
       if (hit) return hit;
-      const root = A(getRootNode, n, []);
+      const root = /** @type {ShadowRoot} */ (A(getRootNode, n, [])); // a document has no host
       n = root && root.host ? root.host : null;
     }
     return null;
@@ -431,17 +431,34 @@
   }
 
   /**
-   * @param {object} p
-   * @param {'smart'|'strict'|'ask'|'off'} p.mode
-   * @param {string} p.sourceUrl  page that opens the popup
-   * @param {string} p.targetUrl  first URL of the new window/tab
-   * @param {object} [p.click]    last trusted click: {kind,t,href,hrefAtClick,interactive,overlay}
-   * @param {number} p.now
-   * @returns {{verdict:'allow'|'block'|'defer', reason:string}}
+   * The user's last trusted click, as the page guard records it.
+   * @typedef {object} Click
+   * @property {string} [kind]          'click', 'auxclick', 'contextmenu'…
+   * @property {number} [t]             when it happened (ms)
+   * @property {string} [href]          link under the click, if any
+   * @property {string} [hrefAtClick]   that link's address at the moment of the click
+   * @property {boolean} [interactive]  on a button, link or other control
+   * @property {boolean} [overlay]      on an invisible layer over the page
+   * @property {boolean} [mod]         Ctrl, Shift or Cmd held ("open in a new tab")
+   * @property {number} [button]        1 for the middle button
    */
+  /**
+   * What a popup or navigation decision looks at.
+   * @typedef {object} OpenInput
+   * @property {string} mode        'smart', 'strict', 'ask' or 'off'
+   * @property {string} sourceUrl   page that opens the popup or navigates
+   * @property {string} [targetUrl] first URL of the new window/tab, or where the page goes
+   * @property {Click} [click]      last trusted click
+   * @property {number} now
+   */
+
   // "Ask" mode: everything Strict allows is held for the user's OK too, except what needs the real
   // popup (sign-in / payment, which talk back to the opener) and explicit "open in a new tab"
   // gestures on the link itself: middle-click, Ctrl/Shift/Cmd+click, or the context menu.
+  /**
+   * @param {OpenInput} p
+   * @returns {{verdict: string, reason: string}} verdict: 'allow', 'block' or 'defer'
+   */
   function decidePopup(p) {
     if (p.mode !== 'ask') return decidePopupBase(p);
     const v = decidePopupBase({ ...p, mode: 'strict' });
@@ -450,11 +467,13 @@
     return verdict('block', 'ask-popup');
   }
 
+  /** @param {Click} [click] */
   function explicitNewTab(click) {
     if (!click) return false;
     return click.kind === 'contextmenu' || (click.kind === 'auxclick' && click.button === 1) || click.mod === true;
   }
 
+  /** @param {OpenInput} p */
   function decidePopupBase({ mode, sourceUrl, targetUrl, click, now }) {
     if (mode === 'off') return verdict('allow', 'site-off');
     const target = String(targetUrl || '');
@@ -488,7 +507,10 @@
     return verdict('block', 'cross-site-popup');
   }
 
-  // A popup that starts as about:blank (its real URL is set later by script).
+  /**
+   * A popup that starts as about:blank (its real URL is set later by script).
+   * @param {{ mode: string, click?: Click, now: number }} p
+   */
   function decideBlankPopup({ mode, click, now }) {
     if (mode === 'off') return verdict('allow', 'site-off');
     if (mode === 'strict' || mode === 'ask') return verdict('block', 'blank-popup');
@@ -499,9 +521,9 @@
 
   /**
    * Same-tab navigation of the top page to another site (phase 2).
-   * @param {object} p
-   * @param {boolean} p.userInitiated  true when the user activated a link / submitted a form natively
-   * @param {number} [p.lastPopupAt]   when this page last opened a popup (tab-under detection)
+   * @param {OpenInput & { userInitiated?: boolean, lastPopupAt?: number }} p
+   *   userInitiated: the user activated a link / submitted a form natively;
+   *   lastPopupAt: when this page last opened a popup (tab-under detection)
    */
   function decideNavigation({ mode: siteMode, sourceUrl, targetUrl, click, now, userInitiated, lastPopupAt }) {
     const mode = siteMode === 'ask' ? 'strict' : siteMode; // same-tab rules: Ask behaves like Strict
@@ -839,7 +861,7 @@
       // Ask mode: the user's own plain click on a link/submit button that would open another
       // window is held as well (the browser would open it natively, without calling window.open).
       // Middle-click and Ctrl/Shift/Cmd+click are explicit "new tab" requests and pass.
-      A(nativeAddListener, win, ['click', (ev) => {
+      A(nativeAddListener, win, ['click', (/** @type {MouseEvent} */ ev) => {
         if (!ev.isTrusted || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
         if (blocksSyntheticActivation(win, dom.elementFrom(ev))) ev.preventDefault();
       }, { capture: true }]);

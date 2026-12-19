@@ -5,7 +5,8 @@
 import { withPin } from '../ui/pin.js';
 import { REPORT_DANGEROUS, mistakeReport, openOakReport, openReport, reportDomain } from '../ui/report.js';
 
-const $ = (id) => document.getElementById(id);
+// Elements by id: each page knows which kind of element each id is (input, button…).
+const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 const t = (key, subs) => chrome.i18n.getMessage(key, subs) || key;
 
 async function rawSend(msg) {

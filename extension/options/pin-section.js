@@ -4,7 +4,8 @@
 // (as a PBKDF2 hash) by the background; this page never keeps it.
 import { addRenderer, send, change, el, t, showError, showStatus } from './options.js';
 
-const $ = (id) => document.getElementById(id);
+// Elements by id: each page knows which kind of element each id is (input, button…).
+const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 
 function pinForm(id, submitLabel, onPin) {
   const form = el('form', { class: 'add-row', id });

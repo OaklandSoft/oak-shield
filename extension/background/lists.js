@@ -24,6 +24,7 @@ export const RULESET_TOGGLES = Object.freeze({ malware: 'listMalware', ads: 'lis
 const RECORD_TTL_MS = 15 * 60 * 1000;
 const EXCEPTION_PRIORITY = 100;
 const MAX_EXCEPTIONS = 500;
+/** @type {`${chrome.declarativeNetRequest.ResourceType}`[]} */
 const ALL_TYPES = ['main_frame', 'sub_frame', 'script', 'xmlhttprequest', 'image', 'media', 'object', 'websocket',
   'stylesheet', 'font', 'ping', 'other'];
 
@@ -49,7 +50,7 @@ export function syncRulesets() {
  */
 async function doSync() {
   const toggles = await getToggles();
-  const [{ listUpdate, listRules }, bundled] = await Promise.all([chrome.storage.local.get(['listUpdate', 'listRules']), bundledLists()]);
+  const [{ listUpdate, listRules }, bundled] = /** @type {[Record<string, any>, any]} */ (await Promise.all([chrome.storage.local.get(['listUpdate', 'listRules']), bundledLists()]));
   const active = { ...(listRules && typeof listRules === 'object' ? listRules : {}) };
   const enable = [];
   const disable = [];

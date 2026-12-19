@@ -5,7 +5,8 @@
 import { addRenderer, send, el, t } from './options.js';
 import { NEWS, NEWS_KINDS, NEWS_SHOWN, CHANGELOG_URL, CHANGELOG_URL_ES } from './news-data.js';
 
-const $ = (id) => document.getElementById(id);
+// Elements by id: each page knows which kind of element each id is (input, button…).
+const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 const lang = chrome.i18n.getUILanguage();
 const current = chrome.runtime.getManifest().version;
 const dateFormat = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });

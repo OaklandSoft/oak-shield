@@ -62,7 +62,7 @@
     while (n && guard++ < 20) {
       const hit = A(closest, n, [sel]);
       if (hit) return hit;
-      const root = A(getRootNode, n, []);
+      const root = /** @type {ShadowRoot} */ (A(getRootNode, n, [])); // a document has no host
       n = root && root.host ? root.host : null;
     }
     return null;

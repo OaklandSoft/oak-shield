@@ -38,7 +38,7 @@ function validSiteModes(raw) {
 export async function getSettings() {
   if (cache) return cache;
   const g = gen;
-  const s = await chrome.storage.local.get(['defaultMode', 'siteModes']);
+  const s = /** @type {Record<string, any>} */ (await chrome.storage.local.get(['defaultMode', 'siteModes'])); // checked below
   const value = {
     defaultMode: MODES.includes(s.defaultMode) && s.defaultMode !== 'off' ? s.defaultMode : DEFAULTS.defaultMode,
     siteModes: validSiteModes(s.siteModes),
@@ -90,7 +90,7 @@ let prefCache = null;
 async function prefs() {
   if (prefCache) return prefCache;
   const g = prefGen;
-  const s = await chrome.storage.local.get(['noticeMode', 'noticeMuted', 'noticeDismissals', 'allowedDestinations']);
+  const s = /** @type {Record<string, any>} */ (await chrome.storage.local.get(['noticeMode', 'noticeMuted', 'noticeDismissals', 'allowedDestinations'])); // checked below
   const value = {
     noticeMode: NOTICE_MODES.includes(s.noticeMode) ? s.noticeMode : 'smart',
     noticeMuted: s.noticeMuted && typeof s.noticeMuted === 'object' ? s.noticeMuted : {},
@@ -258,6 +258,6 @@ export async function importSettings(data) {
 }
 
 export async function resetSettings() {
-  await chrome.storage.local.remove(RESET_KEYS);
+  await chrome.storage.local.remove([...RESET_KEYS]);
   invalidate(); invalidatePrefs(); invalidateToggles();
 }

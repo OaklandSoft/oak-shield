@@ -8,7 +8,8 @@
 import { addRenderer, t } from './options.js';
 import { detectFrom } from './browser-detect.js';
 
-const $ = (id) => document.getElementById(id);
+// Elements by id: each page knows which kind of element each id is (input, button…).
+const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 
 for (const b of document.querySelectorAll('#center button.copy')) b.textContent = t('centerCopy');
 
@@ -71,7 +72,7 @@ function openPage(url) {
 
 function showGuide(browser) {
   const g = GUIDES[browser];
-  for (const b of document.querySelectorAll('#browser-pick button')) b.setAttribute('aria-selected', String(b.dataset.browser === browser));
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#browser-pick button'))) b.setAttribute('aria-selected', String(b.dataset.browser === browser));
   $('dns-steps').replaceChildren(...g.dnsSteps.map((k) => el('li', '', t(k, g.dnsPage ? [g.dnsPage] : undefined))));
   $('dns-open').textContent = g.dnsLabel ? t(g.dnsLabel) : t('centerOpenPage', [g.dnsPage]);
   $('dns-open').onclick = () => openPage(g.dnsOpen);
@@ -119,9 +120,9 @@ function renderStatus(s) {
   );
 }
 
-for (const b of document.querySelectorAll('#browser-pick button')) b.addEventListener('click', () => showGuide(b.dataset.browser));
+for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#browser-pick button'))) b.addEventListener('click', () => showGuide(b.dataset.browser));
 let copiedTimer = null;
-for (const b of document.querySelectorAll('#center button.copy')) {
+for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#center button.copy'))) {
   b.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText($(b.dataset.copy).textContent);

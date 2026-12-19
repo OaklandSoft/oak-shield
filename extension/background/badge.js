@@ -26,6 +26,11 @@ let seq = 0;
 
 const KINDS = new Set(['popup', 'redirect', 'download', 'clipboard', 'protocol', 'scam', 'push', 'phishing', 'overlay']);
 
+/**
+ * Adds a block to the tab's log and badge.
+ * @param {number} tabId
+ * @param {{ url?: string, reason?: string, src?: string, kind?: string, file?: string, token?: number }} block
+ */
 export async function recordBlocked(tabId, { url, reason, src, kind, file, token }) {
   await state.ready;
   const entry = {

@@ -59,7 +59,8 @@
   const trapWatcher = new MutationObserver((records) => {
     for (const r of records) {
       try {
-        if (getComputedStyle(r.target).display !== 'none') keepHidden(r.target);
+        const target = /** @type {Element} */ (r.target); // attribute records: always an element
+        if (getComputedStyle(target).display !== 'none') keepHidden(target);
       } catch (_) { /* element gone */ }
     }
   });
@@ -94,7 +95,7 @@
   let passwordSeen = false;
   addEventListener('focusin', (ev) => {
     if (passwordSeen || !ev.isTrusted) return;
-    const el = ev.composedPath ? ev.composedPath()[0] : ev.target;
+    const el = /** @type {HTMLInputElement} */ (ev.composedPath ? ev.composedPath()[0] : ev.target);
     if (el && el.localName === 'input' && String(el.type).toLowerCase() === 'password') {
       passwordSeen = true;
       if (suspicious()) send({ type: 'oak:phishCheck', trigger: 'password' });
@@ -188,7 +189,8 @@
     reports.push(now);
     let data;
     try {
-      data = JSON.parse(typeof ev.detail === 'string' ? ev.detail : '');
+      const detail = /** @type {CustomEvent} */ (ev).detail;
+      data = JSON.parse(typeof detail === 'string' ? detail : '');
     } catch (_) {
       return;
     }

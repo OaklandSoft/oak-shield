@@ -9,12 +9,16 @@ export const UPGRADE_REGEX = `^http://${HOST}([a-z]${HOST}\\.|\\.${HOST}[a-z])`;
 export const LOCAL_SUFFIXES = Object.freeze(['localhost', 'local', 'lan', 'home', 'home.arpa', 'internal', 'intranet',
   'corp', 'localdomain', 'test', 'invalid', 'example']);
 
-/** The session rule: top-frame http:// loads → https://, except local names and exceptions. */
+/**
+ * The session rule: top-frame http:// loads → https://, except local names and exceptions.
+ * @param {string[]} exceptions
+ * @returns {chrome.declarativeNetRequest.Rule}
+ */
 export function buildUpgradeRule(exceptions) {
   return {
     id: HTTPS_RULE_ID,
     priority: 1,
-    action: { type: 'upgradeScheme' },
+    action: { type: /** @type {const} */ ('upgradeScheme') },
     condition: {
       regexFilter: UPGRADE_REGEX,
       resourceTypes: ['main_frame'],

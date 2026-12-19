@@ -268,7 +268,7 @@
       // Ask mode: the user's own plain click on a link/submit button that would open another
       // window is held as well (the browser would open it natively, without calling window.open).
       // Middle-click and Ctrl/Shift/Cmd+click are explicit "new tab" requests and pass.
-      A(nativeAddListener, win, ['click', (ev) => {
+      A(nativeAddListener, win, ['click', (/** @type {MouseEvent} */ ev) => {
         if (!ev.isTrusted || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
         if (blocksSyntheticActivation(win, dom.elementFrom(ev))) ev.preventDefault();
       }, { capture: true }]);

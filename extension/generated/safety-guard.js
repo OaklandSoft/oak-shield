@@ -167,7 +167,8 @@
    * Fake tech-support verdict. Text alone is never enough (legitimate support articles have phone
    * numbers and the word "virus"): the page must also be trapping the user.
    * @param {string} text  visible page text
-   * @param {object} sig   { fullscreen, keyboardLock, pointerLock, beforeunload, alertLoop, historySpam, audio }
+   * @param {{ fullscreen?: boolean, keyboardLock?: boolean, pointerLock?: boolean, beforeunload?: boolean,
+   *   alertLoop?: boolean, historySpam?: boolean, audio?: boolean }} [sig]  what the page is doing to trap the user
    */
   function isTechScam(text, sig = {}) {
     const { score, phone } = scamTextScore(text);
@@ -236,6 +237,8 @@
    * @param {boolean} p.fromPage the download came from a web page (not typed / a bookmark)
    * @param {boolean} p.clicked  the user clicked in that page shortly before
    * @param {boolean} p.fakeUpdatePage that page looks like a fake "update your browser" page
+   * @param {boolean} [p.downloads]  "Dangerous downloads" is on (default true)
+   * @param {boolean} [p.fakeUpdate] "Fake browser updates" is on (default true)
    */
   function decideDownload({ name, url, fromPage, clicked, fakeUpdatePage, downloads = true, fakeUpdate = true }) {
     const f = classifyFile(name);
@@ -396,7 +399,7 @@
 
     function selectedText() {
       try {
-        const el = myDocument.activeElement;
+        const el = /** @type {HTMLInputElement | HTMLTextAreaElement} */ (myDocument.activeElement);
         if (el && (el.localName === 'textarea' || el.localName === 'input') && typeof el.selectionStart === 'number') {
           return String(el.value).slice(el.selectionStart, el.selectionEnd);
         }
@@ -406,7 +409,7 @@
 
     const nativeSetData = DTP && DTP.setData;
     for (const type of ['copy', 'cut']) {
-      A(nativeAddListener, myWindow, [type, (ev) => {
+      A(nativeAddListener, myWindow, [type, (/** @type {ClipboardEvent} */ ev) => {
         if (!scriptCopy) return; // the user's own copy
         if (!blocked(selectedText())) return;
         try {
@@ -426,7 +429,7 @@
     A(nativeAddListener, myWindow, ['click', (ev) => {
       try {
         const path = ev.composedPath();
-        for (const n of path) {
+        for (const n of /** @type {Element[]} */ (path)) {
           if (n && (n.localName === 'a' || n.localName === 'area') && n.getAttribute) {
             const href = n.getAttribute('href') || '';
             if (isBad(href)) { ev.preventDefault(); ev.stopImmediatePropagation(); blockUrl(href); }
@@ -437,7 +440,8 @@
     }, { capture: true }]);
     A(nativeAddListener, myWindow, ['auxclick', (ev) => {
       try {
-        const a = ev.target && ev.target.closest && ev.target.closest('a[href],area[href]');
+        const target = /** @type {Element} */ (ev.target);
+        const a = target && target.closest && target.closest('a[href],area[href]');
         if (a && isBad(a.getAttribute('href'))) { ev.preventDefault(); blockUrl(a.getAttribute('href')); }
       } catch (_) { /* ignore */ }
     }, { capture: true }]);
@@ -531,7 +535,7 @@
       try { if (myDocument.fullscreenElement) myDocument.exitFullscreen().catch(() => {}); } catch (_) { /* ignore */ }
       try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (_) { /* ignore */ }
       try { if (myDocument.pointerLockElement) myDocument.exitPointerLock(); } catch (_) { /* ignore */ }
-      try { for (const m of myDocument.querySelectorAll('audio,video')) { m.pause(); m.muted = true; } } catch (_) { /* ignore */ }
+      try { for (const m of /** @type {NodeListOf<HTMLMediaElement>} */ (myDocument.querySelectorAll('audio,video'))) { m.pause(); m.muted = true; } } catch (_) { /* ignore */ }
       for (const c of contexts) { try { c.suspend(); } catch (_) { /* ignore */ } }
       try { myWindow.onbeforeunload = null; } catch (_) { /* ignore */ }
     }

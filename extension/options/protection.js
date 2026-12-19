@@ -19,6 +19,7 @@ function formatDate(value, withTime) {
   // A bundled list has a day ("2026-12-11"), a downloaded one a moment.
   const d = typeof value === 'number' ? new Date(value) : new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T12:00:00' : value);
   if (Number.isNaN(d.getTime())) return String(value);
+  /** @type {Intl.DateTimeFormatOptions} */
   const opts = { day: 'numeric', month: 'long', year: 'numeric' };
   if (withTime) Object.assign(opts, { hour: '2-digit', minute: '2-digit' });
   return d.toLocaleString(locale(), opts);
@@ -271,7 +272,8 @@ function renderWebRtcCheck() {
     const host = r.host || '';
     // Protected while OakShield's switch is off: the browser's own setting (Brave has one) or another
     // extension does it. Said so, or the switch would look useless.
-    const switchOn = !!(document.getElementById('tg-webrtc') || {}).checked;
+    const webrtcSwitch = /** @type {HTMLInputElement | null} */ (document.getElementById('tg-webrtc'));
+    const switchOn = !!(webrtcSwitch && webrtcSwitch.checked);
     if (r.status === 'protected') { text.className = 'progress-text ok'; text.textContent = t(switchOn ? 'optWebrtcProtected' : 'optWebrtcProtectedByBrowser', [host]); }
     else if (r.status === 'hidden') { text.className = 'progress-text failed'; text.textContent = r.count === 1 ? t('optWebrtcHiddenOne', [host]) : t('optWebrtcHidden', [String(r.count), host]); }
     else if (r.status === 'exposed') { text.className = 'progress-text failed'; text.textContent = t('optWebrtcExposed', [r.addresses.join(', '), host]); }

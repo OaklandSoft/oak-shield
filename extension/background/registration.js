@@ -46,8 +46,9 @@ async function doSync() {
 
   // The default mode covers every site except those with their own mode; each other mode is
   // registered for its own sites only. Sites switched off get no page-level guard.
-  const base = { runAt: 'document_start', allFrames: true, world: 'MAIN', persistAcrossSessions: true };
+  const base = /** @type {const} */ ({ runAt: 'document_start', allFrames: true, world: 'MAIN', persistAcrossSessions: true });
   const others = Object.keys(groups).filter((m) => m !== defaultMode).flatMap((m) => groups[m]);
+  /** @type {chrome.scripting.RegisteredContentScript[]} */
   const wanted = [{ ...base, id: IDS[defaultMode], js: JS[defaultMode], matches: ['<all_urls>'], excludeMatches: patternsFor(others) }];
   for (const m of Object.keys(IDS)) {
     if (m !== defaultMode && groups[m].length) wanted.push({ ...base, id: IDS[m], js: JS[m], matches: patternsFor(groups[m]) });

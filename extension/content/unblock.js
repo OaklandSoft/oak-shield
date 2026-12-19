@@ -126,13 +126,14 @@
   }
 
   function closeModals(ctx) {
-    for (const d of doc.querySelectorAll('dialog[open]')) {
+    for (const d of /** @type {NodeListOf<HTMLDialogElement>} */ (doc.querySelectorAll('dialog[open]'))) {
       try {
         if (d.matches(':modal')) takeAway(d, 'dialog', ctx, () => d.close());
       } catch (_) { /* ignore */ }
     }
+    /** @type {ArrayLike<HTMLElement> & Iterable<HTMLElement>} */
     let open = [];
-    try { open = doc.querySelectorAll(':popover-open'); } catch (_) { /* unsupported */ }
+    try { open = /** @type {NodeListOf<HTMLElement>} */ (doc.querySelectorAll(':popover-open')); } catch (_) { /* unsupported */ }
     for (const p of open) {
       if (p.localName === OWN) continue;
       try { takeAway(p, 'popover', ctx, () => p.hidePopover()); } catch (_) { /* ignore */ }

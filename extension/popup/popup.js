@@ -4,11 +4,12 @@
 import { withPin } from '../ui/pin.js';
 import { REPORT_DANGEROUS, openOakReport, openReport, reportDomain } from '../ui/report.js';
 
-const $ = (id) => document.getElementById(id);
+// Elements by id: each page knows which kind of element each id is (input, button…).
+const $ = (/** @type {string} */ id) => /** @type {any} */ (document.getElementById(id));
 const t = (key) => chrome.i18n.getMessage(key) || key;
 
 document.documentElement.lang = chrome.i18n.getUILanguage();
-for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-i18n]'))) el.textContent = t(el.dataset.i18n);
 
 $('open-options').title = t('openSettings');
 $('open-options').setAttribute('aria-label', t('openSettings'));
@@ -46,7 +47,7 @@ function shortUrl(url) {
 function renderMode(mode) {
   // The header logo takes the colour of this site's mode, like the toolbar icon.
   if (['smart', 'strict', 'ask', 'off'].includes(mode)) $('brand-logo').src = `../icons/state/${mode}-64.png`;
-  for (const b of document.querySelectorAll('#modes button')) {
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#modes button'))) {
     b.setAttribute('aria-checked', String(b.dataset.mode === mode));
   }
   $('help').textContent = t({ smart: 'helpSmart', strict: 'helpStrict', ask: 'helpAsk', off: 'helpOff' }[mode]);
@@ -178,7 +179,7 @@ function setupSiteCard(tab, state) {
 let hiddenForReport = [];
 function showReportScreen(show) {
   if (show) {
-    hiddenForReport = [...document.body.children].filter((el) => !el.hidden && el.tagName !== 'SCRIPT'
+    hiddenForReport = [.../** @type {HTMLCollectionOf<HTMLElement>} */ (document.body.children)].filter((el) => !el.hidden && el.tagName !== 'SCRIPT'
       && !el.classList.contains('brand') && el.id !== 'report-screen');
     for (const el of hiddenForReport) el.hidden = true;
   } else {
@@ -207,7 +208,10 @@ function choice(name, value, text, detail) {
   return label;
 }
 
-const checked = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+const checked = (name) => {
+  const input = /** @type {HTMLInputElement | null} */ (document.querySelector(`input[name="${name}"]:checked`));
+  return input ? input.value : undefined;
+};
 
 // Step 1: who to tell. Google and Microsoft open their own form (the address is copied for it);
 // OakShield goes to step 2. OakShield is only offered for a site a block list can hold (no IPs).
@@ -318,7 +322,7 @@ async function main() {
     }
   });
 
-  for (const b of document.querySelectorAll('#modes button')) {
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#modes button'))) {
     b.addEventListener('click', async () => {
       const mode = b.dataset.mode;
       try {
