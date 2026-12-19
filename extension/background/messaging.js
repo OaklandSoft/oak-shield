@@ -22,6 +22,9 @@ import { checkLists, getListStatus } from './list-update.js';
 import { onPhishCheck, onDeviceCodeCheck } from './phishing.js';
 import { notifyBlock, openBlocked, handleNoticeAction, onOverlayHidden } from './notices.js';
 import { getNewsPending, markNewsSeen } from './news.js';
+// With a PIN set, the messages marked "pin" there need the unlock window (see pin.js). Reading
+// state, the overlay tool and "open once" from the popup's log stay free.
+import { NEEDS_PIN } from './message-types.js';
 
 const { site, policy } = globalThis.__oakShared;
 const EXTENSION_ORIGIN = chrome.runtime.getURL('');
@@ -55,11 +58,6 @@ const NOTICE_ACTIONS = new Set(['once', 'always', 'dismiss', 'leave', 'trust']);
 // What the page-world guards may report (downloads and look-alike warnings come from the background).
 const PAGE_SAFETY_KINDS = new Set(['clipboard', 'protocol', 'scam', 'push']);
 
-// With a PIN set, these need the unlock window (see pin.js). Reading state, the overlay tool and
-// "open once" from the popup's log stay free.
-const NEEDS_PIN = new Set(['oak:setMode', 'oak:setDefaultMode', 'oak:setNoticeMode', 'oak:setMuted', 'oak:removeAllowed',
-  'oak:clearSiteMode', 'oak:setToggle', 'oak:importSettings', 'oak:resetSettings', 'oak:setPhishingTrusted',
-  'oak:setPushAllowed', 'oak:setAutoOverlay', 'oak:setHttpsException', 'oak:removeHttpsSession', 'oak:removeListException', 'oak:setUserBlocked', 'oak:blockTabSite']);
 
 async function handleUi(msg) {
   if (NEEDS_PIN.has(msg.type)) await requireUnlocked();

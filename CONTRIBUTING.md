@@ -19,8 +19,16 @@ code and translations.
    `extension/_locales/es`.
 3. After you edit `extension/shared/`, `extension/content/main-world.js` or
    `extension/content/safety-main.js`, run `npm run build`.
-4. Run the tests: `npm test` and `npm run test:e2e`. A new protection technique needs a test page
-   in `tests/lab/pages/` and an end-to-end test.
+4. Run the checks and the tests: `npm run lint`, `npm run typecheck`, `npm test` and
+   `npm run test:e2e`. A new protection technique needs a test page in `tests/lab/pages/` and an
+   end-to-end test.
+   - The code is plain JavaScript, checked by TypeScript (`tsconfig.json`): describe what a
+     function takes and returns with JSDoc comments (`/** @param {string} url */`) where it helps.
+     Browser features missing from the standard types go in `types/browser.d.ts`.
+   - The linter refuses code that could turn a page's text into code or HTML (`innerHTML`,
+     `eval`, `document.write`…): build elements and use `textContent`.
+   - Messages between the parts of the extension are listed in
+     `extension/background/message-types.js`; add a new one there.
 5. Keep the project's rules: no remote code, no telemetry, no data sent anywhere, and only the
    permissions that are really needed.
 6. Sign off every commit (see below) and open a pull request.

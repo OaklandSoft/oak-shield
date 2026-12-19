@@ -354,8 +354,6 @@
         destSite: String(n.destSite || ''),
       };
       render(current);
-    } else if (msg.type === 'oak:noticeHide') {
-      hide();
     } else if (msg.type === 'oak:scamWarning') {
       current = { id: String(msg.id || ''), scam: true, lure: msg.variant === 'lure' };
       renderScam(current);
