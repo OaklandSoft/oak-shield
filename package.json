@@ -16,7 +16,8 @@
     "browser": "playwright-core install chromium",
     "lists": "node scripts/build-lists.mjs",
     "package": "node scripts/build.mjs && node scripts/package.mjs",
-    "store-images": "node scripts/screenshots.mjs --lang=es && node scripts/store-images.mjs"
+    "store-images": "node scripts/screenshots.mjs --lang=es && node scripts/store-images.mjs",
+    "set-version": "node scripts/version.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.0"

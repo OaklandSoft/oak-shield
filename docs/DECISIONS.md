@@ -240,7 +240,7 @@ requiere.
   con TypeScript sobre JavaScript (`npm run typecheck`, tipos en comentarios JSDoc), linter con reglas
   de seguridad (`npm run lint`: sin `innerHTML`, `eval`, `document.write`…), registro de mensajes
   (`background/message-types.js`) con prueba de que cada mensaje tiene quien lo responda, prueba de
-  textos en los dos idiomas y `npm run version X.Y.Z` para lo mecánico de cada versión. Las
+  textos en los dos idiomas y `npm run set-version X.Y.Z` para lo mecánico de cada versión. Las
   herramientas son solo de desarrollo y nunca van en el paquete. Se descartan TypeScript completo
   (se reabre si el código pasa de ~20 000 líneas o hay varios colaboradores habituales),
   WebAssembly y frameworks.
