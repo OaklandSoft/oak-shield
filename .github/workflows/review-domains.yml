@@ -1,27 +1,40 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 #
-# Records a hand review of popular domains (the "Block lists" review issue lists them): adds them to
-# "block" or "allow" in scripts/list-review.json, saves the change on main and desarrollo, and runs
-# "Block lists" to publish the result.
+# Records a hand review of domains in scripts/list-review.json, the one list for every review: popular
+# domains found in the block lists (the "Block lists" review issue lists them) and domains reported
+# by users. Saves the change on main and desarrollo, runs "Block lists" to publish the result and,
+# when an issue is given, answers it and closes it. Nothing is blocked without this hand review.
 name: Review domains
 
 on:
   workflow_dispatch:
     inputs:
       decision:
-        description: 'block: malicious. allow: legitimate.'
+        description: >-
+          block: popular domain from the lists, malicious.
+          reported: reported by a user, malicious (blocked even if no list has it).
+          allow: legitimate, never blocked.
         type: choice
-        options: [block, allow]
+        options: [block, reported, allow]
         required: true
       domains:
-        description: Domains separated by spaces (copy them from the review issue)
+        description: Domains separated by spaces (the exact subdomain that was reported, not the whole site)
         type: string
         required: true
+      popular_ok:
+        description: 'reported: block it although it is a popular site (only if the whole site is malicious)'
+        type: boolean
+        default: false
+      issue:
+        description: Number of the report's issue, to answer it and close it (optional)
+        type: string
+        required: false
 
 permissions:
   contents: write
   actions: write
+  issues: write
 
 concurrency:
   group: list-review
@@ -47,7 +60,13 @@ jobs:
         env:
           DECISION: ${{ inputs.decision }}
           DOMAINS: ${{ inputs.domains }}
-        run: node scripts/review-domains.mjs --decision "$DECISION" --domains "$DOMAINS" --message "$RUNNER_TEMP/message.txt"
+          POPULAR_OK: ${{ inputs.popular_ok }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          args=(--decision "$DECISION" --domains "$DOMAINS" --message "$RUNNER_TEMP/message.txt")
+          if [ "$POPULAR_OK" = "true" ]; then args+=(--popular-ok); fi
+          if [ -n "$ISSUE" ]; then args+=(--issue "$ISSUE"); fi
+          node scripts/review-domains.mjs "${args[@]}"
 
       - name: Save on main and desarrollo
         id: save
@@ -73,3 +92,21 @@ jobs:
       - name: Publish the block lists
         if: steps.save.outputs.changed == 'true'
         run: gh workflow run lists.yml --ref main
+
+      - name: Answer and close the issue
+        if: inputs.issue != ''
+        env:
+          DECISION: ${{ inputs.decision }}
+          DOMAINS: ${{ inputs.domains }}
+          ISSUE: ${{ inputs.issue }}
+        run: |
+          if [ "$DECISION" = "allow" ]; then
+            what="Reviewed: not dangerous. OakShield stops blocking it with the next block list update (within 6 hours)."
+          else
+            what="Reviewed: dangerous. OakShield blocks it for every user with the next block list update (within 6 hours)."
+          fi
+          gh issue close "$ISSUE" --reason completed --comment "$what
+
+          Domains: \`$DOMAINS\`
+
+          Thank you for the report."

@@ -48,6 +48,11 @@ from this project's public GitHub page:
   open the official form of that service (for example Google Safe Browsing or the list's authors)
   in a new tab. Nothing is sent unless you paste it and submit the form yourself, and then it goes
   directly to that service under its own privacy policy.
+- **Report to OakShield** (in the popup's "Report…" screen, and "Is this a mistake?" on a site blocked
+  by OakShield's own review) opens OakShield's form on GitHub in a new tab, with only the site's name
+  (not the exact page), what you chose and the OakShield version already written. Nothing is sent
+  unless you submit it there with your GitHub account; it is then public on GitHub, under GitHub's
+  privacy policy, and OaklandSoft uses it only to review that site.
 - **Check** (next to the WebRTC switch) runs a test inside one of your open web pages to see what
   that page could learn about your network connections. It uses no server and sends nothing; the
   result is only shown to you.

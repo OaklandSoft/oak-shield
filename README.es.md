@@ -62,7 +62,7 @@ computadora.
 | 🎣 **Anti-phishing** | Te avisa en sitios que imitan a marcas conocidas (`paypa1.com`, `micros0ft-login…`). |
 | 🧹 **Limpieza** | Oculta cajas de redes de anuncios y quita capas que bloquean la página o el desplazamiento. |
 | 🔒 **Conexiones** | Cambia los sitios a HTTPS y puede ocultar tu IP local a WebRTC. |
-| 📌 **Tu propia lista** | Bloquea cualquier sitio con un clic; reporta errores o sitios peligrosos a los autores de las listas. |
+| 📌 **Tu propia lista** | Bloquea cualquier sitio con un clic; reporta sitios peligrosos o errores a OakShield o a los autores de las listas. |
 | 🔑 **PIN opcional** | Protege los ajustes de otras personas que usen la misma computadora. |
 
 ## Capturas

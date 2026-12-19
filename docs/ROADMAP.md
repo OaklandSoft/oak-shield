@@ -1,6 +1,6 @@
 # OakShield – hoja de ruta
 
-## Hecho (versión 1.4.1)
+## Hecho (versión 1.5.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -176,6 +176,17 @@
 - **1.4.1** – Arreglo: en casos poco frecuentes una pestaña podía recargarse en bucle tras un
   bloqueo. Prueba: `revert-loop.test.mjs`. La página `protected-opener.html` del laboratorio solo
   acepta destinos de su lista (avisos de CodeQL).
+- **1.5.0** – **Reportar un sitio a OakShield**. "Reportar…" del popup abre otra pantalla (← Volver):
+  primero "¿A quién quieres avisar?" (Google phishing, Google malware, Microsoft y OakShield el último,
+  sin nada marcado; el botón se activa al elegir). Google/Microsoft siguen como antes (formulario
+  oficial + dirección copiada). OakShield pasa a "¿Qué pasa con este sitio?" (peligroso / seguro
+  bloqueado por error), muestra lo único que llega (nombre del sitio, la elección y la versión) y
+  abre el formulario de GitHub `5-report-dangerous.yml` o `6-report-safe.yml` con el nombre escrito
+  con `[.]` (`oakReportUrl` en `ui/report.js`, sin `labels` en la dirección: daría 404). No se ofrece
+  para IPs ni localhost (`reportDomain`). "¿Es un error?" de la página de aviso lleva al formulario
+  de OakShield si el sitio lo bloqueó la revisión (`src=oakshield-review`). "Revisión de OakShield" en
+  Ajustes → Protección y en Acerca de. `review-domains.mjs` acepta los nombres con `[.]`. Pruebas:
+  `report.test.mjs`, `review-domains.test.mjs`, e2e en `userlist.test.mjs` y `lists.test.mjs`.
 
 ## Pendiente, en este orden
 
@@ -305,6 +316,17 @@ Decisiones (12/12/2026), tal como quedaron implementadas:
   los dominios y elegir block o allow): ordena y guarda `scripts/list-review.json` en main y
   desarrollo, lanza la publicación y actualiza el issue (título incluido), que se cierra solo cuando
   no queda nada pendiente.
+- **Dominios reportados (2026-12-19, sin versión nueva)**: misma lista y mismo botón. "Review domains"
+  tiene una tercera decisión, `reported`: se guarda en `reported` de `list-review.json` y se bloquea
+  aunque ninguna lista lo traiga (`reportedOnly` en `build-lists.mjs`, origen `oakshield-review`, el
+  último, así que un dominio que también trae una lista se queda con esa lista). `block` sigue igual (los
+  ~900 populares solo se bloquean mientras una lista los traiga). Un dominio está en una sola de las tres
+  listas. Seguridad: nada se bloquea sin revisión; se rechazan los sitios esenciales y los servicios de
+  hosting enteros (`isNeverBlocked`); un sitio del top 100 000 de Tranco necesita `popular_ok`; un
+  subdominio de un sitio popular o una página de un hosting se bloquean solos y el resumen lo explica.
+  Con el número del issue (`issue`), lo cierra con un comentario. Pruebas: `review-domains.test.mjs` y
+  `lists.test.mjs` (construcción con `--from` y revisión de prueba). La parte de la extensión llegó
+  en la 1.5.0 (ver arriba).
 - **Condición previa para la puesta en marcha**: repo público (las descargas anónimas no funcionan
   en un repo privado). Cumplida.
 - **Pruebas**: unitarias (`tests/unit/list-update.test.mjs`: formato, parches, plan de publicación,
@@ -547,7 +569,7 @@ requiere.
 ## Qué probar en Brave y Edge (tras `git pull`)
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.4.1**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.5.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -661,5 +683,8 @@ General:
   tras una actualización real desde la tienda (al recargar la versión desempaquetada no sale).
 - [ ] (1.4.0) En **Edge**, en la página de nueva pestaña, pulsa varios accesos (y uno de MSN): se
   abren todos. En Chrome Web Store / Edge Add-ons, los enlaces que abren pestaña nueva también.
+- [ ] (1.5.0) Popup → "Reportar…": se abre otra pantalla sin nada marcado y "Reportar" desactivado;
+  "← Volver" devuelve al menú. Google/Microsoft abren su formulario. OakShield → "¿Qué pasa con este
+  sitio?" → "Abrir el aviso en GitHub" abre el formulario con el sitio escrito con [.] (no lo envíes).
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

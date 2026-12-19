@@ -1,0 +1,39 @@
+name: Report a safe site blocked by mistake
+description: OakShield's own review blocked a legitimate site. Reviewed by hand.
+title: "[Safe site] "
+labels: ["site report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! A person from OakShield reviews it and, if the site is safe, it is
+        unblocked for everyone with the next lists update.
+
+        - Write only the **site's name**, with `[.]` instead of dots (for example `my-shop[.]com`).
+          The "Report…" button in OakShield's popup and "Is this a mistake?" on the warning page
+          fill it in for you.
+        - **Never** paste passwords, personal data, codes or the exact address of a private page.
+        - If a pop-up, redirect or download was blocked (not the whole site), use
+          "Site blocked by mistake" instead.
+  - type: input
+    id: domain
+    attributes:
+      label: Site
+      description: The site's name only, with [.] instead of dots.
+      placeholder: my-shop[.]com
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is the site? (optional)
+      description: For example "my bank's official site", "a shop I use", "my own blog".
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: OakShield version
+      placeholder: "1.5.0"
+    validations:
+      required: false

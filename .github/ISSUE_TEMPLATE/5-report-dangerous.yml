@@ -1,0 +1,36 @@
+name: Report a dangerous site
+description: A scam, phishing or malware site that OakShield did not block. Reviewed by hand.
+title: "[Report] "
+labels: ["site report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! A person from OakShield reviews every report before anything is
+        blocked, so a site is never blocked just because someone reported it.
+
+        - Write only the **site's name**, with `[.]` instead of dots (for example `bad-site[.]com`),
+          so nobody opens it by accident. The "Report…" button in OakShield's popup fills it in for you.
+        - **Never** paste passwords, personal data, codes or the exact address of a private page.
+  - type: input
+    id: domain
+    attributes:
+      label: Site
+      description: The site's name only, with [.] instead of dots.
+      placeholder: bad-site[.]com
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What does it do? (optional)
+      description: For example "asks for my bank password", "says my computer has a virus", "downloads a file by itself".
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: OakShield version
+      placeholder: "1.5.0"
+    validations:
+      required: false

@@ -76,9 +76,19 @@ export const POPULAR_TOP = 100000;
 export const FEW_SUBDOMAINS = 3;
 const TRANCO_ID_URL = 'https://tranco-list.eu/top-1m-id';
 const trancoUrl = (id) => `https://tranco-list.eu/download/${id}/${POPULAR_TOP}`;
-// Popular listed domains reviewed by hand: `block` (malicious, blocked although popular) and
-// `allow` (legitimate, never blocked, subdomains included).
+// Hand review (scripts/list-review.json): `block` (popular listed domains that are malicious: blocked
+// although popular), `allow` (legitimate, never blocked, subdomains included) and `reported`
+// (reported by users and reviewed as malicious: blocked even when no source lists them).
 const REVIEW_FILE = join(root, 'scripts', 'list-review.json');
+
+// The pseudo-source of reported domains that no source lists. Always last, so a domain a source also
+// lists keeps that source (its maintainers are who can fix a mistake there).
+export const REVIEW_SOURCE = Object.freeze({
+  id: 'oakshield-review', ruleset: 'malware', format: 'review',
+  name: 'OakShield review – domains reported by users and reviewed by hand (scripts/list-review.json)',
+  license: 'GPL-3.0-or-later (part of OakShield)',
+  home: 'https://github.com/OaklandSoft/oak-shield/blob/main/scripts/list-review.json',
+});
 
 // "0.0.0.0forum.example.net", "0.0.0assets.example.net": hosts-file lines that lost their space
 // (and sometimes a character). The address is dropped and the domain kept.
@@ -144,6 +154,19 @@ export function parseRanking(csv) {
     if (d && rank >= 1 && rank <= POPULAR_TOP) ranking.set(d.toLowerCase(), rank);
   }
   return ranking;
+}
+
+/**
+ * Reported domains (review.reported) that no source lists, normalised, sorted and without
+ * duplicates: they go into the malware list under REVIEW_SOURCE. `listed` is anything with has().
+ */
+export function reportedOnly(review, listed) {
+  const out = new Set();
+  for (const raw of (review && review.reported) || []) {
+    const d = normalizeDomain(raw);
+    if (d && !listed.has(d)) out.add(d);
+  }
+  return [...out].sort();
 }
 
 const ancestors = (d) => { const l = d.split('.'); return l.slice(1, -1).map((_, i) => l.slice(i + 1).join('.')); };
@@ -236,7 +259,7 @@ async function download(src) {
 }
 
 /** Tranco top POPULAR_TOP as { id, csv } (from <fromDir>/tranco.csv when building offline). */
-async function getRanking(fromDir) {
+export async function getRanking(fromDir) {
   if (fromDir) return { id: 'local file', csv: await readFile(join(fromDir, 'tranco.csv'), 'utf8') };
   const get = async (url) => {
     const res = await fetch(url, { headers: { 'user-agent': 'oakshield-list-builder' } });
@@ -260,12 +283,13 @@ async function getRanking(fromDir) {
  *                 keeps its domains instead of disappearing from the list)
  *   requireRanking  fail without the ranking even with allowMissing
  *   log           progress messages (console.log by default)
+ *   review        the hand review to use (scripts/list-review.json by default)
  *
  * Returns { lists: { <ruleset>: { domains (sorted), srcOf: Map(domain → source), sourceIds,
  * excluded, truncated, pop } }, report, rankingId, review }.
  */
-export async function collectLists({ fromDir = '', allowMissing = false, fallback = {}, requireRanking = false, log = console.log } = {}) {
-  const review = JSON.parse(await readFile(REVIEW_FILE, 'utf8'));
+export async function collectLists({ fromDir = '', allowMissing = false, fallback = {}, requireRanking = false, log = console.log, review: given } = {}) {
+  const review = given || JSON.parse(await readFile(REVIEW_FILE, 'utf8'));
   let ranking = null;
   let rankingId = '';
   try {
@@ -310,9 +334,21 @@ export async function collectLists({ fromDir = '', allowMissing = false, fallbac
     if (!carried) log(`${src.id}: ${domains.length} domains (${skipped} lines skipped)`);
   }
 
+  const reported = reportedOnly(review, srcOf[REVIEW_SOURCE.ruleset]);
+  if (reported.length) {
+    for (const d of reported) {
+      perRuleset[REVIEW_SOURCE.ruleset].push(d);
+      srcOf[REVIEW_SOURCE.ruleset].set(d, REVIEW_SOURCE.id);
+    }
+    report.push({ ...REVIEW_SOURCE, included: true, domains: reported.length, skipped: 0, carried: false });
+    log(`${REVIEW_SOURCE.id}: ${reported.length} reported domains that no source lists`);
+  }
+  // A reported domain was reviewed as malicious, so the popularity filter keeps it, like `block`.
+  const popularReview = { ...review, block: [...(review.block || []), ...(review.reported || [])] };
+
   const lists = {};
   for (const [id, cfg] of Object.entries(RULESETS)) {
-    const pop = cfg.popularFilter ? filterPopular(perRuleset[id], ranking, review) : null;
+    const pop = cfg.popularFilter ? filterPopular(perRuleset[id], ranking, popularReview) : null;
     let { domains, excluded } = reduceDomains(pop ? pop.domains : perRuleset[id]);
     const truncated = Math.max(0, domains.length - cfg.maxDomains);
     if (truncated) domains = domains.slice(0, cfg.maxDomains);
@@ -360,7 +396,8 @@ async function main(argv) {
     `Popular sites are also left out of the malware list unless reviewed by hand as malicious: the`,
     `filter uses the top ${POPULAR_TOP} sites of the Tranco ranking (https://tranco-list.eu/, list ${rankingId || 'not available'};`,
     'Le Pochat et al., NDSS 2019) only while building; the ranking is not distributed with the extension.',
-    'The hand review is in `scripts/list-review.json`.',
+    'The hand review is in `scripts/list-review.json`; its `reported` domains (reported by users and',
+    'reviewed by hand) are blocked even when no source lists them, under the `oakshield-review` source.',
     '',
     '| Ruleset | Source | Licence | Included |',
     '|---|---|---|---|',

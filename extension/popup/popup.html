@@ -68,7 +68,7 @@
       <div class="label" data-i18n="thisSiteLabel"></div>
       <div class="site-actions">
         <button type="button" class="tool danger" id="block-site" data-i18n="blockSite"></button>
-        <button type="button" class="tool" id="report-site" aria-expanded="false" aria-controls="report-box" data-i18n="reportSite"></button>
+        <button type="button" class="tool" id="report-site" data-i18n="reportSite"></button>
       </div>
       <div class="confirm" id="block-confirm" hidden>
         <p id="block-confirm-text"></p>
@@ -77,12 +77,41 @@
           <button type="button" class="tool" id="block-no" data-i18n="cancel"></button>
         </div>
       </div>
-      <div class="report-box" id="report-box" hidden>
-        <p class="tool-status" data-i18n="reportHelp"></p>
-        <ul class="report-links" id="report-links"></ul>
-      </div>
     </section>
   </main>
+
+  <!-- "Report…" opens this screen instead of the menu: first who to tell, then (OakShield only) what
+       is wrong. Nothing is chosen beforehand and nothing is sent from here. -->
+  <section id="report-screen" hidden>
+    <button type="button" class="back" id="report-back" data-i18n="reportBack"></button>
+    <h1 class="report-title" id="report-title"></h1>
+    <div class="card" id="report-step-who">
+      <fieldset class="choices">
+        <legend class="label" data-i18n="reportWhoLabel"></legend>
+        <div id="report-who"></div>
+      </fieldset>
+      <p class="tool-status" data-i18n="reportWhoHelp"></p>
+      <button type="button" class="tool primary" id="report-next" data-i18n="reportGo" disabled></button>
+    </div>
+    <div class="card" id="report-step-oak" hidden>
+      <fieldset class="choices">
+        <legend class="label" data-i18n="reportWhatLabel"></legend>
+        <label class="choice"><input type="radio" name="report-kind" value="dangerous"><span data-i18n="reportKindDangerous"></span></label>
+        <label class="choice"><input type="radio" name="report-kind" value="safe"><span data-i18n="reportKindSafe"></span></label>
+      </fieldset>
+      <div class="sent-box">
+        <p class="sent-title" data-i18n="reportSentTitle"></p>
+        <ul class="sent-list">
+          <li id="report-sent-site"></li>
+          <li data-i18n="reportSentChoice"></li>
+          <li id="report-sent-version"></li>
+        </ul>
+        <p class="sent-privacy" data-i18n="reportSentPrivacy"></p>
+      </div>
+      <button type="button" class="tool primary" id="report-open" data-i18n="reportOpenGithub" disabled></button>
+      <p class="tool-status" data-i18n="reportOpenNote"></p>
+    </div>
+  </section>
 
   <p class="card unsupported" id="file-page" data-i18n="filePage" hidden></p>
   <section class="card" id="tool-card" hidden>

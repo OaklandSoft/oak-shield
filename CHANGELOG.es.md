@@ -8,6 +8,16 @@ actualizan solas cada 6 horas, sin versión nueva, así que no aparecen aquí.
 
 ## [Sin publicar]
 
+## [1.5.0] – 2026-12-19
+
+### Añadido
+- **Reporta un sitio a OakShield.** "Reportar…" del popup abre su propia pantalla: elige Google,
+  Microsoft u **OakShield**. Con OakShield, indica si el sitio es peligroso o se bloqueó por error;
+  GitHub se abre con el aviso ya escrito. Solo se envía el nombre del sitio (nunca la página exacta ni
+  nada tuyo), y solo cuando lo envías allí. Una persona revisa cada aviso.
+- "¿Es un error?" de la página de aviso lleva al formulario de OakShield cuando el sitio lo bloqueó la
+  propia revisión de OakShield, que aparece como "Revisión de OakShield" en Ajustes y en Acerca de.
+
 ## [1.4.1] – 2026-12-18
 
 ### Corregido
@@ -78,7 +88,8 @@ Primera versión publicada en la Chrome Web Store:
 - Mejora los sitios a HTTPS y puede ocultar tu IP local a WebRTC.
 - Tu propia lista de bloqueo, un PIN opcional y copia de seguridad de los ajustes.
 
-[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.1...HEAD
+[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.2.0...v1.3.0

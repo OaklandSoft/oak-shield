@@ -62,7 +62,7 @@ computer.
 | 🎣 **Anti-phishing** | Warns you on look-alike sites that imitate well-known brands (`paypa1.com`, `micros0ft-login…`). |
 | 🧹 **Cleanup** | Hides ad-network boxes and removes overlays that lock the page or the scroll. |
 | 🔒 **Connections** | Upgrades sites to HTTPS and can hide your local IP address from WebRTC. |
-| 📌 **Your own block list** | Block any site with one click; report mistakes or dangerous sites to the list maintainers. |
+| 📌 **Your own block list** | Block any site with one click; report dangerous sites or mistakes to OakShield or to the list maintainers. |
 | 🔑 **Optional PIN** | Keeps the settings safe from other people using the same computer. |
 
 ## Screenshots

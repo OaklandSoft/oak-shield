@@ -9,6 +9,8 @@ const SOURCE_NAMES = {
   'phishing-database': 'Phishing.Database', phishdestroy: 'PhishDestroy', 'shadowwhisperer-malware': 'ShadowWhisperer',
   'easylist-popup': 'EasyList',
 };
+// Domains reported by users and reviewed by hand (scripts/list-review.json, "reported").
+const sourceName = (s) => (s === 'oakshield-review' ? t('sourceOakShieldReview') : SOURCE_NAMES[s] || s);
 
 // Same language as the extension's texts (the locale its messages come from).
 const locale = () => (chrome.i18n.getMessage('@@ui_locale') || 'en').replace('_', '-');
@@ -26,7 +28,7 @@ function formatDate(value, withTime) {
 function listCount(state, id) {
   const m = state.lists && state.lists.lists && state.lists.lists[id];
   if (!m) return '';
-  const sources = (m.sources || []).map((s) => SOURCE_NAMES[s] || s).join(', ');
+  const sources = (m.sources || []).map(sourceName).join(', ');
   return t('optListCount', [m.domains.toLocaleString(locale()), sources, formatDate(m.date, m.from === 'download')]);
 }
 

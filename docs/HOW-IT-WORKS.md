@@ -99,8 +99,15 @@ only when building the lists) is left out unless it was reviewed by hand as mali
 (`scripts/list-review.json`). When popular domains wait for review, the list workflow opens an
 issue; the "Review domains" workflow (Actions → Run workflow: paste the domains, choose block or
 allow) records the decision, publishes the lists and closes the issue when nothing is left.
+Domains reported by users go through the same review: `reported` blocks them even when no list has
+them (source `oakshield-review`). Nothing is blocked without a person reviewing it; essential sites
+and whole hosting services are refused, and a popular site needs an explicit confirmation, so only the
+exact subdomain that was reported is blocked.
 "Is this a mistake?" on the warning page opens the form of the list
-that blocked the site.
+that blocked the site (OakShield's own form when it was `oakshield-review`). Users report through
+"Report…" in the popup: it opens a GitHub issue form (`5-report-dangerous.yml` or
+`6-report-safe.yml`) with only the site's name, written with `[.]`, and the version; the review
+script reads names written that way.
 
 #### List updates
 

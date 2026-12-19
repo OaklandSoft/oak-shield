@@ -103,20 +103,110 @@ test('own list: invalid entries in a backup are dropped, valid ones are applied'
   await opt.close();
 });
 
-test('report: popup links open the official form in a new tab (nothing is sent by OakShield)', { timeout: 30000 }, async () => {
+test('report: "Report…" opens its own screen; Google opens the official form (nothing is sent by OakShield)', { timeout: 30000 }, async () => {
   const page = await h.context.newPage();
   await page.goto(siteUrl);
   const popup = await openPopupFor(page);
-  assert.equal(await popup.locator('#report-box').isHidden(), true);
+  assert.equal(await popup.locator('#report-screen').isHidden(), true);
   await popup.click('#report-site');
-  const links = popup.locator('#report-links button');
-  assert.equal(await links.count(), 3);
-  assert.match(await popup.locator('#report-box').innerText(), /Google/);
-  await links.first().click();
+  await popup.locator('#report-screen').waitFor({ state: 'visible' });
+  // The menu is gone while the report screen is open (no duplicated buttons).
+  assert.equal(await popup.locator('#main').isHidden(), true);
+  assert.equal(await popup.locator('#tool-card').isHidden(), true);
+  assert.match(await popup.locator('#report-title').innerText(), new RegExp(SITE.replace(/\./g, '\\.')));
+  const who = popup.locator('input[name="report-who"]');
+  assert.deepEqual(await who.evaluateAll((els) => els.map((e) => e.value)), ['google-phish', 'google-malware', 'microsoft', 'oakshield']);
+  assert.equal(await popup.locator('input[name="report-who"]:checked').count(), 0, 'nothing is chosen beforehand');
+  assert.equal(await popup.locator('#report-next').isDisabled(), true);
+
+  // "Back" puts the menu back as it was.
+  await popup.click('#report-back');
+  assert.equal(await popup.locator('#report-screen').isHidden(), true);
+  assert.equal(await popup.locator('#main').isVisible(), true);
+  assert.equal(await popup.locator('#tool-card').isVisible(), true);
+
+  await popup.click('#report-site');
+  await popup.locator('label.choice:has(input[value="google-phish"])').click();
+  assert.equal(await popup.locator('#report-next').isEnabled(), true);
+  await popup.click('#report-next');
   await waitFor(async () => (await tabUrls()).some((u) => u && u.startsWith('https://safebrowsing.google.com/safebrowsing/report_phish/')));
   const formUrls = (await tabUrls()).filter((u) => u && new URL(u).hostname === 'safebrowsing.google.com');
   assert.ok(formUrls.length && formUrls.every((u) => !decodeURIComponent(u).includes(SITE)), 'the address is never put in the form URL');
+  await popup.close();
   await page.close();
+});
+
+test('report: to OakShield, the GitHub form gets only the site name (with [.]), the choice and the version', { timeout: 30000 }, async () => {
+  const page = await h.context.newPage();
+  await page.goto(siteUrl + '?private=secret');
+  const popup = await openPopupFor(page);
+  await popup.click('#report-site');
+  await popup.locator('label.choice:has(input[value="oakshield"])').click();
+  await popup.click('#report-next');
+  await popup.locator('#report-step-oak').waitFor({ state: 'visible' });
+  assert.equal(await popup.locator('#report-step-who').isHidden(), true);
+  assert.equal(await popup.locator('input[name="report-kind"]:checked').count(), 0, 'nothing is chosen beforehand');
+  assert.equal(await popup.locator('#report-open').isDisabled(), true);
+  const version = await h.storage(() => chrome.runtime.getManifest().version);
+  const sent = await popup.locator('.sent-box').innerText();
+  assert.match(sent, new RegExp(SITE.replace(/\./g, '\\.')));
+  assert.ok(sent.includes(version));
+
+  // "Back" from the second step returns to the first one, still on the report screen.
+  await popup.click('#report-back');
+  assert.equal(await popup.locator('#report-step-who').isVisible(), true);
+  await popup.click('#report-next');
+
+  await popup.locator('label.choice:has(input[value="dangerous"])').click();
+  await popup.click('#report-open');
+  const isForm = (u) => u && u.startsWith('https://github.com/OaklandSoft/oak-shield/issues/new');
+  await waitFor(async () => (await tabUrls()).some(isForm));
+  const u = new URL((await tabUrls()).find(isForm));
+  assert.deepEqual([...u.searchParams.keys()].sort(), ['domain', 'template', 'title', 'version']);
+  assert.equal(u.searchParams.get('template'), '5-report-dangerous.yml');
+  assert.equal(u.searchParams.get('domain'), SITE.replace(/\./g, '[.]'));
+  assert.equal(u.searchParams.get('version'), version);
+  assert.ok(!u.href.includes('secret') && !u.href.includes('popup-button'), 'never the exact page');
+  await popup.close();
+  await page.close();
+});
+
+test('report: OakShield is not offered for a local address', { timeout: 30000 }, async () => {
+  const page = await h.context.newPage();
+  await page.goto(h.lab.same + '/popup-button.html');
+  const popup = await openPopupFor(page);
+  await popup.click('#report-site');
+  assert.deepEqual(await popup.locator('input[name="report-who"]').evaluateAll((els) => els.map((e) => e.value)),
+    ['google-phish', 'google-malware', 'microsoft']);
+  await popup.close();
+  await page.close();
+});
+
+test('report: "Is this a mistake?" on a site blocked by OakShield\'s review opens OakShield\'s form', { timeout: 30000 }, async () => {
+  const host = 'oak-reviewed-site.com';
+  await h.storage((host) => chrome.declarativeNetRequest.updateSessionRules({ addRules: [{
+    id: 777777, priority: 3,
+    action: { type: 'redirect', redirect: { extensionPath: '/blocked/blocked.html?list=malware&src=oakshield-review' } },
+    condition: { requestDomains: [host], resourceTypes: ['main_frame'] },
+  }] }), host);
+  try {
+    const page = await h.context.newPage();
+    await page.goto(`http://${host}/login?user=ana`).catch(() => {});
+    await waitFor(() => /blocked\.html\?list=malware&src=oakshield-review$/.test(page.url()));
+    await page.waitForSelector('#report:not([hidden])');
+    assert.match(await page.locator('#report').innerText(), /Is this a mistake\?\s*Tell OakShield/);
+    await page.click('#report-link');
+    const isForm = (u) => u && u.startsWith('https://github.com/OaklandSoft/oak-shield/issues/new') && u.includes('6-report-safe');
+    await waitFor(async () => (await tabUrls()).some(isForm));
+    const u = new URL((await tabUrls()).find(isForm));
+    assert.equal(u.searchParams.get('domain'), 'oak-reviewed-site[.]com');
+    assert.ok(!u.href.includes('ana'), 'never the exact page');
+    await page.waitForSelector('#report-status:not([hidden])');
+    assert.match(await page.locator('#report-status').innerText(), /Nothing is sent/);
+    await page.close();
+  } finally {
+    await h.storage(() => chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [777777] }));
+  }
 });
 
 test('report: "Is this a mistake?" on the ads warning page goes to the list maintainers', { timeout: 30000 }, async () => {

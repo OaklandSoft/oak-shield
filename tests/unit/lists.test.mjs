@@ -2,12 +2,14 @@
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
   parseSource, normalizeDomain, isNeverBlocked, reduceDomains, buildRules, serializeRules, RULESETS, SOURCES,
-  buildSourceRules, pageFor, parseRanking, filterPopular, FEW_SUBDOMAINS,
+  buildSourceRules, pageFor, parseRanking, filterPopular, FEW_SUBDOMAINS, POPULAR_TOP, REVIEW_SOURCE,
+  reportedOnly, collectLists,
 } from '../../scripts/build-lists.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -131,14 +133,71 @@ test('lists: popular sites are left out unless reviewed', () => {
   assert.equal(res.reviewedBlock, 1);
 });
 
+test('lists: reported domains that no source lists are added under the review source', () => {
+  const listed = new Map([['listed.com', 'phishdestroy']]);
+  const review = { reported: ['WWW.Estafa-Ejemplo.com', 'listed.com', 'estafa-ejemplo.com', 'not a domain', 'b.net'] };
+  assert.deepEqual(reportedOnly(review, listed), ['b.net', 'estafa-ejemplo.com']);
+  assert.deepEqual(reportedOnly({ block: ['x.com'] }, listed), []);
+  assert.equal(REVIEW_SOURCE.ruleset, 'malware');
+  assert.match(REVIEW_SOURCE.id, /^[a-z0-9-]{1,40}$/);
+  assert.ok(!SOURCES.some((s) => s.id === REVIEW_SOURCE.id));
+});
+
+test('lists: a reported domain is blocked even if no list has it; the rest of the review is unchanged', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'oak-lists-'));
+  try {
+    await writeFile(join(dir, 'phishdestroy.txt'), 'listed.com\nold-popular.com\nreported-too.com\n');
+    // A ranking big enough to be used: popular-site.com and old-popular.com are popular.
+    const ranked = ['popular-site.com', 'old-popular.com', ...Array.from({ length: POPULAR_TOP / 2 }, (_, i) => `rank${i}.example`)];
+    await writeFile(join(dir, 'tranco.csv'), ranked.map((d, i) => `${i + 1},${d}`).join('\n'));
+    const review = {
+      block: ['old-popular.com', 'gone-from-the-lists.com'],
+      reported: ['estafa-ejemplo.com', 'reported-too.com', 'popular-site.com', 'tienda.popular-site.com', 'google.com'],
+      allow: [],
+    };
+    const { lists, report } = await collectLists({ fromDir: dir, allowMissing: true, review, log: () => {} });
+    const m = lists.malware;
+    // Reported, nobody lists it: blocked under the review source, listed last.
+    assert.equal(m.srcOf.get('estafa-ejemplo.com'), 'oakshield-review');
+    assert.ok(m.domains.includes('estafa-ejemplo.com'));
+    assert.equal(m.sourceIds.at(-1), 'oakshield-review');
+    // Reported and listed: keeps the list that has it.
+    assert.equal(m.srcOf.get('reported-too.com'), 'phishdestroy');
+    // Reported although popular (confirmed by hand): kept by the popularity filter.
+    assert.ok(m.domains.includes('popular-site.com'));
+    // A subdomain is covered by its blocked parent; an essential site is never blocked.
+    assert.ok(!m.domains.includes('tienda.popular-site.com'));
+    assert.ok(!m.domains.includes('google.com'));
+    // `block` keeps working as before: blocked while a list has it, nothing added on its own.
+    assert.ok(m.domains.includes('old-popular.com'));
+    assert.ok(!m.domains.includes('gone-from-the-lists.com'));
+    const row = report.find((r) => r.id === 'oakshield-review');
+    assert.equal(row.domains, 4);
+
+    const none = await collectLists({ fromDir: dir, allowMissing: true, review: { block: [], allow: [] }, log: () => {} });
+    assert.ok(!none.lists.malware.sourceIds.includes('oakshield-review'), 'no reported domains: no review source');
+    assert.ok(!none.report.some((r) => r.id === 'oakshield-review'));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('lists: hand review is clean and applied to the shipped list', async () => {
   const review = await readJson('scripts/list-review.json');
-  for (const key of ['block', 'allow']) {
+  for (const key of ['block', 'reported', 'allow']) {
+    assert.ok(Array.isArray(review[key]), key);
     assert.deepEqual(review[key], [...new Set(review[key])].sort(), `${key}: sorted, no duplicates`);
     for (const d of review[key]) assert.equal(normalizeDomain(d), d, `${key}: ${d}`);
   }
-  const allow = new Set(review.allow);
-  assert.deepEqual(review.block.filter((d) => allow.has(d)), [], 'a domain is either blocked or allowed');
+  for (const d of review.reported) assert.ok(!isNeverBlocked(d), `reported: ${d} is never blocked`);
+  const lists = ['block', 'reported', 'allow'];
+  for (const a of lists) {
+    for (const b of lists) {
+      if (a >= b) continue;
+      const other = new Set(review[b]);
+      assert.deepEqual(review[a].filter((d) => other.has(d)), [], `a domain is in one list at most (${a}, ${b})`);
+    }
+  }
   const rules = await readJson('extension/rules/malware.json');
   // A rule also matches subdomains, so neither the domain nor any of its parents may be listed.
   const listed = new Set(rules.flatMap((r) => r.condition.requestDomains));

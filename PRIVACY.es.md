@@ -50,6 +50,12 @@ bloqueo de la página pública del proyecto en GitHub:
   portapapeles y abren en una pestaña nueva el formulario oficial de ese servicio (por ejemplo
   Google Safe Browsing o los autores de la lista). No se envía nada salvo que tú la pegues y envíes
   el formulario, y entonces va directamente a ese servicio, bajo su propia política de privacidad.
+- **Reportar a OakShield** (en la pantalla "Reportar…" del popup, y "¿Es un error?" en un sitio
+  bloqueado por la propia revisión de OakShield) abre en una pestaña nueva el formulario de OakShield
+  en GitHub, con solo el nombre del sitio (no la página exacta), lo que elegiste y la versión de
+  OakShield ya escritos. No se envía nada salvo que lo envíes allí con tu cuenta de GitHub; entonces
+  es público en GitHub, bajo la política de privacidad de GitHub, y OaklandSoft solo lo usa para
+  revisar ese sitio.
 - **Comprobar** (junto al interruptor de WebRTC) hace una prueba dentro de una de tus páginas web
   abiertas para ver qué podría saber esa página de tus conexiones de red. No usa ningún servidor ni
   envía nada; el resultado solo se te muestra a ti.

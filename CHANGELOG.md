@@ -8,6 +8,16 @@ every 6 hours, without a new version, so they are not listed here.
 
 ## [Unreleased]
 
+## [1.5.0] – 2026-12-19
+
+### Added
+- **Report a site to OakShield.** "Report…" in the toolbar popup opens its own screen: choose
+  Google, Microsoft or **OakShield**. For OakShield, say whether the site is dangerous or was blocked
+  by mistake; GitHub opens with the report already written. Only the site's name is sent (never the
+  exact page or anything of yours), and only when you submit it there. A person reviews every report.
+- "Is this a mistake?" on the warning page goes to OakShield's form when the site was blocked by
+  OakShield's own review, shown as "OakShield review" in Settings and in About.
+
 ## [1.4.1] – 2026-12-18
 
 ### Fixed
@@ -77,7 +87,8 @@ First version published in the Chrome Web Store:
 - Upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 - Your own block list, an optional PIN and backup of the settings.
 
-[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.2.0...v1.3.0

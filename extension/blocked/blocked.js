@@ -3,7 +3,7 @@
 // OakShield — warning page shown instead of a site on a block list. The blocked address comes from
 // the background (never from this page's URL), and the page refuses to work inside a frame.
 import { withPin } from '../ui/pin.js';
-import { REPORT_DANGEROUS, mistakeReport, openReport } from '../ui/report.js';
+import { REPORT_DANGEROUS, mistakeReport, openOakReport, openReport, reportDomain } from '../ui/report.js';
 
 const $ = (id) => document.getElementById(id);
 const t = (key, subs) => chrome.i18n.getMessage(key, subs) || key;
@@ -69,18 +69,28 @@ async function main() {
 
 // "Is this a mistake?" goes to whoever maintains the list that blocked the site (`src`); on the
 // user's own list, "Report it" goes to Google Safe Browsing. The address is copied for the form;
-// nothing is sent by OakShield.
+// nothing is sent by OakShield. A site blocked by OakShield's own review opens OakShield's form with
+// only the site's name already written.
 function setupReport(kind, src, address) {
   const mistake = kind === 'malware' || kind === 'ads' ? mistakeReport(kind, src) : null;
   const target = kind === 'user' ? { label: 'reportItGoogle', url: REPORT_DANGEROUS[0].url, lead: 'reportUserLead' }
     : mistake ? { ...mistake, lead: 'reportMistakeLead' } : null;
   if (!target || !address) return;
+  const domain = target.oak ? reportDomain(address) : '';
+  if (target.oak && !domain) return;
   $('report-lead').textContent = t(target.lead) + ' ';
   $('report-link').textContent = t(target.label);
   $('report').hidden = false;
   $('report-link').addEventListener('click', async () => {
-    const copied = await openReport(target.url, address).catch(() => false);
-    $('report-status').textContent = t(copied ? 'reportCopied' : 'reportOpened');
+    let status;
+    if (target.oak) {
+      await openOakReport('safe', domain).catch(() => {});
+      status = 'reportPrefilled';
+    } else {
+      const copied = await openReport(target.url, address).catch(() => false);
+      status = copied ? 'reportCopied' : 'reportOpened';
+    }
+    $('report-status').textContent = t(status);
     $('report-status').hidden = false;
   });
 }

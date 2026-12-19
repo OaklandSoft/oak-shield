@@ -2,7 +2,7 @@
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 // OakShield — toolbar popup. All page-derived text is inserted with textContent (never as HTML).
 import { withPin } from '../ui/pin.js';
-import { REPORT_DANGEROUS, openReport } from '../ui/report.js';
+import { REPORT_DANGEROUS, openOakReport, openReport, reportDomain } from '../ui/report.js';
 
 const $ = (id) => document.getElementById(id);
 const t = (key) => chrome.i18n.getMessage(key) || key;
@@ -149,14 +149,12 @@ function setupUnblock(tabId) {
   });
 }
 
-// "Block this site" (own list, asks first) and "Report" (opens an official form; the address is
-// copied for it, OakShield itself sends nothing).
+// "Block this site" (own list, asks first) and "Report…" (its own screen: an official form, with the
+// address copied for it, or OakShield's form with only the site's name; OakShield itself sends nothing).
 function setupSiteCard(tab, state) {
   $('block-confirm-text').textContent = chrome.i18n.getMessage('blockSiteConfirm', [state.site]);
   $('block-site').addEventListener('click', () => {
     $('block-confirm').hidden = false;
-    $('report-box').hidden = true;
-    $('report-site').setAttribute('aria-expanded', 'false');
     $('block-no').focus();
   });
   $('block-no').addEventListener('click', () => { $('block-confirm').hidden = true; });
@@ -168,24 +166,88 @@ function setupSiteCard(tab, state) {
       fail(e);
     }
   });
-  const links = $('report-links');
-  for (const r of REPORT_DANGEROUS) {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'linkish';
-    b.textContent = t(r.label);
-    b.addEventListener('click', () => {
-      openReport(r.url, tab.url || '').catch(() => {}).finally(() => window.close());
-    });
-    li.append(b);
-    links.append(li);
-  }
   $('report-site').addEventListener('click', () => {
-    const open = $('report-box').hidden;
-    $('report-box').hidden = !open;
     $('block-confirm').hidden = true;
-    $('report-site').setAttribute('aria-expanded', String(open));
+    showReportScreen(true);
+  });
+  setupReportScreen(tab);
+}
+
+// The report screen replaces everything below the header while it is open; "Back" puts it all back
+// as it was.
+let hiddenForReport = [];
+function showReportScreen(show) {
+  if (show) {
+    hiddenForReport = [...document.body.children].filter((el) => !el.hidden && el.tagName !== 'SCRIPT'
+      && !el.classList.contains('brand') && el.id !== 'report-screen');
+    for (const el of hiddenForReport) el.hidden = true;
+  } else {
+    for (const el of hiddenForReport) el.hidden = false;
+    hiddenForReport = [];
+  }
+  $('report-screen').hidden = !show;
+  (show ? $('report-back') : $('report-site')).focus();
+}
+
+function choice(name, value, text, detail) {
+  const label = document.createElement('label');
+  label.className = 'choice';
+  const input = document.createElement('input');
+  input.type = 'radio';
+  input.name = name;
+  input.value = value;
+  const span = document.createElement('span');
+  span.textContent = text;
+  if (detail) {
+    const small = document.createElement('small');
+    small.textContent = detail;
+    span.append(small);
+  }
+  label.append(input, span);
+  return label;
+}
+
+const checked = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+
+// Step 1: who to tell. Google and Microsoft open their own form (the address is copied for it);
+// OakShield goes to step 2. OakShield is only offered for a site a block list can hold (no IPs).
+function setupReportScreen(tab) {
+  const domain = reportDomain(tab.url);
+  const version = chrome.runtime.getManifest().version;
+  $('report-title').textContent = chrome.i18n.getMessage('reportTitle', [domain || shortUrl(tab.url)]);
+  const who = $('report-who');
+  for (const r of REPORT_DANGEROUS) who.append(choice('report-who', r.id, t(r.label)));
+  if (domain) who.append(choice('report-who', 'oakshield', t('reportOakShield'), t('reportOakShieldDesc')));
+  who.addEventListener('change', () => { $('report-next').disabled = !checked('report-who'); });
+  $('report-next').addEventListener('click', () => {
+    const id = checked('report-who');
+    if (id === 'oakshield') {
+      $('report-step-who').hidden = true;
+      $('report-step-oak').hidden = false;
+      $('report-step-oak').querySelector('input').focus();
+      return;
+    }
+    const r = REPORT_DANGEROUS.find((x) => x.id === id);
+    if (r) openReport(r.url, tab.url || '').catch(() => {}).finally(() => window.close());
+  });
+
+  // Step 2 (OakShield): what is wrong, and exactly what the report will contain.
+  $('report-sent-site').textContent = chrome.i18n.getMessage('reportSentSite', [domain]);
+  $('report-sent-version').textContent = chrome.i18n.getMessage('reportSentVersion', [version]);
+  $('report-step-oak').addEventListener('change', () => { $('report-open').disabled = !checked('report-kind'); });
+  $('report-open').addEventListener('click', () => {
+    const kind = checked('report-kind');
+    if (kind) openOakReport(kind, domain).catch(() => {}).finally(() => window.close());
+  });
+
+  $('report-back').addEventListener('click', () => {
+    if (!$('report-step-oak').hidden) {
+      $('report-step-oak').hidden = true;
+      $('report-step-who').hidden = false;
+      $('report-next').focus();
+    } else {
+      showReportScreen(false);
+    }
   });
 }
 

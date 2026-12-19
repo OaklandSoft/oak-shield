@@ -1,5 +1,5 @@
 {
-  "about": "Hand review of popular domains found in the malware block lists (see filterPopular in build-lists.mjs). block: malicious, blocked although popular. allow: legitimate, never blocked (subdomains included).",
+  "about": "Hand review of domains, changed with the Review domains workflow (see filterPopular and reportedOnly in build-lists.mjs). block: popular domains found in the malware block lists that are malicious, blocked although popular while a list has them. reported: reported by users and malicious, blocked even when no list has them. allow: legitimate, never blocked (subdomains included). A domain is in one list at most.",
   "block": [
     "01e913e6-93dc-43b6-b2a3-cee1b5dc0ea4.selstorage.ru",
     "059148217030.ctinets.com",
@@ -916,6 +916,7 @@
     "zoologyfibre.com",
     "ztomy.com"
   ],
+  "reported": [],
   "allow": [
     "0f324e7d2881.6b3632c8.us-east-1.token.awswaf.com",
     "123formbuilder.com",
