@@ -1,22 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 /*
- * OakShield — dangerous downloads (phase 3). Executables and scripts that start without a click
- * in the page, files built in the page (blob:/data:, "HTML smuggling"), double extensions
- * ("invoice.pdf.exe") and archives/executables offered by fake "update your browser" pages are
- * cancelled before they are saved, and the page shows a notice. For http(s) downloads the notice
- * offers "Download anyway", which downloads the same address again (marked as ours, not checked).
+ * OakShield — downloads. Two kinds of decision (shared/safety.js decideDownload):
+ *   - blocked without asking: programs built in the page (blob:/data:, "HTML smuggling"), double
+ *     extensions ("invoice.pdf.exe") and what fake "update your browser" pages offer; with "never
+ *     ask", also programs that start without a click. Cancelled before they are saved, and the page
+ *     shows a notice whose "Download anyway" downloads the same address again (marked as ours);
+ *   - asked ("Ask before downloading": programs, or every file): download-ask.js.
  *
  * onDeterminingFilename is used because the browser waits for it before saving the file: the
  * decision is made while nothing has been written to the Downloads folder yet.
+ *
+ * The page a download came from is found through its referrer. A page can send none (referrer
+ * policy "no-referrer"): such a download is still asked about, the question just cannot name the
+ * page; only "a program started without a click" (never-ask mode) needs the page, and is skipped.
  */
-import { getToggles } from './settings.js';
+import { getToggles, getDownloadAsk } from './settings.js';
+import { askAbout, takeRetry } from './download-ask.js';
 import { getClick, getContextClick } from './tab-guard.js';
 import { recordBlocked } from './badge.js';
 import { notifyBlock } from './notices.js';
 
 const S = globalThis.__oakSafety;
-const { policy } = globalThis.__oakShared;
+const { policy, site } = globalThis.__oakShared;
 const CLICK_WINDOW_MS = 10000; // "Your download starts in 5 seconds…" after the user's click
 
 function originOf(url) {
@@ -44,10 +50,13 @@ async function sourceTab(item) {
   return origin ? pick(tabs.filter((t) => originOf(t.url || '') === origin)) : null;
 }
 
-function clickedRecently(tabId) {
+// A click on the same site as the page that starts the download: one on a search result or an ad
+// does not count for the page it led to.
+function clickedRecently(tabId, pageUrl) {
   const now = Date.now();
   const c = getClick(tabId);
-  if (c && !c.overlay && now - c.t >= -1000 && now - c.t <= CLICK_WINDOW_MS) return true;
+  const sameSite = !!c && (!c.site || c.site === site.siteOf(pageUrl));
+  if (c && sameSite && !c.overlay && now - c.t >= -1000 && now - c.t <= CLICK_WINDOW_MS) return true;
   const ctx = getContextClick(tabId); // "Save link as…" from the context menu
   return !!ctx && policy.isFresh(ctx, now);
 }
@@ -61,24 +70,31 @@ async function pageSignals(tabId) {
 }
 
 async function judge(item) {
-  if (item.byExtensionId === chrome.runtime.id) return; // the user chose "Download anyway"
-  const toggles = await getToggles();
-  if (!toggles.downloads && !toggles.fakeUpdate) return;
+  if (item.byExtensionId === chrome.runtime.id) return; // "Download anyway", or asked and allowed
   const name = item.filename || '';
   const url = item.finalUrl || item.url || '';
+  if (takeRetry(url, S.baseName(name))) return; // allowed in the question window after it was stopped
+  const [toggles, ask] = await Promise.all([getToggles(), getDownloadAsk()]);
   const f = S.classifyFile(name);
-  if (!f.dangerous && !f.archive) return; // fast path: documents, media…
+  if (ask !== 'all' && !f.dangerous && !f.archive) return; // fast path: documents, media…
 
   const tab = await sourceTab(item);
   const signals = tab && toggles.fakeUpdate ? await pageSignals(tab.id) : {};
   const reason = S.decideDownload({
     name, url,
     fromPage: !!tab || /^(blob|data):/i.test(url),
-    clicked: tab ? clickedRecently(tab.id) : false,
+    clicked: tab ? clickedRecently(tab.id, tab.url || '') : false,
     fakeUpdatePage: signals.fakeUpdate === true,
-    downloads: toggles.downloads, fakeUpdate: toggles.fakeUpdate,
+    ask, fakeUpdate: toggles.fakeUpdate,
   });
   if (!reason) return;
+
+  if (reason === 'ask') {
+    const page = tab ? site.siteOf(tab.url || '') || '' : '';
+    const answer = await askAbout(item, { file: S.baseName(name), page, program: f.dangerous });
+    if (answer !== 'allow') await chrome.downloads.cancel(item.id).catch(() => {});
+    return;
+  }
 
   await chrome.downloads.cancel(item.id).catch(() => {});
   if (!tab) return;

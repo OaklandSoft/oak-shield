@@ -8,7 +8,7 @@ import { recordBlocked, getTabBlocks, getEntry } from './badge.js';
 import {
   getSettings, modeForUrl, setSiteMode, setDefaultMode, siteKeyOf, MODES, isAllowedDestination,
   getNoticePrefs, setNoticeMode, setSiteMuted, getAllowedDestinations, removeAllowedDestination,
-  clearSiteMode, getAllSettings, exportSettings, importSettings, resetSettings, setToggle, isValidSiteKey,
+  clearSiteMode, getAllSettings, exportSettings, importSettings, resetSettings, setToggle, setDownloadAsk, isValidSiteKey,
   setPushAllowed, setPhishingTrusted, getAutoOverlay, setAutoOverlay, getToggles,
 } from './settings.js';
 import { MAX_BACKUP_BYTES } from './schema.js';
@@ -25,6 +25,7 @@ import { getNewsPending, markNewsSeen } from './news.js';
 // With a PIN set, the messages marked "pin" there need the unlock window (see pin.js). Reading
 // state, the overlay tool and "open once" from the popup's log stay free.
 import { NEEDS_PIN } from './message-types.js';
+import { listAsks, answerAsk } from './download-ask.js';
 
 const { site, policy } = globalThis.__oakShared;
 const EXTENSION_ORIGIN = chrome.runtime.getURL('');
@@ -32,6 +33,8 @@ const EXTENSION_ORIGIN = chrome.runtime.getURL('');
 // load it in a frame), so it only gets its own two messages, and only from a tab's top frame.
 const SETTINGS_PAGES = new Set(['/popup/popup.html', '/options/options.html']);
 const BLOCKED_PAGE_PATH = '/blocked/blocked.html';
+// "Ask before downloading" window (not web-accessible): only reads the questions and answers them.
+const ASK_PAGE_PATH = '/ask/ask.html';
 
 function pagePath(url) {
   try { return new URL(url).pathname; } catch (_) { return ''; }
@@ -52,6 +55,11 @@ async function handleBlockedPage(msg, sender) {
     await unblockUserSite(sender.tab.id);
     return { ok: true };
   }
+  throw new Error('unknown message');
+}
+async function handleAskPage(msg) {
+  if (msg.type === 'oak:getDownloadAsks') return { asks: await listAsks() };
+  if (msg.type === 'oak:answerDownload' && Number.isInteger(msg.id)) return answerAsk(msg.id, msg.allow === true);
   throw new Error('unknown message');
 }
 const NOTICE_ACTIONS = new Set(['once', 'always', 'dismiss', 'leave', 'trust']);
@@ -127,6 +135,9 @@ async function handleUi(msg) {
     case 'oak:clearSiteMode':
       if (!isValidSiteKey(String(msg.site))) throw new Error('invalid site');
       await clearSiteMode(String(msg.site));
+      return { ok: true };
+    case 'oak:setDownloadAsk':
+      await setDownloadAsk(String(msg.value));
       return { ok: true };
     case 'oak:setToggle':
       await setToggle(String(msg.key), msg.value);
@@ -253,7 +264,7 @@ export function installMessaging() {
     if (!fromExtensionPage && sender.tab) {
       const tab = sender.tab;
       if (msg.type === 'oak:click') {
-        noteClick(tab.id, msg.click);
+        noteClick(tab.id, msg.click, tab.url || '');
       } else if (msg.type === 'oak:blocked' && typeof msg.url === 'string' && typeof msg.reason === 'string') {
         onPageBlocked(tab, msg).catch((e) => console.error('OakShield:', e));
       } else if (msg.type === 'oak:phishCheck' && (msg.trigger === 'load' || msg.trigger === 'password')) {
@@ -273,6 +284,7 @@ export function installMessaging() {
     if (!fromExtensionPage) return false;
     const path = pagePath(sender.url);
     const handler = path === BLOCKED_PAGE_PATH ? handleBlockedPage(msg, sender)
+      : path === ASK_PAGE_PATH ? handleAskPage(msg)
       : SETTINGS_PAGES.has(path) ? handleUi(msg) : Promise.reject(new Error('not allowed'));
     handler.then(sendResponse, (e) => sendResponse({ error: String((e && e.message) || e) }));
     return true; // async response

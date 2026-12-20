@@ -200,6 +200,10 @@
     'ps1', 'psm1', 'vbs', 'vbe', 'js', 'jse', 'wsf', 'wsh', 'hta', 'lnk', 'url', 'scf', 'inf', 'reg', 'jar',
     'iso', 'img', 'vhd', 'vhdx', 'dll', 'application', 'gadget', 'msc', 'chm', 'library-ms', 'search-ms',
     'settingcontent-ms', 'appref-ms', 'xll', 'dmg', 'pkg', 'command', 'sh',
+    // macOS and Linux installers and programs.
+    'mpkg', 'appimage', 'deb', 'rpm', 'run',
+    // Office files with macros, and OneNote files: common ways to slip malware in a "document".
+    'docm', 'xlsm', 'pptm', 'one',
   ]);
   const ARCHIVE_EXT = new Set(['zip', 'rar', '7z', 'cab', 'gz', 'tar', 'tgz', 'xz', 'bz2', 'arj', 'ace']);
   const DECOY_EXT = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf', 'jpg', 'jpeg', 'png',
@@ -224,29 +228,37 @@
     return { ext, dangerous, archive: ARCHIVE_EXT.has(ext), doubleExt };
   }
 
+  /** "Ask before downloading": only programs (default), every file, or never. */
+  const DOWNLOAD_ASK = Object.freeze(['programs', 'all', 'never']);
+
   /**
-   * Should a download be stopped? Returns the reason, or null to let it through.
+   * What to do with a download: a block reason (stopped, the page shows a notice with "Download
+   * anyway"), 'ask' (the user is asked first), or null to let it through.
+   * Disguised files, programs made inside the page and fake updates are blocked whatever `ask` is.
    * @param {object} p
    * @param {string} p.name      file name chosen by the browser
    * @param {string} p.url       download URL
    * @param {boolean} p.fromPage the download came from a web page (not typed / a bookmark)
-   * @param {boolean} p.clicked  the user clicked in that page shortly before
+   * @param {boolean} p.clicked  the user clicked on that site shortly before
    * @param {boolean} p.fakeUpdatePage that page looks like a fake "update your browser" page
-   * @param {boolean} [p.downloads]  "Dangerous downloads" is on (default true)
+   * @param {string} [p.ask]     'programs' (default), 'all' or 'never'
    * @param {boolean} [p.fakeUpdate] "Fake browser updates" is on (default true)
+   * @returns {string|null}
    */
-  function decideDownload({ name, url, fromPage, clicked, fakeUpdatePage, downloads = true, fakeUpdate = true }) {
+  function decideDownload({ name, url, fromPage, clicked, fakeUpdatePage, ask = 'programs', fakeUpdate = true }) {
     const f = classifyFile(name);
     const scheme = schemeOf(url);
-    if (downloads && f.doubleExt) return 'double-extension';
-    if (downloads && f.dangerous && (scheme === 'blob' || scheme === 'data')) return 'html-smuggling';
+    if (f.doubleExt) return 'double-extension';
+    if (f.dangerous && (scheme === 'blob' || scheme === 'data')) return 'html-smuggling';
     if (fakeUpdate && fakeUpdatePage && (f.dangerous || f.archive)) return 'fake-update';
-    if (downloads && f.dangerous && fromPage && !clicked) return 'download-no-click';
+    if (ask === 'all' || (ask !== 'never' && f.dangerous)) return 'ask';
+    // "Never ask": programs that start by themselves are still stopped.
+    if (f.dangerous && fromPage && !clicked) return 'download-no-click';
     return null;
   }
 
   G.__oakSafety = Object.freeze({
     normalizeCommand, isDangerousCommand, looksLikeCommandLure, isDangerousScheme, schemeOf, scamTextScore, isTechScam,
-    looksLikeFakeUpdate, classifyFile, decideDownload, baseName, DANGEROUS_SCHEMES, DANGEROUS_EXT,
+    looksLikeFakeUpdate, classifyFile, decideDownload, DOWNLOAD_ASK, baseName, DANGEROUS_SCHEMES, DANGEROUS_EXT,
   });
 })();

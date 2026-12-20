@@ -108,7 +108,7 @@ function check(state, ok, okKey, warnKey) {
 // The status follows the settings page's state (same source of truth as the other tabs).
 function renderStatus(s) {
   const tg = s.toggles || {};
-  const malware = ['clickfix', 'downloads', 'fakeUpdate', 'protocols', 'techScam'].every((k) => tg[k]);
+  const malware = ['clickfix', 'fakeUpdate', 'protocols', 'techScam'].every((k) => tg[k]) && s.downloadAsk !== 'never';
   const lists = tg.listMalware && tg.listAds;
   $('checks').replaceChildren(
     check(lists ? 'ok' : 'warn', lists, 'centerListsOn', 'centerListsOff'),

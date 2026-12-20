@@ -34,9 +34,19 @@ export function connect(wsUrl) {
     }
   };
   const ready = new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
-  const send = (method, params = {}) => new Promise((resolve) => {
+  // A target that goes away (a closed window, a stopped worker) never answers: say so instead of
+  // leaving the test waiting until its own timeout.
+  ws.onclose = () => {
+    for (const [i, resolve] of pending) resolve({ id: i, error: { message: 'target closed' } });
+    pending.clear();
+  };
+  const send = (method, params = {}) => new Promise((resolve, reject) => {
     const i = ++id;
-    pending.set(i, resolve);
+    const timer = setTimeout(() => {
+      if (pending.delete(i)) reject(new Error(`CDP ${method} got no answer in 20 s`));
+    }, 20000);
+    pending.set(i, (m) => { clearTimeout(timer); resolve(m); });
+    if (ws.readyState !== WebSocket.OPEN) { pending.get(i)({ id: i, error: { message: 'target closed' } }); pending.delete(i); return; }
     ws.send(JSON.stringify({ id: i, method, params }));
   });
   const evaluate = async (expression) =>

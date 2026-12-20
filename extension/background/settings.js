@@ -2,7 +2,7 @@
 // Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
 // OakShield — settings stored in chrome.storage.local (never synced, never sent anywhere).
 import {
-  MODES, NOTICE_MODES, MAX_SITE_ENTRIES, MAX_ALLOWED_PER_SITE, TOGGLE_DEFAULTS, SETTINGS_KEYS, RESET_KEYS,
+  MODES, NOTICE_MODES, DOWNLOAD_ASK, MAX_SITE_ENTRIES, MAX_ALLOWED_PER_SITE, TOGGLE_DEFAULTS, SETTINGS_KEYS, RESET_KEYS,
   isValidSiteKey, sanitizeBackup, sanitizeToggles, buildBackup,
 } from './schema.js';
 
@@ -223,9 +223,23 @@ export async function setToggle(key, value) {
   invalidateToggles();
 }
 
+// ---- "Ask before downloading" ------------------------------------------------------------------
+// Before 1.8 there was an on/off "Dangerous downloads" switch: someone who had switched it off is
+// never asked, the closest to what they chose. Read at each download (rare), so no cache.
+export async function getDownloadAsk() {
+  const { downloadAsk, toggles } = /** @type {Record<string, any>} */ (await chrome.storage.local.get(['downloadAsk', 'toggles'])); // checked below
+  if (DOWNLOAD_ASK.includes(downloadAsk)) return downloadAsk;
+  return toggles && typeof toggles === 'object' && toggles.downloads === false ? 'never' : 'programs';
+}
+
+export async function setDownloadAsk(value) {
+  if (!DOWNLOAD_ASK.includes(value)) throw new Error('invalid setting');
+  await chrome.storage.local.set({ downloadAsk: value });
+}
+
 // ---- everything at once: options page, backup, reset -------------------------------------------
 export async function getAllSettings() {
-  const [s, p, toggles, push, trusted, auto, https, userBlocked] = await Promise.all([getSettings(), prefs(), getToggles(), getPushAllowed(), getPhishingTrusted(), getAutoOverlay(), getSiteSet('httpsExceptions'), getSiteSet('userBlocked')]);
+  const [s, p, toggles, push, trusted, auto, https, userBlocked, downloadAsk] = await Promise.all([getSettings(), prefs(), getToggles(), getPushAllowed(), getPhishingTrusted(), getAutoOverlay(), getSiteSet('httpsExceptions'), getSiteSet('userBlocked'), getDownloadAsk()]);
   return {
     defaultMode: s.defaultMode,
     siteModes: { ...s.siteModes },
@@ -238,6 +252,7 @@ export async function getAllSettings() {
     autoOverlay: Object.fromEntries(auto.map((k) => [k, true])),
     httpsExceptions: Object.fromEntries(https.map((k) => [k, true])),
     userBlocked: Object.fromEntries(userBlocked.map((k) => [k, true])),
+    downloadAsk,
   };
 }
 

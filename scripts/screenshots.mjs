@@ -8,7 +8,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { launch, waitFor, waitNotice, sleep } from '../tests/e2e/harness.mjs';
+import { launch, waitFor, waitNotice, clickNotice, readNotice, sleep } from '../tests/e2e/harness.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LANG = (process.argv.find((a) => a.startsWith('--lang=')) || '--lang=en').slice(7);
@@ -196,13 +196,12 @@ try {
   await hiDpi(options, 1100, 820);
   // A recent successful update check, as a normal installation shows it.
   await h.storage(() => chrome.storage.local.set({ listUpdate: { lists: {}, lastCheck: Date.now() - 42 * 60000, lastSuccess: Date.now() - 42 * 60000, lastError: '' } }));
-  await options.goto(ext('/options/options.html'));
+  // The page shows one section at a time: open Protection directly.
+  await options.goto(ext('/options/options.html#protection'));
   await options.waitForLoadState('load');
-  await waitFor(async () => (await options.locator('#protection-body').innerText()).length > 100);
-  await options.evaluate(() => {
-    const top = document.getElementById('protection').getBoundingClientRect().top + window.scrollY - 24;
-    window.scrollTo(0, top);
-  });
+  await waitFor(async () => (await options.locator('#protection-body').isVisible()) &&
+    (await options.locator('#protection-body').innerText()).length > 100);
+  await options.evaluate(() => window.scrollTo(0, 0));
   await sleep(500);
   await shot(options, 'options.png');
   await options.close();
@@ -215,6 +214,16 @@ try {
   await hiDpi(fix, 1280, 720);
   await fix.goto(`${CLICKFIX_SITE}/`);
   await fix.waitForLoadState('load');
+  // OakShield first warns about the "press Win+R" steps (a full-page warning): close it, as someone who
+  // carries on would, so the scene shows what happens next.
+  const lure = await waitNotice(fix);
+  await sleep(700); // past the warning's input delay
+  await clickNotice(fix, lure, 'dismiss');
+  await waitFor(async () => {
+    const left = await readNotice(fix);
+    await left?.cdp.detach().catch(() => {});
+    return left === null;
+  });
   await sleep(300);
   const robot = await fix.locator('#robot').boundingBox();
   await fix.mouse.click(robot.x + robot.width / 2, robot.y + robot.height / 2);

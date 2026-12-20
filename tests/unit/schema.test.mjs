@@ -84,3 +84,19 @@ test('schema: site sets (push allowed, trusted, automatic overlays, HTTPS except
   }
   assert.equal(sanitizeToggles({ cosmetic: false }).cosmetic, false);
 });
+
+test('schema: "Ask before downloading" keeps only its three answers, and is part of backup and reset', async () => {
+  const { SETTINGS_KEYS, RESET_KEYS } = await import('../../extension/background/schema.js');
+  for (const v of ['programs', 'all', 'never']) {
+    const { settings, dropped } = sanitizeBackup(wrap({ downloadAsk: v }));
+    assert.equal(settings.downloadAsk, v);
+    assert.equal(dropped, 0);
+  }
+  for (const bad of ['always', true, null, 3]) {
+    const { settings, dropped } = sanitizeBackup(wrap({ downloadAsk: bad }));
+    assert.ok(!('downloadAsk' in settings), String(bad));
+    assert.equal(dropped, 1);
+  }
+  assert.ok(SETTINGS_KEYS.includes('downloadAsk'));
+  assert.ok(RESET_KEYS.includes('downloadAsk'));
+});

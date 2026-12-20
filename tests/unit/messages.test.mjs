@@ -13,7 +13,7 @@ import { MESSAGES, NEEDS_PIN } from '../../extension/background/message-types.js
 const ext = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'extension');
 const REGISTRY = 'background/message-types.js';
 // Where each part's code lives.
-const FOLDER = { popup: 'popup', options: 'options', blocked: 'blocked', pin: 'ui', content: 'content', background: 'background' };
+const FOLDER = { popup: 'popup', options: 'options', blocked: 'blocked', ask: 'ask', pin: 'ui', content: 'content', background: 'background' };
 
 async function sources(dir = ext) {
   const out = [];

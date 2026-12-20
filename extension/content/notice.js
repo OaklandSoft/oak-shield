@@ -38,13 +38,28 @@
     n.append(...children);
     return n;
   }
+  // The OakShield logo, drawn from assets/logo/oak-a-verde-hoja.svg (the same as icons/): a green
+  // shield with the circuit leaf. Inline SVG, so the page cannot see or swap an extension file.
+  let logoIds = 0;
   function leafIcon() {
+    const id = 'oak-logo-g' + (++logoIds);
     return svg('svg', { viewBox: '0 0 128 128', width: '22', height: '22', 'aria-hidden': 'true' }, [
-      svg('path', { d: 'M64 6 L114 22 V58 C114 92 92 113 64 123 C36 113 14 92 14 58 V22 Z', fill: '#16A34A',
+      svg('defs', {}, [svg('linearGradient', { id, x1: '0', y1: '0', x2: '0', y2: '1' }, [
+        svg('stop', { offset: '0', 'stop-color': '#22C55E' }),
+        svg('stop', { offset: '1', 'stop-color': '#166534' }),
+      ])]),
+      svg('path', { d: 'M64 6 L114 22 V58 C114 92 92 113 64 123 C36 113 14 92 14 58 V22 Z', fill: `url(#${id})`,
         stroke: '#052E16', 'stroke-width': '5', 'stroke-linejoin': 'round' }),
-      svg('path', { fill: '#fff', d: 'M64 24 C72 24 78 30 72 38 C82 34 90 44 76 50 C90 50 96 62 78 66 C90 70 88 82 72 82 ' +
-        'C70 88 68 92 66 94 L66 108 L62 108 L62 94 C60 92 58 88 56 82 C40 82 38 70 50 66 C32 62 38 50 52 50 ' +
-        'C38 44 46 34 56 38 C50 30 56 24 64 24 Z' }),
+      svg('g', { transform: 'translate(64 64) scale(0.95) translate(-64 -66)' }, [
+        svg('path', { fill: '#FFFFFF', d: 'M64 24 C72 24 78 30 72 38 C82 34 90 44 76 50 C90 50 96 62 78 66 C90 70 88 82 72 82 ' +
+          'C70 88 68 92 66.2 94 L66.2 97.5 L61.8 97.5 L61.8 94 C60 92 58 88 56 82 C40 82 38 70 50 66 C32 62 38 50 52 50 ' +
+          'C38 44 46 34 56 38 C50 30 56 24 64 24 Z' }),
+        svg('circle', { cx: '64', cy: '103.2', r: '5.6', fill: 'none', stroke: '#FFFFFF', 'stroke-width': '4.2' }),
+        svg('path', { d: 'M64 35 V91 M64 53 L71.5 46 M64 53 L56.5 46 M64 69 L73.5 61 M64 69 L54.5 61',
+          stroke: '#16A34A', 'stroke-width': '3.6', 'stroke-linecap': 'round', fill: 'none' }),
+        svg('g', { fill: '#16A34A' }, [[71.5, 46], [56.5, 46], [73.5, 61], [54.5, 61], [64, 35]]
+          .map(([cx, cy]) => svg('circle', { cx: String(cx), cy: String(cy), r: '4.1' }))),
+      ]),
     ]);
   }
 
@@ -78,10 +93,19 @@
       border: 1px solid #e2e8f0; box-shadow: 0 20px 80px rgba(0,0,0,.5); }
     @media (prefers-color-scheme: dark) { .scam { background: #1f2124; color: #e8eaed; border-color: #3c4043; } }
     .scam h1 { font-size: 22px; margin: 10px 0 8px; }
+    .scam .top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .scam .top svg { flex: none; width: 32px; height: 32px; }
+    .scam .top h1 { margin: 0; line-height: 1.25; }
+    .scam .from { font-size: 13px; font-weight: 600; opacity: .75; letter-spacing: .02em; }
     .scam p { margin: 8px 0; }
     .scam .acts { margin-top: 18px; }
     .scam .btn { font-size: 14px; padding: 9px 16px; }
     .scam .mono { word-break: break-all; }
+    /* Danger warnings: a thin red border all around and a soft red glow. "Leave" stays green. */
+    .scam.danger { border: 2px solid #dc2626;
+      box-shadow: 0 0 0 6px rgba(220,38,38,.18), 0 0 60px rgba(220,38,38,.35), 0 20px 80px rgba(0,0,0,.5); }
+    .scam .lead { font-weight: 700; }
+    .scam.wrap { width: 560px; max-width: calc(100vw - 24px); margin: 12vh auto 24px; }
     .card:hover .bar.run { animation-play-state: paused; }
     @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   `;
@@ -101,6 +125,10 @@
   let hideTimer = null;
   let hovered = false;
   let reinserts = 0;
+  let reinsertTimer = null;
+  // Danger warnings (fake support, fake verification, look-alike site) stay until "Leave" or "Stay":
+  // they never hide by themselves and a blocked pop-up's notice does not replace them.
+  const isDanger = (n) => !!(n && n.scam && !n.device);
   let shownAt = 0; // when the notice last appeared or was raised (input protection)
   const INPUT_DELAY_MS = 500;
 
@@ -178,6 +206,12 @@
   }
   for (const type of SWALLOW) addEventListener(type, onSwallow, { capture: true });
 
+  // The host's own styles; `extra` overrides some of them (the large dialogs). Set again at each
+  // render, so a toast never keeps a dialog's size.
+  function styleHost(extra = []) {
+    for (const [prop, value] of [...HOST_STYLE, ...extra]) host.style.setProperty(prop, value, 'important');
+  }
+
   function ensureHost() {
     if (host && host.isConnected) return;
     host = document.createElement('oakshield-notice');
@@ -190,16 +224,18 @@
     shownAt = Date.now();
     topLayerDirty = false;
     host.addEventListener('pointerenter', () => { hovered = true; clearTimeout(hideTimer); });
-    host.addEventListener('pointerleave', () => { hovered = false; scheduleHide(AUTO_HIDE_MS / 2); });
+    host.addEventListener('pointerleave', () => { hovered = false; if (!isDanger(current)) scheduleHide(AUTO_HIDE_MS / 2); });
   }
 
   function scheduleHide(ms) {
     clearTimeout(hideTimer);
+    if (isDanger(current)) return;
     hideTimer = setTimeout(() => { if (!hovered) hide(); }, ms);
   }
 
   function render(n) {
     ensureHost();
+    styleHost();
     shownAt = Date.now(); // new content under the pointer: input protection again
     const card = el('div', 'card');
     card.setAttribute('role', 'status');
@@ -250,14 +286,28 @@
   // Fake tech-support page, fake verification steps, look-alike site or device sign-in reminder: a
   // large dialog in the middle of the screen (a tech-support page's traps were already disarmed by
   // the main-world guard). Same isolation as the toast.
+  // The dangerous ones (all but the device reminder, and a look-alike only when a password is about
+  // to be typed) also cover the whole page with a dark layer: nothing behind can be clicked until
+  // "Leave" or "Stay". The layer is the host itself, so its clicks are swallowed like the dialog's.
+  const BLOCKING_HOST = [['inset', '0'], ['width', '100vw'], ['height', '100vh'], ['max-width', 'none'],
+    ['background', 'rgba(0, 0, 0, 0.6)'], ['overflow', 'auto']];
+  const DIALOG_HOST = [['inset', '12vh auto auto 50%'], ['transform', 'translateX(-50%)'], ['width', '560px']];
+  // The red shield with, beside it, who is speaking ("OakShield warning") and the title.
+  function top(title) {
+    const row = el('div', 'top');
+    const words = el('div');
+    words.append(el('div', 'from', t('dangerFrom')), el('h1', null, title));
+    row.append(leafIcon(), words);
+    return row;
+  }
   function renderScam(n) {
     ensureHost();
+    const blocking = !n.device && (!n.phishing || n.password);
+    styleHost(blocking ? BLOCKING_HOST : DIALOG_HOST);
     shownAt = Date.now(); // new content under the pointer: input protection again
-    host.style.setProperty('inset', '12vh auto auto 50%', 'important');
-    host.style.setProperty('transform', 'translateX(-50%)', 'important');
-    host.style.setProperty('width', '560px', 'important');
     clearTimeout(hideTimer);
-    const card = el('div', 'scam');
+    const card = el('div', blocking ? 'scam wrap' : 'scam');
+    if (!n.device) card.classList.add('danger');
     card.setAttribute('role', 'alertdialog');
     if (n.device) {
       // Official device sign-in page: a reminder, nothing was blocked.
@@ -275,13 +325,14 @@
       return;
     }
     if (n.lure) {
-      card.append(leafIcon(), el('h1', null, t('lureTitle')), el('p', null, t('lureText')));
+      card.append(top(t('lureTitle')), el('p', null, t('lureText')));
     } else if (n.phishing) {
-      card.append(leafIcon(), el('h1', null, t('phishTitle')), el('p', null, t('phishText', [n.host, n.legit])));
+      card.append(top(t('phishTitle')), el('p', null, t('phishText', [n.host, n.legit])));
       card.lastChild.classList.add('mono');
       card.append(el('p', null, t(n.password ? 'phishPassword' : 'phishAdvice', [n.legit])));
     } else {
-      card.append(leafIcon(), el('h1', null, t('scamTitle')), el('p', null, t('scamText1')), el('p', null, t('scamText2')));
+      // The instruction first and in bold: many people read only that.
+      card.append(top(t('scamTitle')), el('p', 'lead', t('scamText1')), el('p', null, t('scamText2')));
     }
     const acts = el('div', 'acts');
     const leave = el('button', 'btn primary', t('scamLeave'));
@@ -305,6 +356,7 @@
 
   function hide() {
     clearTimeout(hideTimer);
+    clearTimeout(reinsertTimer);
     current = null;
     observer.disconnect();
     if (host) {
@@ -316,14 +368,23 @@
     hovered = false;
   }
 
-  // If page scripts remove the notice while it is visible, put it back (a few times). Only active
-  // while a notice is shown, and only watches the root element's direct children.
+  // If page scripts remove the notice while it is visible, put it back: a few times for a notice, always
+  // for a danger warning (after the first few, a moment later, so a page fighting it cannot hang itself).
+  // Only active while a notice is shown, and only watches the root element's direct children.
+  function reinsert() {
+    if (!current || !host || host.isConnected) return;
+    host = null;
+    if (current.scam) renderScam(current);
+    else render(current);
+  }
   const observer = new MutationObserver(() => {
-    if (current && host && !host.isConnected && reinserts < 3) {
+    if (!current || !host || host.isConnected) return;
+    if (reinserts < 3) {
       reinserts++;
-      host = null;
-      if (current.scam) renderScam(current);
-      else render(current);
+      reinsert();
+    } else if (isDanger(current)) {
+      clearTimeout(reinsertTimer);
+      reinsertTimer = setTimeout(reinsert, 250);
     }
   });
   function watchRemoval() {
@@ -334,6 +395,7 @@
   chrome.runtime.onMessage.addListener((msg, sender) => {
     if (!msg || sender.id !== chrome.runtime.id) return;
     if (msg.type === 'oak:notice' && msg.notice && typeof msg.notice === 'object') {
+      if (isDanger(current) && host) return; // still blocked and logged; the danger warning stays
       const n = msg.notice;
       current = {
         id: String(n.id || ''),

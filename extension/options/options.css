@@ -127,6 +127,11 @@ button:disabled { opacity: .5; cursor: default; }
   border: 1px solid var(--green-600); padding: 0 7px; border-radius: 10px; margin-left: 6px; white-space: nowrap;
 }
 @media (prefers-color-scheme: dark) { .toggle .rec { color: #86efac; } }
+/* A question with several answers: the answers sit under its title, indented like the help text. */
+.choice { border: 0; margin: 10px 0; padding: 0 0 0 23px; min-width: 0; }
+.choice legend { padding: 0; font-weight: 600; }
+.choice > .t-help { color: var(--muted); font-size: 13px; }
+.choice .toggle { margin: 6px 0; }
 .t-more { margin-top: 2px; }
 .t-more summary { cursor: pointer; color: var(--green-600); font-size: 13px; width: max-content; }
 .t-more[open] summary { margin-bottom: 2px; }

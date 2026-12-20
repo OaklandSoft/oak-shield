@@ -14,6 +14,7 @@ import { installLists, syncRulesets, showHttpsFallback } from './lists.js';
 import { installHttps, syncHttps } from './https.js';
 import { applyWebRtc } from './webrtc.js';
 import { installDownloads } from './downloads.js';
+import { installDownloadAsk } from './download-ask.js';
 import { syncUserList } from './user-list.js';
 import { installListUpdates, scheduleListUpdates } from './list-update.js';
 import { recordInstall } from './news.js';
@@ -23,6 +24,7 @@ installMessaging();
 installLists();
 installHttps(showHttpsFallback);
 installDownloads();
+installDownloadAsk();
 installListUpdates();
 
 function syncAll() {

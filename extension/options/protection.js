@@ -321,7 +321,9 @@ export const GROUPS = [
     id: 'malware', title: 'optMalwareTitle', help: 'optMalwareHelp',
     toggles: [
       { key: 'clickfix', title: 'optClickfix', short: 'optClickfixShort', help: 'optClickfixHelp', rec: 'on' },
-      { key: 'downloads', title: 'optDownloads', short: 'optDownloadsShort', help: 'optDownloadsHelp', rec: 'on' },
+      { choice: 'downloadAsk', title: 'optDownloadAsk', short: 'optDownloadAskShort', help: 'optDownloadAskHelp',
+        options: [['programs', 'optDownloadAskPrograms', 'optDownloadAskProgramsHelp', 'on'], ['all', 'optDownloadAskAll', 'optDownloadAskAllHelp'],
+          ['never', 'optDownloadAskNever', 'optDownloadAskNeverHelp']] },
       { key: 'fakeUpdate', title: 'optFakeUpdate', short: 'optFakeUpdateShort', help: 'optFakeUpdateHelp', rec: 'on' },
       { key: 'protocols', title: 'optProtocols', short: 'optProtocolsShort', help: 'optProtocolsHelp', rec: 'on' },
       { key: 'techScam', title: 'optTechScam', short: 'optTechScamShort', help: 'optTechScamHelp', rec: 'on' },
@@ -349,6 +351,29 @@ export const GROUPS = [
 ];
 
 const REC_TEXT = { on: 'optRecommended', vpn: 'optRecommendedVpn' };
+
+// One question with several answers (radio buttons), e.g. "Ask before downloading".
+function choiceRow(def, state) {
+  const box = el('fieldset', { class: 'choice', id: 'ch-' + def.choice });
+  box.append(el('legend', { class: 't-title' }, t(def.title)), el('div', { class: 't-help' }, t(def.short)));
+  for (const [value, title, help, rec] of def.options) {
+    const id = 'ch-' + def.choice + '-' + value;
+    const row = el('div', { class: 'toggle' });
+    const input = el('input', { type: 'radio', name: def.choice, id, value });
+    input.checked = state[def.choice] === value;
+    input.addEventListener('change', () => { if (input.checked) change({ type: 'oak:setDownloadAsk', value }, t('optSaved')); });
+    const label = el('label', { for: id });
+    const name = el('div', { class: 't-title' }, t(title));
+    if (rec) name.append(el('span', { class: 'rec' }, t(REC_TEXT[rec])));
+    label.append(name, el('div', { class: 't-help' }, t(help)));
+    row.append(input, label);
+    box.append(row);
+  }
+  const details = el('details', { class: 't-more', 'data-key': def.choice });
+  details.append(el('summary', {}, t('moreDetails')), el('div', { class: 't-help' }, t(def.help)));
+  box.append(details);
+  return box;
+}
 
 function toggleRow(def, state) {
   const id = 'tg-' + def.key;
@@ -385,7 +410,7 @@ function render(state) {
     sec.append(el('h3', {}, t(g.title)));
     if (g.help) sec.append(el('p', { class: 'help' }, t(g.help)));
     for (const def of g.toggles) {
-      sec.append(toggleRow(def, state));
+      sec.append(def.choice ? choiceRow(def, state) : toggleRow(def, state));
       if (def.after) sec.append(def.after(state));
     }
     if (g.extra) {

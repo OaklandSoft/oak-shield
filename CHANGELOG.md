@@ -8,6 +8,33 @@ every 6 hours, without a new version, so they are not listed here.
 
 ## [Unreleased]
 
+## [1.8.0] – 2026-12-19
+
+### Added
+- "Ask before downloading" (Settings → Protection → Anti-malware), with three answers: only
+  programs (recommended, the default), all files, or never. A small OakShield window shows the file
+  and where it comes from, with "Download" and "Cancel"; several downloads wait in one list, and
+  closing the window cancels them. It replaces the "Dangerous downloads" switch.
+- More file types count as programs: macOS and Linux installers (.mpkg, .AppImage, .deb, .rpm,
+  .run), Office documents with macros (.docm, .xlsm, .pptm) and OneNote files (.one).
+
+### Changed
+- The fake tech-support warning, the fake verification warning and the look-alike warning shown
+  before you type a password now cover the whole page: nothing behind them can be clicked until
+  you choose "Leave this page" or "Stay".
+- The fake tech-support warning is shorter and starts with what matters: do not call or install
+  anything. Danger warnings have a red border and glow, to stand out at a glance, and say
+  "OakShield warning" next to the title.
+- The notices on the page show the full OakShield logo.
+
+### Fixed
+- A program that started downloading by itself was let through if you had clicked a link on the
+  previous page in the same tab. Now a click only counts on the same site.
+- A page could keep its downloads from being checked by hiding its own address. Those downloads
+  are now asked about too.
+- Danger warnings could close by themselves when the mouse left the page or when the page tried to
+  open pop-ups. Now they only close with "Leave this page" or "Stay".
+
 ## [1.7.0] – 2026-12-19
 
 ### Changed
@@ -118,7 +145,8 @@ First version published in the Chrome Web Store:
 - Upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 - Your own block list, an optional PIN and backup of the settings.
 
-[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.5.0...v1.6.0

@@ -4,7 +4,7 @@ Qué se hizo en cada versión y en cada fase, con los detalles técnicos (archiv
 cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); lo pendiente, en
 [ROADMAP.md](ROADMAP.md).
 
-## Hecho (versión 1.7.0)
+## Hecho (versión 1.8.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -235,6 +235,28 @@ cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); 
   - Palabras: "capa" → "lo que tapa la página", "destinos permitidos" → "pop-ups permitidos",
     "Permitir siempre este destino" → "Permitir siempre este sitio"; en español siempre "equipo"
     (antes se mezclaban "ordenador" y "computadora"). PIN: una línea y el resto en "Más detalles".
+- **1.8.0** – Preguntar antes de descargar y avisos graves que tapan la página:
+  - `downloadAsk` (`programs` por defecto / `all` / `never`) sustituye al interruptor `downloads`; la
+    clave vieja solo se lee para pasar "apagado" a `never` (`getDownloadAsk` en `settings.js`). Va en
+    copias de seguridad y restablecer; mensaje `oak:setDownloadAsk` (con PIN).
+  - `decideDownload` (`shared/safety.js`) devuelve un motivo de bloqueo, `ask` o null. Siempre se
+    bloquean doble extensión, programa creado en la página y falsa actualización; con `never`, también
+    el programa sin clic.
+  - `background/download-ask.js` + ventana `ask/ask.html` (tipo popup, no accesible desde webs). La
+    descarga se retiene en `onDeterminingFilename` hasta 8 s (`HOLD_MS`): medido, el navegador guarda
+    el archivo por su cuenta a los ~15 s; pausarla no sirve (un archivo pequeño termina igual). Sin
+    respuesta se cancela y la pregunta sigue: "Descargar" la pide de nuevo (`chrome.downloads.download`,
+    marcada como nuestra) o, si no se puede (blob:/data: o error), deja pasar ese archivo de ese sitio
+    durante 1 minuto. Cerrar la ventana cancela todo; máximo 20 preguntas a la vez.
+  - Sin referrer (`no-referrer`) no se sabe la pestaña: se pregunta igual, sin "Página:".
+  - Clic del mismo sitio: `noteClick` guarda el sitio de la página y `clickedRecently` lo compara (antes
+    un clic en la página anterior de la pestaña autorizaba la descarga de la siguiente).
+  - Tipos nuevos: `.mpkg`, `.appimage`, `.deb`, `.rpm`, `.run`, `.docm`, `.xlsm`, `.pptm`, `.one`.
+  - `content/notice.js`: falso soporte, verificación falsa y sitio imitador con contraseña tapan la
+    página (el propio host ocupa toda la pantalla con fondo oscuro); el de código de dispositivo no.
+    `styleHost` vuelve a poner el estilo del host en cada aviso.
+  - Laboratorio: `download-noreferrer.html`, `download-from-other-site.html`. e2e: 9 pruebas de
+    descargas nuevas o reescritas y una del fondo del aviso de falso soporte.
 
 ## Fases del plan inicial (todas hechas)
 

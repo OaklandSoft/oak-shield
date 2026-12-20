@@ -63,7 +63,8 @@ function str(v, max = 2048) {
 }
 
 // Click records come from our own isolated content script; still validate shape and size.
-export function noteClick(tabId, raw) {
+/** A real click in a tab; `pageUrl` is the tab's top page then (so a click is not credited to the next page). */
+export function noteClick(tabId, raw, pageUrl = '') {
   if (!raw || typeof raw !== 'object' || !CLICK_KINDS.has(raw.kind)) return;
   const click = {
     kind: raw.kind,
@@ -74,6 +75,7 @@ export function noteClick(tabId, raw) {
     overlay: raw.overlay === true,
     button: Number(raw.button) | 0,
     mod: raw.mod === true,
+    site: site.siteOf(String(pageUrl || '')) || '', // registrable domain of the page clicked on
   };
   const cur = clicks.get(tabId) || {};
   if (click.kind === 'contextmenu') cur.context = click;

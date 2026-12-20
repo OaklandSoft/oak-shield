@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Download without a referrer</title>
+<h1>Download without a referrer</h1>
+<p>This page asks the browser not to send its address (referrer policy "no-referrer") and starts
+downloading <code>hidden.exe</code> 300 ms after loading. OakShield cannot tell which page started it,
+and must still ask first.</p>
+<script>
+  setTimeout(() => { location.href = '/download/hidden.exe'; }, 300);
+</script>

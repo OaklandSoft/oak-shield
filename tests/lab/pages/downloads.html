@@ -2,11 +2,11 @@
 <meta charset="utf-8">
 <title>Downloads</title>
 <h1>Downloads</h1>
-<p><a id="exe" href="/download/setup.exe">setup.exe (you click it: allowed)</a></p>
+<p><a id="exe" href="/download/setup.exe">setup.exe (a program: OakShield asks first)</a></p>
 <p><a id="double" href="/download/invoice.pdf.exe">invoice.pdf.exe (disguised: blocked)</a></p>
-<p><a id="pdf" href="/download/manual.pdf">manual.pdf (allowed)</a></p>
+<p><a id="pdf" href="/download/manual.pdf">manual.pdf (a document: only asked with "All files")</a></p>
 <p><button id="blob">Build an .exe in the page (HTML smuggling: blocked)</button></p>
-<p><button id="late">Download setup.exe in 12 seconds (no fresh click: blocked)</button></p>
+<p><button id="late">Download late.exe in 12 seconds (asked; with "Never": blocked, no fresh click)</button></p>
 <script>
   document.getElementById('blob').onclick = () => {
     const blob = new Blob(['MZ smuggled'], { type: 'application/octet-stream' });

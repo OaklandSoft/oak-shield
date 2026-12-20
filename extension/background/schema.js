@@ -5,6 +5,8 @@
 
 export const MODES = Object.freeze(['smart', 'strict', 'ask', 'off']);
 export const NOTICE_MODES = Object.freeze(['smart', 'all', 'none']);
+// "Ask before downloading": only programs (default), every file, or never (shared/safety.js has the same list).
+export const DOWNLOAD_ASK = Object.freeze(['programs', 'all', 'never']);
 export const MAX_SITE_ENTRIES = 5000;
 export const MAX_ALLOWED_PER_SITE = 200;
 export const BACKUP_APP = 'OakShield';
@@ -17,7 +19,7 @@ export const TOGGLE_DEFAULTS = Object.freeze({
   listAds: true,       // phase 2: pop-under / aggressive ad domains
   listAutoUpdate: true, // download the published lists every 6 hours (list-update.js)
   clickfix: true,      // phase 3: dangerous commands copied by pages
-  downloads: true,     // phase 3: executables without a click, HTML smuggling, double extensions
+  downloads: true,     // up to 1.7: "Dangerous downloads". Replaced by downloadAsk; only read once, to move "off" to "never"
   fakeUpdate: true,    // phase 3: "update your browser" pages that start a download
   protocols: true,     // phase 3: ms-msdt:, search-ms:… from web pages
   techScam: true,      // phase 3: fake tech-support pages
@@ -30,7 +32,7 @@ export const TOGGLE_DEFAULTS = Object.freeze({
 
 // Keys of chrome.storage.local that make up the user's settings (what backup/reset cover).
 // Runtime counters (noticeDismissals) are not exported, but reset clears them too.
-export const SETTINGS_KEYS = Object.freeze(['defaultMode', 'siteModes', 'noticeMode', 'noticeMuted', 'allowedDestinations', 'toggles', 'pushAllowed', 'phishingTrusted', 'autoOverlay', 'httpsExceptions', 'userBlocked']);
+export const SETTINGS_KEYS = Object.freeze(['defaultMode', 'siteModes', 'noticeMode', 'noticeMuted', 'allowedDestinations', 'toggles', 'pushAllowed', 'phishingTrusted', 'autoOverlay', 'httpsExceptions', 'userBlocked', 'downloadAsk']);
 export const RESET_KEYS = Object.freeze([...SETTINGS_KEYS, 'noticeDismissals']);
 
 export function isValidSiteKey(key) {
@@ -83,6 +85,11 @@ export function sanitizeBackup(data, { toggleDefaults = TOGGLE_DEFAULTS } = {}) 
 
   if ('noticeMode' in s) {
     if (NOTICE_MODES.includes(s.noticeMode)) settings.noticeMode = s.noticeMode;
+    else dropped++;
+  }
+
+  if ('downloadAsk' in s) {
+    if (DOWNLOAD_ASK.includes(s.downloadAsk)) settings.downloadAsk = s.downloadAsk;
     else dropped++;
   }
 

@@ -5,7 +5,7 @@ prueba a mano en los navegadores reales.
 
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.7.0**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.8.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -139,5 +139,18 @@ General:
   "Avisos en la página (en todos los sitios)"; el botón dice "Quitar lo que tapa la página".
 - [ ] (1.7.0) Copia de seguridad → "Restablecer toda la configuración": el mensaje enumera también tu
   lista de bloqueo (pulsa Cancelar si no quieres borrar nada).
+- [ ] (1.8.0) Laboratorio `download-auto.html` y `downloads.html` → "setup.exe": sale una ventana pequeña
+  de OakShield "¿Descargar este archivo?" con el nombre y "Desde: localhost:8787". "Descargar" lo
+  guarda; "Cancelar" no. Si no respondes en ~8 s, la descarga se detiene y la ventana lo dice; "Descargar"
+  la vuelve a pedir.
+- [ ] (1.8.0) `download-noreferrer.html`: también pregunta (sin la línea "Página:"). Abre dos páginas de
+  descarga seguidas: las dos esperan en la misma ventana; cerrarla cancela ambas.
+- [ ] (1.8.0) Configuración → Protección → "Preguntar antes de descargar": prueba "Todos los archivos" con
+  "manual.pdf" (pregunta) y "Nunca" con `download-from-other-site.html` → enlace (se bloquea con aviso en
+  la página). Vuelve a dejar "Solo programas".
+- [ ] (1.8.0) `fake-support.html` → "Scan now": el aviso tapa toda la página con un fondo oscuro y no se
+  puede pulsar nada detrás; "Quedarme" lo quita. El ← Atrás del navegador sigue funcionando.
+- [ ] (1.8.0) Comprueba en Brave y en Edge que la ventana de pregunta sale centrada y delante, y que
+  "Preguntar dónde guardar cada archivo" del navegador (si lo usas) pregunta después de OakShield.
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

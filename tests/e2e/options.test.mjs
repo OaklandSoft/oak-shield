@@ -42,9 +42,10 @@ test('options: renders every section with translated text', { timeout: 30000 }, 
   assert.match(await page.locator('#file-status').getAttribute('class'), fileAccess ? /\bon\b/ : /\boff\b/);
   assert.equal(await page.evaluate(() => document.body.textContent.includes('__MSG_')), false);
   // Default switches: everything on except WebRTC (needs an optional permission, asked when turned on).
-  for (const key of ['listMalware', 'listAds', 'clickfix', 'downloads', 'phishing', 'cosmetic', 'httpsUpgrade']) {
+  for (const key of ['listMalware', 'listAds', 'clickfix', 'phishing', 'cosmetic', 'httpsUpgrade']) {
     assert.equal(await page.locator('#tg-' + key).isChecked(), true, key);
   }
+  assert.equal(await page.locator('#ch-downloadAsk-programs').isChecked(), true);
   assert.equal(await page.locator('#tg-webrtc').isChecked(), false);
   assert.equal(await h.sw.evaluate(() => chrome.permissions.contains({ permissions: ['privacy'] })), false);
   await page.close();

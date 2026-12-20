@@ -6,11 +6,12 @@
 // used is here, is sent and answered where it says, and carries only the data listed. The background
 // takes the PIN rule from here (messaging.js), so the two can never disagree.
 //
-// Parts: popup (toolbar popup), options (settings page), blocked (warning page), pin (the PIN dialog,
-// ui/pin.js, on those pages), content (content scripts in web pages), background (service worker).
+// Parts: popup (toolbar popup), options (settings page), blocked (warning page), ask (the "Ask before
+// downloading" window), pin (the PIN dialog, ui/pin.js, on those pages), content (content scripts in
+// web pages), background (service worker).
 
 /**
- * @typedef {'popup'|'options'|'blocked'|'pin'|'content'|'background'} Part
+ * @typedef {'popup'|'options'|'blocked'|'ask'|'pin'|'content'|'background'} Part
  * @typedef {object} MessageType
  * @property {Part[]} from     who sends it
  * @property {Part[]} to       who answers it
@@ -39,6 +40,7 @@ export const MESSAGES = Object.freeze({
   'oak:getOptions': m(['options'], ['background'], [], 'Everything the settings page shows'),
   'oak:clearSiteMode': m(['options'], ['background'], ['site'], 'A site goes back to the default mode', true),
   'oak:setToggle': m(['options'], ['background'], ['key', 'value'], 'A protection switch', true),
+  'oak:setDownloadAsk': m(['options'], ['background'], ['value'], '"Ask before downloading": programs, all or never', true),
   'oak:checkWebRtc': m(['options'], ['background'], [], 'Run the WebRTC check'),
   'oak:setHttpsException': m(['options'], ['background'], ['site', 'on'], 'A site that stays on http://', true),
   'oak:removeHttpsSession': m(['options'], ['background'], ['host'], 'Remove a "continue on http" for this session', true),
@@ -62,6 +64,10 @@ export const MESSAGES = Object.freeze({
   'oak:blockedInfo': m(['blocked'], ['background'], [], 'The blocked address, its list and its source'),
   'oak:blockedContinue': m(['blocked'], ['background'], [], '"Continue at my own risk"'),
   'oak:blockedUnblockUser': m(['blocked'], ['background'], [], '"Unblock and open" (own list)'),
+
+  // "Ask before downloading" window → background.
+  'oak:getDownloadAsks': m(['ask'], ['background'], [], 'The downloads waiting for an answer'),
+  'oak:answerDownload': m(['ask'], ['background'], ['id', 'allow'], '"Download" or "Cancel" for one of them'),
   // Content scripts in web pages → background (never trusted: checked there).
   'oak:click': m(['content'], ['background'], ['click'], 'The user\'s real click'),
   'oak:blocked': m(['content'], ['background'], ['url', 'reason', 'kind'], 'Something the page guard blocked'),

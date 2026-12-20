@@ -8,6 +8,35 @@ actualizan solas cada 6 horas, sin versión nueva, así que no aparecen aquí.
 
 ## [Sin publicar]
 
+## [1.8.0] – 2026-12-19
+
+### Añadido
+- "Preguntar antes de descargar" (Configuración → Protección → Anti-malware), con tres respuestas:
+  solo programas (recomendado, por defecto), todos los archivos o nunca. Una ventana pequeña de
+  OakShield muestra el archivo y de dónde viene, con "Descargar" y "Cancelar"; varias descargas
+  esperan en una sola lista y cerrar la ventana las cancela. Sustituye al interruptor "Descargas
+  peligrosas".
+- Más tipos de archivo cuentan como programas: instaladores de macOS y Linux (.mpkg, .AppImage,
+  .deb, .rpm, .run), documentos de Office con macros (.docm, .xlsm, .pptm) y archivos de OneNote
+  (.one).
+
+### Cambiado
+- Los avisos de falso soporte técnico, de verificación falsa y de sitio imitador antes de escribir
+  una contraseña tapan ahora toda la página: no se puede pulsar nada detrás hasta que eliges "Salir
+  de esta página" o "Quedarme".
+- El aviso de falso soporte técnico es más corto y empieza por lo importante: no llamar ni instalar
+  nada. Los avisos de peligro llevan un borde y un halo rojos para verse de un vistazo y dicen
+  "Aviso de OakShield" junto al título.
+- Los avisos en la página muestran el logo de OakShield completo.
+
+### Corregido
+- Un programa que empezaba a descargarse solo se dejaba pasar si habías pulsado un enlace en la
+  página anterior de la misma pestaña. Ahora un clic solo cuenta en el mismo sitio.
+- Una página podía evitar que se revisaran sus descargas ocultando su propia dirección. Ahora
+  también se pregunta por ellas.
+- Los avisos de peligro podían cerrarse solos al sacar el ratón de la página o cuando la página
+  intentaba abrir pop-ups. Ahora solo se cierran con "Salir de esta página" o "Quedarme".
+
 ## [1.7.0] – 2026-12-19
 
 ### Cambiado
@@ -120,7 +149,8 @@ Primera versión publicada en la Chrome Web Store:
 - Mejora los sitios a HTTPS y puede ocultar tu IP local a WebRTC.
 - Tu propia lista de bloqueo, un PIN opcional y copia de seguridad de los ajustes.
 
-[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...HEAD
+[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.5.0...v1.6.0

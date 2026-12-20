@@ -146,20 +146,38 @@ test('files', () => {
   assert.equal(S.classifyFile('script.PS1').dangerous, true);
   assert.equal(S.classifyFile('archive.tar.gz').doubleExt, false);
   assert.equal(S.classifyFile('noext').dangerous, false);
+  for (const f of ['Setup.mpkg', 'tool.AppImage', 'app.deb', 'app.rpm', 'install.run', 'Invoice.docm', 'Budget.xlsm', 'Deck.pptm', 'notes.one']) {
+    assert.equal(S.classifyFile(f).dangerous, true, f);
+  }
+  assert.equal(S.classifyFile('invoice.pdf.docm').doubleExt, true);
+  assert.equal(S.classifyFile('Invoice.docx').dangerous, false);
 });
 
 test('downloads: decisions', () => {
   const d = (o) => S.decideDownload({ name: 'setup.exe', url: 'https://x.example/setup.exe', fromPage: true, clicked: true, fakeUpdatePage: false, ...o });
-  assert.equal(d({}), null, 'clicked executable from a page');
-  assert.equal(d({ clicked: false }), 'download-no-click');
-  assert.equal(d({ fromPage: false, clicked: false }), null, 'typed in the address bar');
-  assert.equal(d({ url: 'blob:https://x.example/uuid' }), 'html-smuggling');
-  assert.equal(d({ url: 'data:application/octet-stream;base64,TVo=' }), 'html-smuggling');
-  assert.equal(d({ name: 'invoice.pdf.exe' }), 'double-extension');
-  assert.equal(d({ fakeUpdatePage: true }), 'fake-update');
-  assert.equal(d({ name: 'ChromeUpdate.zip', fakeUpdatePage: true }), 'fake-update');
+  // "Only programs" (default): every program is asked about, with or without a click or a known page.
+  assert.equal(d({}), 'ask', 'clicked program');
+  assert.equal(d({ clicked: false }), 'ask', 'program without a click');
+  assert.equal(d({ fromPage: false, clicked: false }), 'ask', 'no referrer / typed address');
   assert.equal(d({ name: 'report.pdf', clicked: false }), null);
   assert.equal(d({ name: 'pics.zip', clicked: false }), null);
-  assert.equal(d({ clicked: false, downloads: false }), null, 'switched off');
-  assert.equal(d({ fakeUpdatePage: true, fakeUpdate: false }), null);
+  assert.equal(d({ name: 'Budget.xlsm' }), 'ask', 'document with macros');
+  // Always blocked, whatever the answer mode.
+  for (const ask of ['programs', 'all', 'never']) {
+    assert.equal(d({ ask, url: 'blob:https://x.example/uuid' }), 'html-smuggling', ask);
+    assert.equal(d({ ask, url: 'data:application/octet-stream;base64,TVo=' }), 'html-smuggling', ask);
+    assert.equal(d({ ask, name: 'invoice.pdf.exe' }), 'double-extension', ask);
+    assert.equal(d({ ask, fakeUpdatePage: true }), 'fake-update', ask);
+    assert.equal(d({ ask, name: 'ChromeUpdate.zip', fakeUpdatePage: true }), 'fake-update', ask);
+  }
+  assert.equal(d({ fakeUpdatePage: true, fakeUpdate: false }), 'ask', 'fake updates switched off: still a program');
+  // "All files": documents too.
+  assert.equal(d({ ask: 'all', name: 'report.pdf' }), 'ask');
+  assert.equal(d({ ask: 'all', name: 'photo.jpg', url: 'blob:https://x.example/u' }), 'ask', 'a picture made by the page is asked, not blocked');
+  // "Never": no questions; a program without a click on that site is still stopped.
+  assert.equal(d({ ask: 'never' }), null);
+  assert.equal(d({ ask: 'never', clicked: false }), 'download-no-click');
+  assert.equal(d({ ask: 'never', fromPage: false, clicked: false }), null, 'page unknown: cannot tell');
+  assert.equal(d({ ask: 'never', name: 'report.pdf', clicked: false }), null);
+  assert.deepEqual([...S.DOWNLOAD_ASK], ['programs', 'all', 'never']);
 });
