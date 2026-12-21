@@ -8,6 +8,14 @@ actualizan solas cada 6 horas, sin versión nueva, así que no aparecen aquí.
 
 ## [Sin publicar]
 
+## [1.8.1] – 2026-12-20
+
+### Arreglado
+- "Buscar en la web" y "Buscar imagen con…" del menú del clic derecho del navegador (visto en Edge)
+  se bloqueaban como una ventana abierta sin clic. Ya se abren en los buscadores habituales (Bing,
+  Google, DuckDuckGo, Yahoo, Ecosia, Brave Search y otros); cualquier otra cosa que se abra tras un
+  clic derecho sigue bloqueada.
+
 ## [1.8.0] – 2026-12-19
 
 ### Añadido
@@ -149,7 +157,8 @@ Primera versión publicada en la Chrome Web Store:
 - Mejora los sitios a HTTPS y puede ocultar tu IP local a WebRTC.
 - Tu propia lista de bloqueo, un PIN opcional y copia de seguridad de los ajustes.
 
-[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.0...HEAD
+[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.0...v1.6.1

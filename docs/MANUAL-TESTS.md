@@ -5,7 +5,7 @@ prueba a mano en los navegadores reales.
 
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.8.0**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.8.1**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -152,5 +152,10 @@ General:
   puede pulsar nada detrás; "Quedarme" lo quita. El ← Atrás del navegador sigue funcionando.
 - [ ] (1.8.0) Comprueba en Brave y en Edge que la ventana de pregunta sale centrada y delante, y que
   "Preguntar dónde guardar cada archivo" del navegador (si lo usas) pregunta después de OakShield.
+- [ ] (1.8.1) Selecciona texto en cualquier página → clic derecho → "Buscar en la web" (Edge) o "Buscar
+  … en Google/Brave" (Brave): la búsqueda se abre en una pestaña nueva y el popup no la muestra como
+  bloqueada. Con una imagen → "Buscar imagen" / "Búsqueda visual", si tu navegador la abre en pestaña.
+  Laboratorio: `context-search.html`.
+- [ ] (1.8.1) Repite en un sitio con modo Preguntar: la búsqueda también se abre sin preguntar.
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

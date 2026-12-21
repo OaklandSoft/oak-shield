@@ -25,6 +25,12 @@ test('ask: explicit new-tab gestures on that link pass (middle-click, Ctrl/Shift
   assert.equal(ask(LINK, click({ mod: true })).verdict, 'block');
 });
 
+test('ask: the browser\'s own "Search the web for…" on the selected text passes', () => {
+  const ctx = click({ kind: 'contextmenu', interactive: false, selection: 'oak shield' });
+  assert.equal(ask('https://www.bing.com/search?q=oak+shield', ctx).reason, 'context-search');
+  assert.equal(ask('https://www.bing.com/search?q=other', ctx).verdict, 'block');
+});
+
 test('ask: same-site popups from a button are held too', () => {
   assert.deepEqual(ask('https://manhwa.example/player', click()), { verdict: 'block', reason: 'ask-popup' });
 });

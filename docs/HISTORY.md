@@ -4,7 +4,7 @@ Qué se hizo en cada versión y en cada fase, con los detalles técnicos (archiv
 cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); lo pendiente, en
 [ROADMAP.md](ROADMAP.md).
 
-## Hecho (versión 1.8.0)
+## Hecho (versión 1.8.1)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -257,6 +257,23 @@ cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); 
     `styleHost` vuelve a poner el estilo del host en cada aviso.
   - Laboratorio: `download-noreferrer.html`, `download-from-other-site.html`. e2e: 9 pruebas de
     descargas nuevas o reescritas y una del fondo del aviso de falso soporte.
+- **1.8.1** – "Buscar en la web" / "Buscar imagen con…" del menú contextual del navegador (Edge abría
+  `www.bing.com/search` como pestaña abierta desde la página y `tab-guard` la cerraba con
+  `context-menu-mismatch`):
+  - `content/isolated.js`: en el clic derecho guarda el texto seleccionado (también en campos de texto,
+    nunca en contraseñas; máx. `policy.SELECTION_MAX` = 1000) y si fue sobre una imagen; `noteClick`
+    lo copia solo para `contextmenu`. Queda en memoria, en el registro del clic.
+  - `shared/policy.js`: `isContextSearch` → `allow` / `context-search` si el destino es https, en un
+    buscador conocido (host y ruta exactos: Bing, Google, DuckDuckGo, Yahoo, Ecosia, Brave Search,
+    Startpage, Qwant, Yandex, Baidu) y la búsqueda es el texto seleccionado (sin mayúsculas ni espacios
+    de más; prefijo si es muy largo), o una búsqueda por imagen (Lens, Bing, Yandex, TinEye) tras clic
+    derecho en una imagen. También en modo Preguntar. Todo lo demás sigue en `context-menu-mismatch`;
+    el guard de página no cambia (un `window.open` de la propia página tras el clic derecho sigue
+    bloqueado, porque su registro no lleva la selección).
+  - "Traducir" de Edge/Chrome traduce dentro de la página y no abre pestañas: sin cambios.
+  - Pruebas: unitarias (`policy.test.mjs`, `ask-mode.test.mjs`) y e2e `context-search.test.mjs`
+    (sin el guard de página, como `backstop`; la página `context-search.html` abre la pestaña tras un
+    clic derecho real), que falla con el código de la 1.8.0.
 - **Sin aportaciones de código de fuera (2026-12-20, sin versión nueva)**: el código lo escribe solo
   OaklandSoft; se siguen recibiendo reportes, ideas y avisos de seguridad. `CONTRIBUTING.md` reescrito
   (sin DCO; cómo reportar y sugerir; por qué; forks con otro nombre), README y README.es, nota en el

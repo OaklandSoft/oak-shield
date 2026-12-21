@@ -465,6 +465,7 @@
   "popupUpdated": { "message": "Actualizado a la $1" },
   "popupSeeNews": { "message": "Ver novedades" },
   "news130Added1": { "message": "Esta sección de Novedades, y un aviso en el menú de OakShield cuando se actualiza." },
+  "news181Fixed1": { "message": "\"Buscar en la web\" y \"Buscar imagen\" del menú del clic derecho se bloqueaban como una ventana abierta sin clic. Ya se abren en los buscadores habituales." },
   "news180Added1": { "message": "\"Preguntar antes de descargar\": una ventana pequeña de OakShield te pregunta antes de guardar un programa y te dice de dónde viene. Puedes elegir solo programas (recomendado), todos los archivos o nunca, en Configuración → Protección." },
   "news180Changed1": { "message": "El aviso de falso soporte técnico y los demás avisos graves tapan ahora toda la página, así que no se puede pulsar nada detrás." },
   "news180Fixed1": { "message": "Un programa que empezaba a descargarse solo podía pasar tras un clic en la página anterior, o si la página ocultaba su dirección. Ahora se revisan los dos casos." },

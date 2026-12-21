@@ -35,10 +35,32 @@
   let lastOverlay = null; // { el, t }
   const NEUTRALIZE_WINDOW_MS = 10000;
 
+  // Right-click: what the browser's "Search the web for…" / "Search image with…" would use, so the
+  // background can tell that search from a pop-up the page opened. Kept only in memory, briefly.
+  const MAX_SELECTION = shared.policy ? shared.policy.SELECTION_MAX : 1000;
+  function selectedText() {
+    try {
+      const el = /** @type {HTMLInputElement} */ (document.activeElement);
+      if (el && (el.localName === 'textarea' || (el.localName === 'input' && String(el.type).toLowerCase() !== 'password'))) {
+        const { selectionStart: a, selectionEnd: b } = el;
+        if (typeof a === 'number' && typeof b === 'number' && b > a) return String(el.value).slice(a, b);
+      }
+      const s = getSelection();
+      return s ? s.toString() : '';
+    } catch (_) {
+      return ''; // inputs without a text selection (type=email…) throw
+    }
+  }
+
   for (const kind of ['click', 'auxclick', 'contextmenu']) {
     addEventListener(kind, (ev) => {
       if (!ev.isTrusted) return;
       const click = dom.buildClick(kind, ev, pre);
+      if (kind === 'contextmenu') {
+        const el = dom.elementFrom(ev);
+        click.selection = selectedText().slice(0, MAX_SELECTION);
+        click.image = !!el && el.localName === 'img';
+      }
       if (click.overlay) {
         const el = dom.overlayElement(dom.elementFrom(ev));
         if (el) lastOverlay = { el, t: Date.now() };

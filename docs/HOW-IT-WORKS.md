@@ -55,7 +55,9 @@ Chrome skip them in the page world. A unit test fails if the generated file is s
 - **Strict**: also blocks same-site popups not started from a button or link.
 - **Ask**: holds every new tab or window the site opens, even from your own clicks on links, and
   asks with the notice (Allow once / Always allow this destination; ✕ = no). Middle-click,
-  Ctrl/Shift+click and "Open in new tab" from the context menu open directly; sign-in and payment
+  Ctrl/Shift+click, "Open in new tab" from the context menu and the browser's own "Search the web
+  for…" / "Search image with…" (a known search engine searching the selected text or the
+  right-clicked image) open directly in every mode; sign-in and payment
   popups open normally (they must talk back to the page). Same-tab redirects follow Strict rules.
 - **Off**: OakShield does not block popups on that site.
 

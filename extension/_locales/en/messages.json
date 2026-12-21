@@ -465,6 +465,7 @@
   "popupUpdated": { "message": "Updated to $1" },
   "popupSeeNews": { "message": "See what's new" },
   "news130Added1": { "message": "This What's new section, and a notice in the OakShield menu after each update." },
+  "news181Fixed1": { "message": "\"Search the web\" and \"Search image\" in the right-click menu were blocked as a window opened without a click. They open again on the usual search engines." },
   "news180Added1": { "message": "\"Ask before downloading\": a small OakShield window asks you before a program is saved and shows where it comes from. You can choose only programs (recommended), all files, or never, in Settings → Protection." },
   "news180Changed1": { "message": "The fake tech-support warning and the other serious warnings now cover the whole page, so nothing behind them can be clicked." },
   "news180Fixed1": { "message": "A program that started downloading by itself could get through after a click on the previous page, or when the page hid its address. Both are checked now." },

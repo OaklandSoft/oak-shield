@@ -77,6 +77,11 @@ export function noteClick(tabId, raw, pageUrl = '') {
     mod: raw.mod === true,
     site: site.siteOf(String(pageUrl || '')) || '', // registrable domain of the page clicked on
   };
+  if (click.kind === 'contextmenu') {
+    // The selected text or the image, for the browser's own "Search the web" (see policy.isContextSearch).
+    click.selection = str(raw.selection, policy.SELECTION_MAX);
+    click.image = raw.image === true;
+  }
   const cur = clicks.get(tabId) || {};
   if (click.kind === 'contextmenu') cur.context = click;
   else cur.click = click;

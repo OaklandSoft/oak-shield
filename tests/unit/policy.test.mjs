@@ -85,6 +85,43 @@ test('context menu "open in new tab" only for the right-clicked link', () => {
   assert.equal(decide('https://movies.example/b', ctx).reason, 'context-menu-mismatch');
 });
 
+test('context menu "Search the web for…": only a known engine searching the selected text', () => {
+  const ctx = (over = {}) => ({ ...click(), kind: 'contextmenu', t: NOW - 3000, interactive: false, selection: 'oak  shield\nblocker ', ...over });
+  const ok = (url, c = ctx()) => decide(url, c).verdict === 'allow' && decide(url, c).reason === 'context-search';
+  // Edge (Bing), Chrome (Google), Brave Search and others; spaces and case do not matter.
+  assert.ok(ok('https://www.bing.com/search?q=oak+shield+blocker&form=WSBEDG'));
+  assert.ok(ok('https://www.google.com/search?q=Oak%20Shield%20Blocker&oq=x'));
+  assert.ok(ok('https://www.google.co.uk/search?q=oak+shield+blocker'));
+  assert.ok(ok('https://search.brave.com/search?q=oak+shield+blocker'));
+  assert.ok(ok('https://duckduckgo.com/?q=oak+shield+blocker'));
+  assert.ok(ok('https://es.search.yahoo.com/search?p=oak+shield+blocker'));
+  assert.ok(ok('https://www.ecosia.org/search?q=oak+shield+blocker'));
+  // Something else than the selection, or nothing selected.
+  assert.equal(decide('https://www.bing.com/search?q=casino', ctx()).reason, 'context-menu-mismatch');
+  assert.equal(decide('https://www.bing.com/search?q=oak+shield+blocker', ctx({ selection: '' })).reason, 'context-menu-mismatch');
+  assert.equal(decide('https://www.bing.com/search?q=oak+shield+blocker+free', ctx()).reason, 'context-menu-mismatch');
+  // Not a search engine, a look-alike host, another path, http or an old right-click.
+  assert.equal(decide('https://ads.bad/search?q=oak+shield+blocker', ctx()).reason, 'context-menu-mismatch');
+  assert.equal(decide('https://bing.com.ads.bad/search?q=oak+shield+blocker', ctx()).reason, 'context-menu-mismatch');
+  assert.equal(decide('https://www.bing.com/ck/a?q=oak+shield+blocker', ctx()).reason, 'context-menu-mismatch');
+  assert.equal(decide('http://www.bing.com/search?q=oak+shield+blocker', ctx()).verdict, 'block');
+  assert.equal(decide('https://www.bing.com/search?q=oak+shield+blocker', ctx({ t: NOW - 70000 })).reason, 'no-user-gesture');
+  // A plain click never counts, even with a selection.
+  assert.equal(decide('https://www.bing.com/search?q=oak+shield+blocker', { ...ctx(), kind: 'click' }).verdict, 'block');
+  // A very long selection the browser cut short still matches.
+  const long = 'word '.repeat(300).trim();
+  assert.ok(ok('https://www.bing.com/search?q=' + encodeURIComponent(long.slice(0, 400)), ctx({ selection: long })));
+  assert.equal(decide('https://www.bing.com/search?q=word', ctx({ selection: long })).reason, 'context-menu-mismatch');
+});
+
+test('context menu "Search image with…": only on an image, only image-search pages', () => {
+  const img = { ...click(), kind: 'contextmenu', t: NOW - 3000, interactive: false, selection: '', image: true };
+  assert.equal(decide('https://lens.google.com/uploadbyurl?url=https%3A%2F%2Fmovies.example%2Fa.jpg', img).reason, 'context-search');
+  assert.equal(decide('https://www.bing.com/images/search?view=detailv2&iss=sbi&q=imgurl:https://movies.example/a.jpg', img).reason, 'context-search');
+  assert.equal(decide('https://www.bing.com/search?q=x', img).reason, 'context-menu-mismatch');
+  assert.equal(decide('https://lens.google.com/uploadbyurl?url=x', { ...img, image: false }).reason, 'context-menu-mismatch');
+});
+
 test('about:blank popups are deferred, then judged by the click', () => {
   assert.equal(decide('about:blank', click()).verdict, 'defer');
   const blank = (c, mode = 'smart') => policy.decideBlankPopup({ mode, click: c, now: NOW });

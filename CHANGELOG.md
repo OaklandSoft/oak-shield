@@ -8,6 +8,14 @@ every 6 hours, without a new version, so they are not listed here.
 
 ## [Unreleased]
 
+## [1.8.1] – 2026-12-20
+
+### Fixed
+- "Search the web for…" and "Search image with…" in the browser's right-click menu (seen in Edge)
+  were blocked as a window opened without a click. They open again on the usual search engines
+  (Bing, Google, DuckDuckGo, Yahoo, Ecosia, Brave Search and others); anything else that opens
+  after a right-click is still blocked.
+
 ## [1.8.0] – 2026-12-19
 
 ### Added
@@ -145,7 +153,8 @@ First version published in the Chrome Web Store:
 - Upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 - Your own block list, an optional PIN and backup of the settings.
 
-[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.0...v1.6.1

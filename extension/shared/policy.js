@@ -39,6 +39,61 @@
     'www.reddit.com/submit', 'reddit.com/submit',
   ];
 
+  // "Search the web for <selected text>" from the browser's context menu: the browser opens the
+  // default search engine in a new tab marked as opened by the page. Only these engines, on these
+  // exact hosts and paths, and only when the search is the text the user selected.
+  // [host pattern, path pattern, query parameters that hold the search]
+  /** @type {Array<[RegExp, RegExp, string[]]>} */
+  const SEARCH_ENGINES = [
+    [/^(www\.)?bing\.com$/, /^\/search$/, ['q']],
+    [/^(www\.)?google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/, /^\/search$/, ['q']],
+    [/^(html\.)?duckduckgo\.com$/, /^\/(html\/?)?$/, ['q']],
+    [/^([a-z]{2}\.)?search\.yahoo\.com$/, /^\/search/, ['p', 'q']],
+    [/^www\.ecosia\.org$/, /^\/search$/, ['q']],
+    [/^search\.brave\.com$/, /^\/search$/, ['q']],
+    [/^(www\.)?startpage\.com$/, /^\/(do|sp)\/search$/, ['query', 'q']],
+    [/^(www\.)?qwant\.com$/, /^\/$/, ['q']],
+    [/^(www\.)?yandex\.(com|ru|com\.tr|kz|by)$/, /^\/search\/?$/, ['text']],
+    [/^ya\.ru$/, /^\/search\/?$/, ['text']],
+    [/^(www\.)?baidu\.com$/, /^\/s$/, ['wd', 'word']],
+  ];
+  // "Search image with..." / visual search on a right-clicked image: [host pattern, path pattern].
+  const IMAGE_SEARCH = [
+    [/^lens\.google\.com$/, /^\//],
+    [/^(www\.)?google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/, /^\/searchbyimage/],
+    [/^(www\.)?bing\.com$/, /^\/(images\/search|visualsearch)/],
+    [/^(www\.)?yandex\.(com|ru|com\.tr|kz|by)$/, /^\/images\/search/],
+    [/^(www\.)?tineye\.com$/, /^\/search/],
+  ];
+  const SELECTION_MAX = 1000; // characters of the selection the click record keeps
+  const normText = (v) => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  /**
+   * Is targetUrl the browser's own search for what the user right-clicked (the selected text, or
+   * the image)? The worst a page could do with this is open that same search itself.
+   * @param {string} targetUrl
+   * @param {Click} click  the context-menu click
+   */
+  function isContextSearch(targetUrl, click) {
+    if (!click || click.kind !== 'contextmenu') return false;
+    const u = parse(targetUrl);
+    if (!u || u.protocol !== 'https:' || u.username || u.password || u.port) return false;
+    const host = u.hostname.toLowerCase();
+    if (click.image === true && IMAGE_SEARCH.some(([h, p]) => h.test(host) && p.test(u.pathname))) return true;
+    const sel = normText(click.selection);
+    if (!sel) return false;
+    const engine = SEARCH_ENGINES.find(([h, p]) => h.test(host) && p.test(u.pathname));
+    if (!engine) return false;
+    return engine[2].some((name) => {
+      const q = normText(u.searchParams.get(name));
+      if (!q) return false;
+      if (q === sel) return true;
+      // A very long selection may be cut short, by us or by the browser.
+      const short = q.length < sel.length ? q : sel;
+      return short.length >= 100 && (q.startsWith(sel) || sel.startsWith(q));
+    });
+  }
+
   const REASONS = Object.freeze([
     'no-user-gesture', 'invisible-overlay', 'swapped-link', 'context-menu-mismatch',
     'strict-same-site', 'cross-site-popup', 'unsafe-scheme', 'blank-popup', 'tab-under',
@@ -124,6 +179,8 @@
    * @property {boolean} [overlay]      on an invisible layer over the page
    * @property {boolean} [mod]         Ctrl, Shift or Cmd held ("open in a new tab")
    * @property {number} [button]        1 for the middle button
+   * @property {string} [selection]     context menu: the text selected then
+   * @property {boolean} [image]        context menu: on an image
    */
   /**
    * What a popup or navigation decision looks at.
@@ -147,6 +204,7 @@
     const v = decidePopupBase({ ...p, mode: 'strict' });
     if (v.verdict !== 'allow' || v.reason === 'trusted-destination') return v;
     if (v.reason === 'clicked-link' && explicitNewTab(p.click)) return v;
+    if (v.reason === 'context-search') return v; // chosen in the browser's own menu
     return verdict('block', 'ask-popup');
   }
 
@@ -179,8 +237,12 @@
       return verdict('block', 'swapped-link');
     }
 
-    // The context menu only ever opens the link that was right-clicked.
-    if (click.kind === 'contextmenu') return verdict('block', 'context-menu-mismatch');
+    // The context menu only ever opens the link that was right-clicked, or the browser's search
+    // for the selected text or the image.
+    if (click.kind === 'contextmenu') {
+      if (isContextSearch(target, click)) return verdict('allow', 'context-search');
+      return verdict('block', 'context-menu-mismatch');
+    }
 
     if (sameSite) {
       if (mode === 'strict' && !click.interactive) return verdict('block', 'strict-same-site');
@@ -267,8 +329,8 @@
   }
 
   ns.policy = Object.freeze({
-    CLICK_WINDOW_MS, CONTEXT_MENU_WINDOW_MS, REASONS, ASK_REASONS, SAFETY_KINDS,
-    decidePopup, decideBlankPopup, decideNavigation, isAskWorthy, isTrustedDestination, urlMatches, isFresh,
+    CLICK_WINDOW_MS, CONTEXT_MENU_WINDOW_MS, SELECTION_MAX, REASONS, ASK_REASONS, SAFETY_KINDS,
+    decidePopup, decideBlankPopup, decideNavigation, isAskWorthy, isTrustedDestination, isContextSearch, urlMatches, isFresh,
     classifyTarget,
   });
 })();
