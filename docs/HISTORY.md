@@ -257,6 +257,14 @@ cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); 
     `styleHost` vuelve a poner el estilo del host en cada aviso.
   - Laboratorio: `download-noreferrer.html`, `download-from-other-site.html`. e2e: 9 pruebas de
     descargas nuevas o reescritas y una del fondo del aviso de falso soporte.
+- **Sin aportaciones de código de fuera (2026-12-20, sin versión nueva)**: el código lo escribe solo
+  OaklandSoft; se siguen recibiendo reportes, ideas y avisos de seguridad. `CONTRIBUTING.md` reescrito
+  (sin DCO; cómo reportar y sugerir; por qué; forks con otro nombre), README y README.es, nota en el
+  formulario de ideas ("no pegues código"), plantilla de pull request sin la casilla del DCO y la
+  Action `close-external-prs.yml`: cierra con un mensaje (inglés y español) los pull requests desde
+  forks de quien no es de OaklandSoft (`author_association`), sin tocar ramas del propio repositorio
+  ni Dependabot; usa `pull_request_target` sin descargar ni ejecutar el código del pull request. Los
+  pilares quedan al principio de `docs/DECISIONS.md`.
 
 ## Fases del plan inicial (todas hechas)
 

@@ -1,7 +1,29 @@
 # OakShield – decisiones tomadas
 
 Decisiones tomadas durante el desarrollo (diciembre de 2026). Se pueden revisar si algún caso lo
-requiere.
+requiere, salvo los pilares, que no se reabren.
+
+## Pilares (no se reabren)
+
+1. **Privacidad**: nada sale del equipo. Sin cuentas, analíticas, telemetría ni anuncios. La única
+   petición propia son las listas firmadas, sin identificadores y desactivable. Solo se envía algo
+   cuando el usuario lo pulsa (por ejemplo, un enlace de reporte).
+2. **Confianza**: sin código remoto, código abierto (GPL), permisos mínimos; lo que no necesita todo
+   el mundo va como permiso opcional. Listas firmadas y paquete reproducible. El código lo escribe
+   solo OaklandSoft (no se aceptan aportaciones de código de fuera, ver `CONTRIBUTING.md`).
+3. **Protección en capas**: red → página → fondo → descargas → aviso. La página no puede tocar ni
+   apagar a OakShield; las decisiones se toman en el fondo.
+4. **El control es del usuario**: lo que abre con su clic se abre; cada sitio tiene su modo
+   (Inteligente / Estricto / Preguntar / Apagado); los avisos dejan permitir una vez o siempre, y
+   todo se puede deshacer. El PIN protege los ajustes de otras personas, no del propio usuario.
+5. **Fiable y honesta**: varias señales antes de bloquear, sin falsos positivos en sitios
+   populares, mensajes que no exageran ni asustan para vender, y nunca se promete lo que no se
+   puede cumplir.
+
+Cada función nueva, también las de una futura versión de pago, se comprueba contra estos pilares
+antes de hacerla.
+
+## Decisiones
 
 - **Rama**: todo el trabajo va en `desarrollo` (creada desde `main`).
 - **Versiones**: se sube el tercer número en cada fase (regla del proyecto): fase 1 = 0.2.6, etc.

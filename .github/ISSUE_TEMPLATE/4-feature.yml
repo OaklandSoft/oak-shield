@@ -22,3 +22,7 @@ body:
       value: |
         OakShield never sends your data anywhere and runs no remote code, so ideas that need
         accounts, tracking or cloud services cannot be accepted.
+
+        Please describe your idea in words and do not paste code: OakShield does not accept code
+        from outside OaklandSoft (see CONTRIBUTING.md). If we build your idea, we will write the
+        code and thank you in the changelog.

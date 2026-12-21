@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 OaklandSoft. See NOTICE.md for additional terms.
+#
+# OakShield does not accept code from outside OaklandSoft (see CONTRIBUTING.md). This closes pull
+# requests from forks by people who are not part of OaklandSoft, with a short message that explains
+# how to send an idea or a report instead. Pull requests from branches of this repository (which
+# only OaklandSoft can push to), from OaklandSoft members and from Dependabot are not touched.
+#
+# Safety: it runs on pull_request_target but never checks out or runs the pull request's code, and
+# it does not put any text from the pull request into a command.
+name: Close external pull requests
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions: {}
+
+jobs:
+  close:
+    if: >-
+      github.event.pull_request.head.repo.full_name != github.repository &&
+      !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Close with a message
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          cat > "$RUNNER_TEMP/message.md" <<'MESSAGE'
+          **Thanks for your interest in OakShield!**
+
+          OakShield doesn't accept code from outside OaklandSoft, so this pull request was closed automatically. It's not about the quality of your work.
+
+          Your idea is still welcome: open an issue and describe what you would change or what problem it solves. If we take it on, we write the code ourselves and thank you in the changelog.
+
+          - Bugs, wrongly blocked sites, missed threats and ideas: **Issues → New issue**
+          - Security problems: report them privately in **Security → Report a vulnerability**
+
+          The code is GPL, so you can keep your change in your own fork, as long as it doesn't use the OakShield name (see [TRADEMARKS.md](https://github.com/OaklandSoft/oak-shield/blob/main/TRADEMARKS.md)).
+
+          ---
+
+          *Gracias por tu interés en OakShield. No aceptamos código de fuera de OaklandSoft, por eso este pull request se cerró automáticamente. Abre un issue y cuéntanos tu idea; si la hacemos, la programamos nosotros y te damos las gracias en el registro de cambios.*
+          MESSAGE
+          gh pr close "$NUMBER" --repo "$GITHUB_REPOSITORY" --comment "$(cat "$RUNNER_TEMP/message.md")"

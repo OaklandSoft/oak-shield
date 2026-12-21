@@ -163,8 +163,9 @@ More commands and details in [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md#develop
 
 ## Contributing
 
-Bug reports, wrong blocks, translations and code are welcome. Read
-**[CONTRIBUTING.md](CONTRIBUTING.md)** first. Security problems: please follow
+OakShield is developed by OaklandSoft and does not accept code contributions (pull requests). Bug
+reports, wrong blocks, missed threats and ideas are very welcome: open an issue and choose the form
+that fits. Read **[CONTRIBUTING.md](CONTRIBUTING.md)** to see how. Security problems: please follow
 **[SECURITY.md](SECURITY.md)** and do not open a public issue.
 
 ## Credits

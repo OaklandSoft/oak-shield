@@ -165,8 +165,9 @@ npm run package      # el zip para la Chrome Web Store y Edge Add-ons, en dist/
 
 ## Contribuir
 
-Los reportes de fallos, bloqueos erróneos, traducciones y código son bienvenidos. Lee antes
-**[CONTRIBUTING.md](CONTRIBUTING.md)**. Problemas de seguridad: sigue **[SECURITY.md](SECURITY.md)**
+OakShield lo desarrolla OaklandSoft y no acepta aportaciones de código (pull requests). Los reportes
+de fallos, bloqueos erróneos, amenazas no detectadas e ideas son muy bienvenidos: abre un issue y
+elige el formulario que corresponda. Lee **[CONTRIBUTING.md](CONTRIBUTING.md)** para ver cómo. Problemas de seguridad: sigue **[SECURITY.md](SECURITY.md)**
 y no abras un issue público.
 
 ## Créditos
