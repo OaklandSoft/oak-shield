@@ -207,12 +207,12 @@ export async function handleNoticeAction(tabId, action, id) {
   if (action === 'trust') {
     // "I trust this site" on a look-alike warning: remembered for the site (settings page undoes it).
     if (await isPinSet()) return; // a permanent change: settings page only (behind the PIN)
-    if (entry.reason === 'lookalike-domain' && siteKey) await setPhishingTrusted(siteKey, true);
+    if ((entry.reason === 'lookalike-domain' || entry.reason === 'cloned-login') && siteKey) await setPhishingTrusted(siteKey, true);
     return;
   }
   if (action === 'leave') {
     // Fake tech-support page / fake verification steps / look-alike site: take the tab somewhere safe.
-    if (!['tech-scam', 'clickfix-lure', 'lookalike-domain'].includes(entry.reason)) return;
+    if (!['tech-scam', 'clickfix-lure', 'lookalike-domain', 'cloned-login'].includes(entry.reason)) return;
     await chrome.tabs.update(tabId, { url: 'chrome://newtab/' }).catch(() => chrome.tabs.update(tabId, { url: 'about:blank' }));
     return;
   }

@@ -419,13 +419,14 @@
     'clickfix', 'clickfix-lure', 'unsafe-protocol', 'tech-scam', 'push-blocked',
     'download-no-click', 'html-smuggling', 'double-extension', 'fake-update',
     'lookalike-domain', // phase 4
+    'cloned-login', // a copy of a brand's sign-in page (session theft)
   ]);
 
   // Anti-malware blocks: what kind of thing was stopped.
   const SAFETY_KINDS = Object.freeze({
     'clickfix': 'clipboard', 'clickfix-lure': 'scam', 'unsafe-protocol': 'protocol', 'tech-scam': 'scam', 'push-blocked': 'push',
     'download-no-click': 'download', 'html-smuggling': 'download', 'double-extension': 'download', 'fake-update': 'download',
-    'lookalike-domain': 'phishing',
+    'lookalike-domain': 'phishing', 'cloned-login': 'phishing',
   });
 
   // Blocks that might be something the user wanted (they clicked a real control). Only these

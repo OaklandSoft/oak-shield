@@ -124,6 +124,30 @@
     }
   }, { capture: true, passive: true });
 
+  // Cloned sign-in pages (session theft through a copy of the real sign-in page): the official
+  // page's own fields on another domain. Looked for when the page has loaded, a little later (the
+  // sign-in pages draw their form with script) and when a field gets focus. Only the brand goes to
+  // the background, which checks the domain again from the address the browser reports.
+  let cloneSent = false;
+  const cloneCheck = () => {
+    if (cloneSent || !/^https?:$/.test(location.protocol)) return;
+    try {
+      const { lookalike } = shared;
+      const brand = lookalike.cloneBrand(document);
+      if (!brand || lookalike.isOfficialFor(brand, location.hostname)) return;
+      cloneSent = true;
+      send({ type: 'oak:cloneCheck', brand });
+    } catch (_) { /* ignore */ }
+  };
+  const cloneLater = () => { cloneCheck(); setTimeout(cloneCheck, 1500); setTimeout(cloneCheck, 4000); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cloneLater, { once: true });
+  else cloneLater();
+  addEventListener('focusin', (ev) => {
+    if (cloneSent || !ev.isTrusted) return;
+    const el = /** @type {Element} */ (ev.composedPath ? ev.composedPath()[0] : ev.target);
+    if (el && el.localName === 'input') cloneCheck();
+  }, { capture: true, passive: true });
+
   // Official "enter the code shown on your device" pages: the background checks the address against
   // the one the browser reports and shows a reminder. Also after in-page navigations (single-page sites).
   if (window === window.top) {

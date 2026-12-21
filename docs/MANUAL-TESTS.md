@@ -5,7 +5,7 @@ prueba a mano en los navegadores reales.
 
 
 Preparación, en cada navegador:
-1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.8.1**.
+1. `brave://extensions` o `edge://extensions` → ↻ en OakShield → comprueba que pone **1.9.0**.
    Si no aparece "Permitir acceso a URL de archivos", actívalo para probar páginas `file://`.
 2. Cierra y vuelve a abrir las pestañas de prueba. Desactiva otras extensiones anti pop-ups.
 3. En una terminal del proyecto: `npm run lab` y abre http://localhost:8787 (índice de páginas).
@@ -157,5 +157,9 @@ General:
   bloqueada. Con una imagen → "Buscar imagen" / "Búsqueda visual", si tu navegador la abre en pestaña.
   Laboratorio: `context-search.html`.
 - [ ] (1.8.1) Repite en un sitio con modo Preguntar: la búsqueda también se abre sin preguntar.
+- [ ] (1.9.0) Laboratorio `clone-login.html?brand=microsoft` (y `google`, `apple`, `cdn`): aviso rojo
+  "Inicio de sesión falso" que tapa la página antes de escribir; "Salir de esta página" la cierra.
+- [ ] (1.9.0) Inicia sesión de verdad en Microsoft (login.microsoftonline.com / login.live.com), Google
+  (accounts.google.com) e iCloud: **ningún aviso**. Anota cualquier sitio legítimo donde salga.
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

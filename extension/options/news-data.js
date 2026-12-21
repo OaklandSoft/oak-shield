@@ -5,6 +5,7 @@
 // list is CHANGELOG.md. Every version of the extension has an entry (tests/unit/news.test.mjs).
 
 export const NEWS = [
+  { version: '1.9.0', date: '2026-12-21', added: ['news190Added1'] },
   { version: '1.8.1', date: '2026-12-20', fixed: ['news181Fixed1'] },
   { version: '1.8.0', date: '2026-12-19', added: ['news180Added1'], changed: ['news180Changed1'], fixed: ['news180Fixed1'] },
   { version: '1.7.0', date: '2026-12-19', changed: ['news170Changed1'], fixed: ['news170Fixed1'] },

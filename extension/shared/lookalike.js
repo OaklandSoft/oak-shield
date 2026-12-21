@@ -259,5 +259,75 @@
     return DEVICE_CODE_PAGES.some((p) => p.hosts.includes(host) && p.path.test(u.pathname));
   }
 
-  ns.lookalike = Object.freeze({ check, toUnicode, skeleton, distance, isDeviceCodePage, BRANDS });
+  // ---- cloned sign-in pages ----------------------------------------------------------------------
+  // Session theft with a man-in-the-middle sign-in page (Evilginx and similar kits): the victim's
+  // browser shows the real sign-in page passed through another domain, so the password and the
+  // two-step code reach the real service and the attacker keeps the session cookie. The domain need
+  // not look like the brand at all, but the official page's own form fields come along with it.
+  // Those fields (or the brand's sign-in images, linked from its servers, next to a sign-in field)
+  // on a domain that is not the brand's mean a copy. Checked in the page by the content script; the
+  // background checks the domain again from the address the browser reports.
+  // fields: selectors only the brand's sign-in page uses (attribute values are case-sensitive).
+  // cdn: the brand's sign-in image/script servers. official: registrable domains; googleTld: any
+  // google.<country> domain.
+  const CLONE_SIGNS = [
+    {
+      brand: 'microsoft', name: 'Microsoft',
+      fields: ['input[name="loginfmt"]', 'input[name="PPFT"]'],
+      cdn: ['aadcdn.msftauth.net', 'aadcdn.msauth.net', 'logincdn.msauth.net', 'acctcdn.msauth.net', 'acctcdn.msftauth.net'],
+      official: ['microsoft.com', 'microsoftonline.com', 'microsoftonline.us', 'microsoftonline.cn', 'microsoftonline-p.com',
+        'live.com', 'live.net', 'windows.net', 'office.com', 'office365.com', 'microsoft365.com', 'outlook.com',
+        'hotmail.com', 'onedrive.com', 'sharepoint.com', 'azure.com', 'azure.us', 'azure.cn', 'windowsazure.com',
+        'chinacloudapi.cn', 'msauth.net', 'msftauth.net', 'xbox.com', 'skype.com', 'bing.com', 'msn.com'],
+    },
+    {
+      brand: 'google', name: 'Google',
+      fields: ['input#identifierId', 'input[name="Passwd"]'],
+      cdn: [],
+      official: ['gmail.com', 'youtube.com'], googleTld: true,
+    },
+    {
+      brand: 'apple', name: 'Apple',
+      fields: ['input#account_name_text_field', 'input#password_text_field', 'iframe#aid-auth-widget-iFrame'],
+      cdn: [],
+      official: ['apple.com', 'icloud.com', 'apple.com.cn', 'icloud.com.cn'],
+    },
+  ];
+  const CREDENTIAL_FIELD = 'input[type="password"], input[type="email"], input[name="loginfmt"]';
+
+  /** @param {string} brand */
+  function cloneSign(brand) {
+    return CLONE_SIGNS.find((s) => s.brand === brand) || null;
+  }
+
+  /** Is `host` one of the brand's own domains? (IPs, localhost and unknown brands: no.) */
+  function isOfficialFor(brand, host) {
+    const sign = cloneSign(brand);
+    const h = String(host || '').toLowerCase().replace(/\.$/, '');
+    if (!sign || !h || site.isIpHost(h)) return false;
+    const reg = site.registrable(h);
+    if (!reg) return false;
+    if (sign.official.includes(reg)) return true;
+    // google.com, google.de, google.co.uk, google.com.mx… but not google.<hosting service>.
+    return !!sign.googleTld && /^google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(reg);
+  }
+
+  /**
+   * Which brand's sign-in page does this document copy? '' when none. Reads only the form fields
+   * and the addresses of images, scripts and style sheets; never what is typed.
+   * @param {{ querySelector(sel: string): unknown }} doc
+   */
+  function cloneBrand(doc) {
+    for (const sign of CLONE_SIGNS) {
+      if (doc.querySelector(sign.fields.join(', '))) return sign.brand;
+      if (sign.cdn.length) {
+        const linked = sign.cdn.flatMap((h) => [`img[src*="//${h}/"]`, `script[src*="//${h}/"]`, `link[href*="//${h}/"]`]);
+        if (doc.querySelector(linked.join(', ')) && doc.querySelector(CREDENTIAL_FIELD)) return sign.brand;
+      }
+    }
+    return '';
+  }
+
+  ns.lookalike = Object.freeze({ check, toUnicode, skeleton, distance, isDeviceCodePage, BRANDS,
+    cloneBrand, cloneSign, isOfficialFor });
 })();

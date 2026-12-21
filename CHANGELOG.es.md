@@ -8,6 +8,16 @@ actualizan solas cada 6 horas, sin versión nueva, así que no aparecen aquí.
 
 ## [Sin publicar]
 
+## [1.9.0] – 2026-12-21
+
+### Añadido
+- Aviso de inicios de sesión falsos: una copia de la página de inicio de sesión de Microsoft, Google
+  o Apple en otro dominio. Estas copias pasan tu contraseña y tu código de verificación a la página
+  real y se quedan con tu sesión, así que pueden robar tu cuenta aunque tengas verificación en dos
+  pasos, y su dirección a menudo no se parece en nada a la de la marca. OakShield reconoce el
+  formulario propio de la página oficial en un dominio que no es de la marca y tapa la página antes
+  de que escribas nada. Todo se comprueba en tu equipo, con el interruptor de Anti-phishing.
+
 ## [1.8.1] – 2026-12-20
 
 ### Arreglado
@@ -157,7 +167,8 @@ Primera versión publicada en la Chrome Web Store:
 - Mejora los sitios a HTTPS y puede ocultar tu IP local a WebRTC.
 - Tu propia lista de bloqueo, un PIN opcional y copia de seguridad de los ajustes.
 
-[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.1...HEAD
+[Sin publicar]: https://github.com/OaklandSoft/oak-shield/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...v1.7.0

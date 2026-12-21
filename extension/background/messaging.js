@@ -19,7 +19,7 @@ import { requireUnlocked, pinStatus, unlock, lock, setPin, removePin, recoverPin
 import { getBlockedInfo, continueBlocked, unblockUserSite, getExceptions, removeException } from './lists.js';
 import { setUserBlocked } from './user-list.js';
 import { checkLists, getListStatus } from './list-update.js';
-import { onPhishCheck, onDeviceCodeCheck } from './phishing.js';
+import { onPhishCheck, onCloneCheck, onDeviceCodeCheck } from './phishing.js';
 import { notifyBlock, openBlocked, handleNoticeAction, onOverlayHidden } from './notices.js';
 import { getNewsPending, markNewsSeen } from './news.js';
 // With a PIN set, the messages marked "pin" there need the unlock window (see pin.js). Reading
@@ -269,6 +269,8 @@ export function installMessaging() {
         onPageBlocked(tab, msg).catch((e) => console.error('OakShield:', e));
       } else if (msg.type === 'oak:phishCheck' && (msg.trigger === 'load' || msg.trigger === 'password')) {
         onPhishCheck(tab, sender.frameId, String(sender.url || ''), msg.trigger).catch((e) => console.error('OakShield:', e));
+      } else if (msg.type === 'oak:cloneCheck' && typeof msg.brand === 'string') {
+        onCloneCheck(tab, sender.frameId, String(sender.url || ''), msg.brand.slice(0, 40)).catch((e) => console.error('OakShield:', e));
       } else if (msg.type === 'oak:deviceCodeCheck' && sender.frameId === 0 && typeof msg.url === 'string') {
         onDeviceCodeCheck(tab, String(sender.url || ''), msg.url.slice(0, 2048)).catch((e) => console.error('OakShield:', e));
       } else if (msg.type === 'oak:noticeAction' && sender.frameId === 0 && NOTICE_ACTIONS.has(msg.action)) {

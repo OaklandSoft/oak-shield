@@ -174,6 +174,14 @@ Everything is local: the address is compared with a built-in list of ~75 frequen
   another one (`paypal.com.secure-login.net`) — show a warning as soon as the page loads.
 - **Weaker signs** — one-letter typos (`paypa1.com`), brand + "login"/"secure" words — warn only when
   you are about to type a password there.
+- **Fake sign-in pages** — a copy of the Microsoft, Google or Apple sign-in page on another domain
+  (man-in-the-middle kits such as Evilginx pass the real page through their own domain, so the
+  password and the two-step code reach the real service and the attacker keeps the session). The
+  domain need not look like the brand; the official page's own form fields (`loginfmt`/`PPFT`,
+  `identifierId`/`Passwd`, Apple's sign-in widget) or Microsoft's sign-in images linked from its
+  servers next to a sign-in field give the copy away. Looked for when the page loads, a little later
+  and when a field gets focus; only the brand is sent to the background, which checks the domain
+  from the address the browser reports. The warning covers the page before anything is typed.
 - The page is not blocked: **Leave this page**, **Close** or **I trust this site** (remembered;
   editable in the settings page).
 - **Device sign-in codes**: on the official Microsoft, Google and GitHub pages where you type a code
@@ -282,7 +290,9 @@ sites: `localhost` (the page) and `127.0.0.1` (the "ad" site).
 - The fake-verification warning reads the page's visible text: steps shown only as a picture are
   not recognised (dangerous commands copied by the page are still replaced).
 - Anti-phishing only knows the brands on its built-in list, and a site with a confusingly similar
-  but legitimate name may get a password warning (use **I trust this site**).
+  but legitimate name may get a password warning (use **I trust this site**). The fake sign-in check
+  knows the Microsoft, Google and Apple pages only; a copy that renames the official form fields and
+  does not link Microsoft's images is not recognised.
 - Automatic redirects without any click (e.g. a timer) are only blocked when the destination is on
   a network block list.
 - The block lists stop every request to a listed domain, but Chromium may still open a speculative

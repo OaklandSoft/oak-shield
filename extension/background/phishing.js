@@ -66,3 +66,31 @@ export async function onPhishCheck(tab, frameId, frameUrl, trigger) {
     warning: { id: entry.id, host: uni === host ? host : `${uni} (${host})`, legit: v.legit, password: trigger === 'password', canTrust: !(await isPinSet()) },
   }, { frameId: 0 }).catch(() => {});
 }
+
+// Cloned sign-in pages: the content script found the official sign-in fields of a brand on a page.
+// The domain is checked again here, from the frame address the browser reports, so a page can only
+// make OakShield warn about itself. Shown once per page, before anything is typed (it covers the page);
+// "I trust this site" is shared with the look-alike warning.
+export async function onCloneCheck(tab, frameId, frameUrl, brand) {
+  const sign = lookalike.cloneSign(brand);
+  if (!sign || !site.isWebUrl(frameUrl) || !(await getToggles()).phishing) return;
+  const host = site.hostOf(frameUrl);
+  if (lookalike.isOfficialFor(brand, host)) return;
+  const siteKey = siteKeyOf(frameUrl);
+  if ((await getPhishingTrusted()).includes(siteKey)) return;
+
+  const topUrl = tab.url || '';
+  let s = shown.get(tab.id);
+  if (!s || s.url !== topUrl) { s = { url: topUrl, keys: new Set() }; shown.set(tab.id, s); }
+  const key = host + '|clone';
+  if (s.keys.has(key)) return;
+  s.keys.add(key);
+
+  const entry = await recordBlocked(tab.id, { url: frameUrl, reason: 'cloned-login', src: 'browser', kind: 'phishing' });
+  if ((await getNoticePrefs(siteKey)).noticeMode === 'none') return; // logged and counted only
+  const uni = unicodeHost(host);
+  chrome.tabs.sendMessage(tab.id, {
+    type: 'oak:phishingWarning',
+    warning: { id: entry.id, host: uni === host ? host : `${uni} (${host})`, legit: sign.name, password: true, clone: true, canTrust: !(await isPinSet()) },
+  }, { frameId: 0 }).catch(() => {});
+}

@@ -326,6 +326,9 @@
     }
     if (n.lure) {
       card.append(top(t('lureTitle')), el('p', null, t('lureText')));
+    } else if (n.phishing && n.clone) {
+      // A copy of a brand's sign-in page: what to do first, then why.
+      card.append(top(t('cloneTitle')), el('p', 'lead', t('cloneText1')), el('p', null, t('cloneText2', [n.legit, n.host])));
     } else if (n.phishing) {
       card.append(top(t('phishTitle')), el('p', null, t('phishText', [n.host, n.legit])));
       card.lastChild.classList.add('mono');
@@ -425,7 +428,7 @@
     } else if (msg.type === 'oak:phishingWarning' && msg.warning && typeof msg.warning === 'object') {
       const w = msg.warning;
       current = { id: String(w.id || ''), scam: true, phishing: true, host: String(w.host || ''),
-        legit: String(w.legit || ''), password: w.password === true, canTrust: w.canTrust !== false };
+        legit: String(w.legit || ''), password: w.password === true, clone: w.clone === true, canTrust: w.canTrust !== false };
       renderScam(current);
     }
   });

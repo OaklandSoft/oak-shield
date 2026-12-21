@@ -105,3 +105,59 @@ test('device code pages: the official pages only, over https', () => {
   for (const u of yes) assert.ok(lookalike.isDeviceCodePage(u), u);
   for (const u of no) assert.ok(!lookalike.isDeviceCodePage(u), u);
 });
+
+// A tiny stand-in for a document: elements as plain objects, and the selector forms the clone
+// check uses (tag#id, tag[attr="v"], tag[attr*="v"]), with case-sensitive values like the browser.
+function fakeDoc(elements) {
+  const one = (sel, e) => {
+    const m = /^(\w+)(?:#([\w-]+)|\[(\w+)(\*?)="([^"]*)"\])$/.exec(sel.trim());
+    if (!m || m[1] !== e.tag) return false;
+    if (m[2]) return e.id === m[2];
+    const v = e[m[3]];
+    return typeof v === 'string' && (m[4] ? v.includes(m[5]) : v === m[5]);
+  };
+  return { querySelector: (sel) => elements.find((e) => sel.split(',').some((s) => one(s, e))) || null };
+}
+
+test('cloned sign-in: the official fields of a brand give it away', () => {
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'input', name: 'loginfmt', type: 'email' }])), 'microsoft');
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'input', name: 'PPFT', type: 'hidden' }])), 'microsoft');
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'input', id: 'identifierId', type: 'email' }])), 'google');
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'input', name: 'Passwd', type: 'password' }])), 'google');
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'iframe', id: 'aid-auth-widget-iFrame' }])), 'apple');
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'input', id: 'account_name_text_field' }])), 'apple');
+  // Microsoft's sign-in images, linked from its servers, next to a sign-in field.
+  const img = { tag: 'img', src: 'https://aadcdn.msftauth.net/shared/1.0/content/images/microsoft_logo.svg' };
+  assert.equal(lookalike.cloneBrand(fakeDoc([img, { tag: 'input', type: 'password' }])), 'microsoft');
+  assert.equal(lookalike.cloneBrand(fakeDoc([img])), '', 'the image alone is not enough');
+});
+
+test('cloned sign-in: ordinary sign-in forms are not a copy of anyone', () => {
+  assert.equal(lookalike.cloneBrand(fakeDoc([])), '');
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'input', name: 'email', type: 'email' }, { tag: 'input', name: 'password', type: 'password' }])), '');
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'input', name: 'passwd', type: 'password' }])), '', 'case matters: Passwd is Google\'s');
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'input', name: 'identifier', type: 'text' }])), '');
+  assert.equal(lookalike.cloneBrand(fakeDoc([{ tag: 'a', href: 'https://aadcdn.msftauth.net/x' }, { tag: 'input', type: 'password' }])), '');
+});
+
+test('cloned sign-in: the brand\'s own domains are not a copy', () => {
+  const yes = [
+    ['microsoft', 'login.microsoftonline.com'], ['microsoft', 'login.live.com'], ['microsoft', 'login.microsoft.com'],
+    ['microsoft', 'login.microsoftonline.us'], ['microsoft', 'account.microsoft.com'], ['microsoft', 'outlook.office.com'],
+    ['microsoft', 'contoso.sharepoint.com'], ['microsoft', 'login.windows.net'], ['microsoft', 'LOGIN.MICROSOFTONLINE.COM.'],
+    ['google', 'accounts.google.com'], ['google', 'accounts.google.co.uk'], ['google', 'www.google.com.mx'],
+    ['google', 'www.google.de'], ['google', 'accounts.youtube.com'],
+    ['apple', 'idmsa.apple.com'], ['apple', 'www.icloud.com'], ['apple', 'appleid.apple.com.cn'],
+  ];
+  const no = [
+    ['microsoft', 'login.microsoftonline.com.secure-auth.net'], ['microsoft', 'microsoft-login.com'],
+    ['microsoft', 'docs-share-portal.top'], ['microsoft', 'evil.windows.example'], ['microsoft', '127.0.0.1'],
+    ['microsoft', 'localhost'], ['google', 'google.netlify.app'], ['google', 'accounts.google.com.evil.net'],
+    ['google', 'google.github.io'], ['apple', 'apple-id-verify.com'], ['apple', 'icloud.com.evil.io'],
+    ['nobody', 'example.com'], ['microsoft', ''],
+  ];
+  for (const [b, h] of yes) assert.ok(lookalike.isOfficialFor(b, h), `${b} ${h}`);
+  for (const [b, h] of no) assert.ok(!lookalike.isOfficialFor(b, h), `${b} ${h}`);
+  assert.equal(lookalike.cloneSign('microsoft').name, 'Microsoft');
+  assert.equal(lookalike.cloneSign('evil'), null);
+});

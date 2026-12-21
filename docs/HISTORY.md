@@ -4,7 +4,7 @@ Qué se hizo en cada versión y en cada fase, con los detalles técnicos (archiv
 cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); lo pendiente, en
 [ROADMAP.md](ROADMAP.md).
 
-## Hecho (versión 1.8.1)
+## Hecho (versión 1.9.0)
 - **Fase 1** – bloqueo de pop-ups en dos capas (guard de página + guard de fondo), popup con modo
   por sitio y registro de bloqueos.
 - **Fase 2** – redirecciones en la misma pestaña (Navigation API), tab-under, capas invisibles, truco
@@ -257,6 +257,24 @@ cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); 
     `styleHost` vuelve a poner el estilo del host en cada aviso.
   - Laboratorio: `download-noreferrer.html`, `download-from-other-site.html`. e2e: 9 pruebas de
     descargas nuevas o reescritas y una del fondo del aviso de falso soporte.
+- **1.9.0** – Inicios de sesión falsos (protección de sesiones, nivel 1; estudio en el documento
+  "OakShield: protección contra el robo de cookies y sesiones"):
+  - `shared/lookalike.js`: `CLONE_SIGNS` (Microsoft, Google, Apple: campos propios de la página
+    oficial, servidores de imágenes de Microsoft y dominios oficiales), `cloneBrand(doc)` (solo lee
+    campos y direcciones de imágenes/scripts/estilos, nunca lo escrito; las imágenes cuentan solo junto
+    a un campo de acceso), `isOfficialFor` (dominio registrable; `google.<país>` pero no
+    `google.<servicio de hosting>`) y `cloneSign`.
+  - `content/isolated.js`: busca la copia al cargar, a los 1,5 y 4 s y al enfocar un campo (todos los
+    marcos); manda `oak:cloneCheck` con la marca, una vez por documento.
+  - `background/phishing.js` `onCloneCheck`: vuelve a comprobar el dominio con `sender.url`, respeta el
+    interruptor de Anti-phishing, "Confío en este sitio" y el modo de avisos; una vez por página;
+    motivo nuevo `cloned-login` (tipo phishing) y aviso `oak:phishingWarning` con `clone: true`, que
+    tapa la página. "Salir" y "Confío" (`notices.js`) funcionan igual que en el de imitadores.
+  - Textos `cloneTitle`, `cloneText1`, `cloneText2`, `reason_cloned_login`; ayuda de Anti-phishing.
+  - Pruebas: unitarias (`lookalike.test.mjs`: campos, imágenes, formularios normales, dominios
+    oficiales y falsos) y e2e `cloned-login.test.mjs` con `clone-login.html?brand=…` (cada marca,
+    formulario que aparece tarde, dentro de un marco de otro sitio, dominio oficial sin aviso,
+    "Confío" e interruptor).
 - **1.8.1** – "Buscar en la web" / "Buscar imagen con…" del menú contextual del navegador (Edge abría
   `www.bing.com/search` como pestaña abierta desde la página y `tab-guard` la cerraba con
   `context-menu-mismatch`):

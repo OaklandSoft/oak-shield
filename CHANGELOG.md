@@ -8,6 +8,16 @@ every 6 hours, without a new version, so they are not listed here.
 
 ## [Unreleased]
 
+## [1.9.0] – 2026-12-21
+
+### Added
+- Warning about fake sign-in pages: a copy of the Microsoft, Google or Apple sign-in page on
+  another domain. These copies pass your password and two-step code to the real page and keep your
+  session, so they can take over your account even with two-step verification, and their address
+  often looks nothing like the brand's. OakShield spots the official page's own form on a domain
+  that is not the brand's and covers the page before you type anything. Everything is checked on
+  your computer, with the Anti-phishing switch.
+
 ## [1.8.1] – 2026-12-20
 
 ### Fixed
@@ -153,7 +163,8 @@ First version published in the Chrome Web Store:
 - Upgrades sites to HTTPS and can hide your local IP address from WebRTC.
 - Your own block list, an optional PIN and backup of the settings.
 
-[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/OaklandSoft/oak-shield/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/OaklandSoft/oak-shield/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/OaklandSoft/oak-shield/compare/v1.6.1...v1.7.0

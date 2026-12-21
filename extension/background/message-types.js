@@ -72,6 +72,7 @@ export const MESSAGES = Object.freeze({
   'oak:click': m(['content'], ['background'], ['click'], 'The user\'s real click'),
   'oak:blocked': m(['content'], ['background'], ['url', 'reason', 'kind'], 'Something the page guard blocked'),
   'oak:phishCheck': m(['content'], ['background'], ['trigger'], 'Check this page for a look-alike domain'),
+  'oak:cloneCheck': m(['content'], ['background'], ['brand'], 'A copy of a brand\'s sign-in page'),
   'oak:deviceCodeCheck': m(['content'], ['background'], ['url'], 'A device sign-in code page'),
   'oak:noticeAction': m(['content'], ['background'], ['action', 'id'], 'A button of the notice'),
   'oak:overlayHidden': m(['content'], ['background'], ['token'], 'Automatic overlay removal took a layer away'),
