@@ -157,20 +157,21 @@ test('lists: a reported domain is blocked even if no list has it; the rest of th
     };
     const { lists, report } = await collectLists({ fromDir: dir, allowMissing: true, review, log: () => {} });
     const m = lists.malware;
+    const blocked = new Set(m.domains); // exact domains
     // Reported, nobody lists it: blocked under the review source, listed last.
     assert.equal(m.srcOf.get('estafa-ejemplo.com'), 'oakshield-review');
-    assert.ok(m.domains.includes('estafa-ejemplo.com'));
+    assert.ok(blocked.has('estafa-ejemplo.com'));
     assert.equal(m.sourceIds.at(-1), 'oakshield-review');
     // Reported and listed: keeps the list that has it.
     assert.equal(m.srcOf.get('reported-too.com'), 'phishdestroy');
     // Reported although popular (confirmed by hand): kept by the popularity filter.
-    assert.ok(m.domains.includes('popular-site.com'));
+    assert.ok(blocked.has('popular-site.com'));
     // A subdomain is covered by its blocked parent; an essential site is never blocked.
-    assert.ok(!m.domains.includes('tienda.popular-site.com'));
-    assert.ok(!m.domains.includes('google.com'));
+    assert.ok(!blocked.has('tienda.popular-site.com'));
+    assert.ok(!blocked.has('google.com'));
     // `block` keeps working as before: blocked while a list has it, nothing added on its own.
-    assert.ok(m.domains.includes('old-popular.com'));
-    assert.ok(!m.domains.includes('gone-from-the-lists.com'));
+    assert.ok(blocked.has('old-popular.com'));
+    assert.ok(!blocked.has('gone-from-the-lists.com'));
     const row = report.find((r) => r.id === 'oakshield-review');
     assert.equal(row.domains, 4);
 

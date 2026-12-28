@@ -10,6 +10,8 @@ import { launch, waitFor } from './harness.mjs';
 let h;
 let siteUrl; // a lab page served under a real-looking name (mapped to 127.0.0.1 by the harness)
 const SITE = 'oak-http-only.com';
+// The site name as a regular expression (every special character escaped).
+const SITE_RE = new RegExp(SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 
 before(async () => {
   h = await launch();
@@ -52,7 +54,7 @@ test('own list: "Block this site" asks first, then the tab shows the warning pag
 
   // First click only asks.
   await popup.click('#block-site');
-  assert.match(await popup.locator('#block-confirm').innerText(), new RegExp(SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(await popup.locator('#block-confirm').innerText(), SITE_RE);
   assert.deepEqual(await userBlocked(), {});
   await popup.click('#block-no');
   assert.equal(await popup.locator('#block-confirm').isHidden(), true);
@@ -120,7 +122,7 @@ test('report: "Report…" opens its own screen; Google opens the official form (
   // The menu is gone while the report screen is open (no duplicated buttons).
   assert.equal(await popup.locator('#main').isHidden(), true);
   assert.equal(await popup.locator('#tool-card').isHidden(), true);
-  assert.match(await popup.locator('#report-title').innerText(), new RegExp(SITE.replace(/\./g, '\\.')));
+  assert.match(await popup.locator('#report-title').innerText(), SITE_RE);
   const who = popup.locator('input[name="report-who"]');
   assert.deepEqual(await who.evaluateAll((els) => els.map((e) => e.value)), ['google-phish', 'google-malware', 'microsoft', 'oakshield']);
   assert.equal(await popup.locator('input[name="report-who"]:checked').count(), 0, 'nothing is chosen beforehand');
@@ -137,7 +139,7 @@ test('report: "Report…" opens its own screen; Google opens the official form (
   assert.equal(await popup.locator('#report-next').isEnabled(), true);
   await popup.click('#report-next');
   const formUrls = await waitForTabs((u) => u.startsWith('https://safebrowsing.google.com/safebrowsing/report_phish/'));
-  assert.ok(formUrls.every((u) => !decodeURIComponent(u).includes(SITE)), 'the address is never put in the form URL');
+  assert.ok(formUrls.every((u) => !SITE_RE.test(decodeURIComponent(u))), 'the address is never put in the form URL');
   await popup.close();
   await page.close();
 });
@@ -155,7 +157,7 @@ test('report: to OakShield, the GitHub form gets only the site name (with [.]), 
   assert.equal(await popup.locator('#report-open').isDisabled(), true);
   const version = await h.storage(() => chrome.runtime.getManifest().version);
   const sent = await popup.locator('.sent-box').innerText();
-  assert.match(sent, new RegExp(SITE.replace(/\./g, '\\.')));
+  assert.match(sent, SITE_RE);
   assert.ok(sent.includes(version));
 
   // "Back" from the second step returns to the first one, still on the report screen.
