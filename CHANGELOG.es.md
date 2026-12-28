@@ -17,6 +17,13 @@ actualizan solas cada 6 horas, sin versión nueva, así que no aparecen aquí.
   pasos, y su dirección a menudo no se parece en nada a la de la marca. OakShield reconoce el
   formulario propio de la página oficial en un dominio que no es de la marca y tapa la página antes
   de que escribas nada. Todo se comprueba en tu equipo, con el interruptor de Anti-phishing.
+- Más tipos de archivo cuentan como programas, tras revisarlos con la lista de descargas peligrosas
+  del propio Chromium y con ataques recientes: conexiones de Escritorio remoto (.rdp), archivos de App
+  Installer (.appinstaller), parches de Windows (.msp), paquetes de solución de problemas (.diagcab),
+  plantillas y complementos de Office con macros (.dotm, .xlam…), bases de datos de Access, consultas
+  web de Excel (.iqy, .slk), más scripts de Windows (.wsc, .sct…), scripts de Python, scripts, flujos
+  y perfiles de configuración de macOS (.applescript, .workflow, .mobileconfig), lanzadores de Linux
+  (.desktop) y apps de Android (.apk).
 
 ## [1.8.1] – 2026-12-20
 

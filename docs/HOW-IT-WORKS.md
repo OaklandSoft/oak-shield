@@ -156,6 +156,12 @@ Works on every site, whatever its popup mode; each part can be turned off in the
 - **Dangerous downloads**: programs/scripts that start without a click, files built inside the page
   (`blob:`/`data:`, HTML smuggling) and disguised types (`invoice.pdf.exe`) are cancelled before
   anything is saved; the notice offers **Download anyway** (http/https downloads).
+- **What counts as a program** (for "Ask before downloading" and disguised types): programs and
+  installers for Windows, macOS, Linux and Android, scripts, shortcuts, disk images, Office files and
+  add-ins with macros, Remote Desktop connection files and the other types that run code or have been
+  used in attacks. Reviewed against Chromium's own list of dangerous download types, leaving out
+  ordinary files the browser also warns about (.xml, .eml, certificates). The full list is
+  `DANGEROUS_EXT` in `extension/shared/safety.js`.
 - **Fake browser updates**: programs and archives offered by "update your browser" pages that are
   not the browser maker's site are cancelled.
 - **Dangerous protocols**: `ms-msdt:`, `search-ms:`, `ms-officecmd:`, `ms-appinstaller:`… cannot be

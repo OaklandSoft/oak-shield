@@ -275,6 +275,15 @@ cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); 
     oficiales y falsos) y e2e `cloned-login.test.mjs` con `clone-login.html?brand=…` (cada marca,
     formulario que aparece tarde, dentro de un marco de otro sitio, dominio oficial sin aviso,
     "Confío" e interruptor).
+  - Tipos de archivo (`shared/safety.js` `DANGEROUS_EXT`): revisados con la lista de Chromium
+    (`components/safe_browsing/content/resources/download_file_types/download_file_types.asciipb`,
+    versión 70: 228 tipos con aviso, 54 nuestros) y con Microsoft Threat Intelligence (`.rdp`, oct.
+    2024; App Installer, dic. 2023). Se añaden 43 (97 en total) que ejecutan código o se han usado en ataques
+    (plantillas y complementos de Office con macros, Access, .msp/.mst/.appinstaller/.ocx/.xbap/.jnlp,
+    .ws/.wsc/.sct/.vb/.vbscript/.ps1xml/.psc1, Python, .rdp, .diagcab/.diagcfg/.diagpkg, .iqy/.slk,
+    scripts/flujos/perfiles de macOS, .desktop, .apk). Quedan fuera a propósito los archivos normales
+    que Chromium también marca (.xml, .eml, certificados, .mht, .svg…), para que "Preguntar" no salga con
+    descargas corrientes. Prueba unitaria en `safety.test.mjs` (los nuevos y los que quedan fuera).
 - **1.8.1** – "Buscar en la web" / "Buscar imagen con…" del menú contextual del navegador (Edge abría
   `www.bing.com/search` como pestaña abierta desde la página y `tab-guard` la cerraba con
   `context-menu-mismatch`):

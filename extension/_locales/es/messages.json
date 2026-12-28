@@ -470,6 +470,7 @@
   "popupSeeNews": { "message": "Ver novedades" },
   "news130Added1": { "message": "Esta sección de Novedades, y un aviso en el menú de OakShield cuando se actualiza." },
   "news190Added1": { "message": "Aviso de inicios de sesión falsos: si una página copia el inicio de sesión de Microsoft, Google o Apple en otro dominio, OakShield la tapa antes de que escribas nada. Así se roban cuentas aunque tengan verificación en dos pasos." },
+  "news190Added2": { "message": "Más tipos de archivo cuentan como programas y OakShield pregunta antes de descargarlos: conexiones de Escritorio remoto (.rdp), parches e instaladores de Windows, plantillas de Office con macros, scripts y apps de Android, entre otros." },
   "news181Fixed1": { "message": "\"Buscar en la web\" y \"Buscar imagen\" del menú del clic derecho se bloqueaban como una ventana abierta sin clic. Ya se abren en los buscadores habituales." },
   "news180Added1": { "message": "\"Preguntar antes de descargar\": una ventana pequeña de OakShield te pregunta antes de guardar un programa y te dice de dónde viene. Puedes elegir solo programas (recomendado), todos los archivos o nunca, en Configuración → Protección." },
   "news180Changed1": { "message": "El aviso de falso soporte técnico y los demás avisos graves tapan ahora toda la página, así que no se puede pulsar nada detrás." },

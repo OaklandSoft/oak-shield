@@ -149,6 +149,17 @@ test('files', () => {
   for (const f of ['Setup.mpkg', 'tool.AppImage', 'app.deb', 'app.rpm', 'install.run', 'Invoice.docm', 'Budget.xlsm', 'Deck.pptm', 'notes.one']) {
     assert.equal(S.classifyFile(f).dangerous, true, f);
   }
+  // Added for 1.9.0 (Chromium's dangerous types and real attacks).
+  for (const f of ['Template.dotm', 'addin.xlam', 'patch.msp', 'Update.appinstaller', 'run.wsc', 'loader.sct',
+    'profile.psc1', 'tool.py', 'Meeting.rdp', 'fix.diagcab', 'data.iqy', 'sheet.slk', 'run.applescript',
+    'Setup.mobileconfig', 'app.desktop', 'game.apk', 'db.accde']) {
+    assert.equal(S.classifyFile(f).dangerous, true, f);
+  }
+  assert.equal(S.classifyFile('invoice.pdf.rdp').doubleExt, true);
+  // Ordinary files the browser also warns about stay out: no question for them.
+  for (const f of ['feed.xml', 'mail.eml', 'root.crt', 'page.mht', 'drawing.svg', 'notes.txt', 'Report.xlsx']) {
+    assert.equal(S.classifyFile(f).dangerous, false, f);
+  }
   assert.equal(S.classifyFile('invoice.pdf.docm').doubleExt, true);
   assert.equal(S.classifyFile('Invoice.docx').dangerous, false);
 });

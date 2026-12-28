@@ -161,5 +161,8 @@ General:
   "Inicio de sesión falso" que tapa la página antes de escribir; "Salir de esta página" la cierra.
 - [ ] (1.9.0) Inicia sesión de verdad en Microsoft (login.microsoftonline.com / login.live.com), Google
   (accounts.google.com) e iCloud: **ningún aviso**. Anota cualquier sitio legítimo donde salga.
+- [ ] (1.9.0) Descarga un archivo `.rdp` o `.py` cualquiera (por ejemplo, guarda uno de texto con esa
+  extensión desde el laboratorio): sale la ventana "¿Descargar este archivo?". Un `.xml` o `.txt` no
+  pregunta.
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.

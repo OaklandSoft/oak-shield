@@ -209,6 +209,24 @@
     'mpkg', 'appimage', 'deb', 'rpm', 'run',
     // Office files with macros, and OneNote files: common ways to slip malware in a "document".
     'docm', 'xlsm', 'pptm', 'one',
+    // Reviewed for 1.9.0 against Chromium's list of dangerous download types
+    // (components/safe_browsing/…/download_file_types.asciipb, version 70) and Microsoft Threat
+    // Intelligence: only types that run code or have been used in real attacks, not every type the
+    // browser warns about (plain .xml, .eml or certificates would make "Ask" pop up for ordinary files).
+    // Office templates and add-ins with macros, Access databases.
+    'dotm', 'xltm', 'xlam', 'ppam', 'potm', 'ppsm', 'sldm', 'accdb', 'accde', 'mdb', 'mde',
+    // Windows installers, patches and app installers (App Installer abuse, Dec. 2023); ActiveX, XAML
+    // browser apps and Java Web Start.
+    'msp', 'mst', 'appinstaller', 'ocx', 'xbap', 'jnlp',
+    // Scripts: Windows Script and scriptlets (run by regsvr32), PowerShell console and format files,
+    // Python.
+    'ws', 'wsc', 'sct', 'vb', 'vbscript', 'ps1xml', 'psc1', 'py', 'pyw', 'pyz', 'pyzw',
+    // Remote Desktop connections that hand your computer to someone else's server (campaigns since
+    // Oct. 2024), troubleshooting packs, Excel web queries and SYLK files used in phishing.
+    'rdp', 'diagcab', 'diagcfg', 'diagpkg', 'iqy', 'slk',
+    // macOS scripts, Automator workflows, configuration profiles and signed archives; Linux launchers;
+    // Android apps (they install on ChromeOS).
+    'applescript', 'scpt', 'scptd', 'workflow', 'action', 'mobileconfig', 'xip', 'desktop', 'apk',
   ]);
   const ARCHIVE_EXT = new Set(['zip', 'rar', '7z', 'cab', 'gz', 'tar', 'tgz', 'xz', 'bz2', 'arj', 'ace']);
   const DECOY_EXT = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'rtf', 'jpg', 'jpeg', 'png',

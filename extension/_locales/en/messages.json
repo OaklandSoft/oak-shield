@@ -470,6 +470,7 @@
   "popupSeeNews": { "message": "See what's new" },
   "news130Added1": { "message": "This What's new section, and a notice in the OakShield menu after each update." },
   "news190Added1": { "message": "Warning about fake sign-in pages: if a page copies the Microsoft, Google or Apple sign-in page on another domain, OakShield covers it before you type anything. This is how accounts are taken over even with two-step verification." },
+  "news190Added2": { "message": "More file types count as programs, so OakShield asks before downloading them: Remote Desktop connections (.rdp), Windows patches and installers, Office templates with macros, scripts and Android apps, among others." },
   "news181Fixed1": { "message": "\"Search the web\" and \"Search image\" in the right-click menu were blocked as a window opened without a click. They open again on the usual search engines." },
   "news180Added1": { "message": "\"Ask before downloading\": a small OakShield window asks you before a program is saved and shows where it comes from. You can choose only programs (recommended), all files, or never, in Settings → Protection." },
   "news180Changed1": { "message": "The fake tech-support warning and the other serious warnings now cover the whole page, so nothing behind them can be clicked." },

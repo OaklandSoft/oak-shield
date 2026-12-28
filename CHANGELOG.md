@@ -17,6 +17,12 @@ every 6 hours, without a new version, so they are not listed here.
   often looks nothing like the brand's. OakShield spots the official page's own form on a domain
   that is not the brand's and covers the page before you type anything. Everything is checked on
   your computer, with the Anti-phishing switch.
+- More file types count as programs, after a review against Chromium's own list of dangerous
+  download types and recent attacks: Remote Desktop connection files (.rdp), App Installer files
+  (.appinstaller), Windows patches (.msp), troubleshooting packs (.diagcab), Office templates and
+  add-ins with macros (.dotm, .xlam…), Access databases, Excel web queries (.iqy, .slk), more
+  Windows scripts (.wsc, .sct…), Python scripts, macOS scripts, workflows and configuration profiles
+  (.applescript, .workflow, .mobileconfig), Linux launchers (.desktop) and Android apps (.apk).
 
 ## [1.8.1] – 2026-12-20
 
