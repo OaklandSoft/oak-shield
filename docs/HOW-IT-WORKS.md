@@ -236,6 +236,13 @@ right settings page), and the browser settings worth turning on (Brave Shields, 
 SmartScreen, typo protection…). Extensions cannot change those
 settings, so the page only explains them.
 
+**Protect your sessions** (1.9.0): a stolen session cookie gets into an account without the
+password or two-step verification. The card shows OakShield's part (fake sign-in warning, "Ask
+before downloading", ClickFix; a link to Protection if one is off) and five steps with buttons:
+passkeys (Google, Microsoft and Apple pages), signing out of unknown sessions (Google devices,
+Microsoft activity), updating the browser, reviewing extensions (the browser's own pages) and never
+pasting commands a website asks for. Pages open only when a button is pressed.
+
 ### Settings page
 
 The ⚙ button in the toolbar popup (or *Extension options*) opens the settings page: default mode

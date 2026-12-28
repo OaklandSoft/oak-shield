@@ -23,6 +23,10 @@ every 6 hours, without a new version, so they are not listed here.
   add-ins with macros (.dotm, .xlam…), Access databases, Excel web queries (.iqy, .slk), more
   Windows scripts (.wsc, .sct…), Python scripts, macOS scripts, workflows and configuration profiles
   (.applescript, .workflow, .mobileconfig), Linux launchers (.desktop) and Android apps (.apk).
+- "Protect your sessions" in the safe browsing center (Settings → Center): what OakShield already
+  does against session theft, and five steps with buttons to the right pages: use passkeys, sign
+  out of sessions you do not recognise, keep the browser up to date, review your extensions and
+  never paste commands a website asks for.
 
 ## [1.8.1] – 2026-12-20
 

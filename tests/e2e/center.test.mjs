@@ -128,3 +128,52 @@ test('center: a tab of the settings; its old address forwards to it', { timeout:
   await page.locator('#checks li').first().waitFor({ state: 'visible', timeout: 5000 });
   await page.close();
 });
+
+test('center: "Protect your sessions" shows OakShield\'s part and the five steps with their pages', { timeout: 40000 }, async () => {
+  const page = await openAs({ brands: ['Chromium', 'Microsoft Edge'] });
+  await page.waitForSelector('#sess-steps li');
+  assert.deepEqual(await page.locator('#sess-checks li').evaluateAll((lis) => lis.map((l) => l.className)), ['ok', 'ok', 'ok']);
+  assert.equal(await page.locator('#sess-off').isHidden(), true);
+  const steps = await page.locator('#sess-steps li').evaluateAll((lis) => lis.map((l) => ({
+    title: l.querySelector('.r-title').textContent,
+    buttons: [...l.querySelectorAll('button')].map((b) => b.textContent),
+  })));
+  assert.deepEqual(steps, [
+    { title: '1. Use passkeys', buttons: ['Google', 'Microsoft', 'Apple'] },
+    { title: '2. Sign out of sessions you do not recognise', buttons: ['Google', 'Microsoft'] },
+    { title: '3. Keep your browser up to date', buttons: ['Open edge://settings/help'] },
+    { title: '4. Review your extensions', buttons: ['Open edge://extensions'] },
+    { title: '5. Never paste commands a website asks for', buttons: [] },
+  ]);
+  assert.equal(await page.evaluate(() => document.getElementById('sessions').textContent.includes('__MSG_')), false);
+  // The buttons open the official pages (nothing is opened before a click).
+  const tabUrls = () => h.storage(async () => (await chrome.tabs.query({})).map((t) => t.pendingUrl || t.url));
+  for (const [step, n, want] of [[0, 0, 'https://myaccount.google.com/signinoptions/passkeys'], [1, 1, 'https://account.live.com/Activity'],
+    [3, 0, 'chrome://extensions/']]) {
+    assert.ok(!(await tabUrls()).includes(want), want);
+    const opened = h.context.waitForEvent('page');
+    await page.locator('#sess-steps li').nth(step).locator('button').nth(n).click();
+    const tab = await opened;
+    // https pages: the tab's address as the extension sees it; the browser's own pages (chrome://) hide
+    // their address from extensions, so the test browser's view of the tab is used for those.
+    const same = (u) => u === want || u === want.replace(/\/$/, '');
+    await waitFor(async () => same(tab.url()) || (await tabUrls()).some(same), 5000);
+    await tab.close();
+  }
+  // Another Chromium browser: the browser's own pages get a generic label.
+  await page.locator('#tab-other').click();
+  assert.equal(await page.locator('#sess-steps li').nth(2).locator('button').textContent(), 'Open the browser settings');
+  await page.close();
+});
+
+test('center: "Protect your sessions" points to Protection when one of its switches is off', { timeout: 30000 }, async () => {
+  await h.storage(() => chrome.storage.local.set({ toggles: { phishing: false, clickfix: false }, downloadAsk: 'never' }));
+  const page = await openCenter();
+  const items = await page.locator('#sess-checks li').evaluateAll((lis) => lis.map((l) => [l.className, l.textContent]));
+  assert.deepEqual(items.map((i) => i[0]), ['warn', 'warn', 'warn']);
+  assert.match(items[0][1], /fake sign-in warning is off/);
+  assert.match(items[1][1], /"Never"/);
+  await page.locator('#sess-off a').click();
+  await page.locator('#protection').waitFor({ state: 'visible', timeout: 5000 });
+  await page.close();
+});

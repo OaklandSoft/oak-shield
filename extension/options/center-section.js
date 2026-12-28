@@ -70,7 +70,48 @@ function openPage(url) {
   chrome.tabs.create({ url }).catch(() => {});
 }
 
+// "Protect your sessions" (1.9.0): what stops a stolen session cookie from being used, with the
+// official account pages (opened only when a button is pressed) and the browser's own pages.
+const SESSION_STEPS = [
+  { title: 'sessPasskeys', text: 'sessPasskeysText', links: [
+    ['sessGoogle', 'https://myaccount.google.com/signinoptions/passkeys'],
+    ['sessMicrosoft', 'https://account.microsoft.com/security'],
+    ['sessApple', 'https://support.apple.com/102195'],
+  ] },
+  { title: 'sessSignout', text: 'sessSignoutText', links: [
+    ['sessGoogle', 'https://myaccount.google.com/device-activity'],
+    ['sessMicrosoft', 'https://account.live.com/Activity'],
+  ] },
+  { title: 'sessUpdate', text: 'sessUpdateText', page: 'settings/help' },
+  { title: 'sessExtensions', text: 'sessExtensionsText', page: 'extensions' },
+  { title: 'sessCommands', text: 'sessCommandsText' },
+];
+const SCHEMES = { brave: 'brave', edge: 'edge', chrome: 'chrome' };
+
+function openButton(label, url) {
+  const b = el('button', 'open', label);
+  b.type = 'button';
+  b.addEventListener('click', () => openPage(url));
+  return b;
+}
+
+function renderSessionSteps(browser) {
+  const scheme = SCHEMES[browser]; // the other Chromium browsers: generic label
+  $('sess-steps').replaceChildren(...SESSION_STEPS.map((s, i) => {
+    const li = el('li');
+    const box = el('div');
+    box.append(el('div', 'r-title', `${i + 1}. ${t(s.title)}`), el('div', 'help', t(s.text)));
+    const row = el('div', 'sess-links');
+    for (const [label, url] of s.links || []) row.append(openButton(t(label), url));
+    if (s.page) row.append(openButton(scheme ? t('centerOpenPage', [`${scheme}://${s.page}`]) : t('centerOpenSettings'), `chrome://${s.page}`));
+    if (row.childElementCount) box.append(row);
+    li.append(box);
+    return li;
+  }));
+}
+
 function showGuide(browser) {
+  renderSessionSteps(browser);
   const g = GUIDES[browser];
   for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#browser-pick button'))) b.setAttribute('aria-selected', String(b.dataset.browser === browser));
   $('dns-steps').replaceChildren(...g.dnsSteps.map((k) => el('li', '', t(k, g.dnsPage ? [g.dnsPage] : undefined))));
@@ -118,6 +159,14 @@ function renderStatus(s) {
     check('info', !!(s.pin && s.pin.set), 'centerPinOn', 'centerPinOff'),
     check('info', true, 'centerDnsUnknown', 'centerDnsUnknown'),
   );
+  // The OakShield protections against session theft, with a way to the switches if one is off.
+  const ask = s.downloadAsk !== 'never';
+  $('sess-checks').replaceChildren(
+    check(tg.phishing ? 'ok' : 'warn', tg.phishing, 'sessCheckPhishingOn', 'sessCheckPhishingOff'),
+    check(ask ? 'ok' : 'warn', ask, 'sessCheckAskOn', 'sessCheckAskOff'),
+    check(tg.clickfix ? 'ok' : 'warn', tg.clickfix, 'sessCheckClickfixOn', 'sessCheckClickfixOff'),
+  );
+  $('sess-off').hidden = !!(tg.phishing && ask && tg.clickfix);
 }
 
 for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#browser-pick button'))) b.addEventListener('click', () => showGuide(b.dataset.browser));

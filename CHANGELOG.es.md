@@ -24,6 +24,10 @@ actualizan solas cada 6 horas, sin versión nueva, así que no aparecen aquí.
   web de Excel (.iqy, .slk), más scripts de Windows (.wsc, .sct…), scripts de Python, scripts, flujos
   y perfiles de configuración de macOS (.applescript, .workflow, .mobileconfig), lanzadores de Linux
   (.desktop) y apps de Android (.apk).
+- "Protege tus sesiones" en el centro de navegación segura (Configuración → Centro): lo que ya hace
+  OakShield contra el robo de sesiones y cinco pasos con botones a las páginas correctas: usar llaves
+  de acceso, cerrar las sesiones que no reconozcas, mantener el navegador actualizado, revisar tus
+  extensiones y no pegar nunca comandos que te pida una web.
 
 ## [1.8.1] – 2026-12-20
 

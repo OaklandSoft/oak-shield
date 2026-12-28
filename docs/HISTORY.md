@@ -284,6 +284,15 @@ cambia para quien usa OakShield está en [CHANGELOG.es.md](../CHANGELOG.es.md); 
     scripts/flujos/perfiles de macOS, .desktop, .apk). Quedan fuera a propósito los archivos normales
     que Chromium también marca (.xml, .eml, certificados, .mht, .svg…), para que "Preguntar" no salga con
     descargas corrientes. Prueba unitaria en `safety.test.mjs` (los nuevos y los que quedan fuera).
+  - Guía "Protege tus sesiones" en el Centro (`options.html` `#sessions`, `center-section.js`
+    `SESSION_STEPS`): estado de lo que hace OakShield (Anti-phishing, "Preguntar antes de descargar" y
+    ClickFix; enlace a Protección si algo está apagado) y 5 pasos con botones: llaves de acceso
+    (Google `myaccount.google.com/signinoptions/passkeys`, Microsoft `account.microsoft.com/security`,
+    Apple `support.apple.com/102195`), cerrar sesiones (Google `device-activity`, Microsoft
+    `account.live.com/Activity`), actualizar el navegador y revisar extensiones (páginas propias del
+    navegador detectado; genérico en otros Chromium) y no pegar comandos. Sin permisos nuevos; las
+    páginas solo se abren al pulsar. Textos `sess*`. e2e en `center.test.mjs` (pasos, botones y
+    páginas que abren, otro navegador, interruptores apagados).
 - **1.8.1** – "Buscar en la web" / "Buscar imagen con…" del menú contextual del navegador (Edge abría
   `www.bing.com/search` como pestaña abierta desde la página y `tab-guard` la cerraba con
   `context-menu-mismatch`):

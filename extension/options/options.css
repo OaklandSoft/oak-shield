@@ -225,6 +225,7 @@ button:disabled { opacity: .5; cursor: default; }
 }
 .center .steps li { margin: 4px 0; }
 .center .r-title { font-weight: 600; }
+.center .sess-links { display: flex; flex-wrap: wrap; gap: 0 8px; }
 .center .foot { text-align: center; }
 .center .toast {
   position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--green-700);

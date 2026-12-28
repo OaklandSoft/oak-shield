@@ -164,5 +164,9 @@ General:
 - [ ] (1.9.0) Descarga un archivo `.rdp` o `.py` cualquiera (por ejemplo, guarda uno de texto con esa
   extensión desde el laboratorio): sale la ventana "¿Descargar este archivo?". Un `.xml` o `.txt` no
   pregunta.
+- [ ] (1.9.0) Configuración → Centro → "Protege tus sesiones": las tres protecciones salen con ✓; los
+  5 pasos tienen sus botones y abren la página correcta (Google, Microsoft, Apple; "Abrir
+  edge://settings/help" o "brave://…" según el navegador; extensiones). Apaga Anti-phishing: sale "!" y
+  el enlace "Actívalo en Protección".
 - [ ] Navega un rato por tus sitios habituales: anota cualquier cosa rota
   (vídeo que no arranca, botón que no responde) y en qué sitio.
